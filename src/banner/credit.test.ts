@@ -10,7 +10,7 @@ describe("creditFromState", () => {
     expect(creditFromState(base)).toBeUndefined();
   });
 
-  it("shows the logo at the bottom right, at S, inside the banner's padding", () => {
+  it("shows the logo at the bottom right, inside the banner's padding", () => {
     expect(creditFromState({ ...base, credit: "chip", size: "wide" })).toEqual({
       style: "chip",
       content: "logo",
@@ -28,10 +28,9 @@ describe("creditFromState", () => {
         credit: "stacked",
         creditContent: "repo",
         size: "header",
-        creditSize: "xl",
         creditPosition: { x: 0, y: 0 },
       }),
-    ).toMatchObject({ content: "repo", position: { x: 0, y: 0 }, height: 48 });
+    ).toMatchObject({ content: "repo", position: { x: 0, y: 0 }, height: 25 });
   });
 
   it("hazes only photos stronger than the default opacity", () => {

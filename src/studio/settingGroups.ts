@@ -7,7 +7,6 @@ const LABELS: Record<string, string> = {
   logoSize: "Size",
   credit: "Style",
   creditContent: "Shows",
-  creditSize: "Size",
 };
 
 export function fieldLabel(field: EditorFieldSchema): string {
@@ -95,7 +94,7 @@ const GROUPS: Array<{ title: string; keys: string[] | null }> = [
   // Everything else, in schema order. New settings land here until they get a group.
   { title: "Content", keys: null },
   { title: "Logo", keys: ["logoImage", "logoSize"] },
-  { title: "Credit", keys: ["credit", "creditContent", "creditSize"] },
+  { title: "Credit", keys: ["credit", "creditContent"] },
 ];
 
 export interface SettingGroup {

@@ -19,7 +19,7 @@ describe("groupFields", () => {
         ["year", "showAvatar", "showDisplayName", "showMonthLabels", "showDayLabels", "showTotal"],
       ],
       ["Logo", ["logoImage", "logoSize"]],
-      ["Credit", ["credit", "creditContent", "creditSize"]],
+      ["Credit", ["credit", "creditContent"]],
     ]);
   });
 

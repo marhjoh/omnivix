@@ -77,7 +77,6 @@ const bannerFields = {
   logoPosition: Schema.optional(position),
   credit: oneOf(CREDIT_STYLES),
   creditContent: oneOf(CREDIT_CONTENTS),
-  creditSize: oneOf(CONTENT_SIZES),
   /** Set by dragging the credit in the preview. */
   creditPosition: Schema.optional(position),
 };
