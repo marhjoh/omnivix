@@ -10,6 +10,10 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:
+      # Chromium majors must match. Listed first: a dependency joins only its first matching group.
+      chromium:
+        applies-to: version-updates
+        patterns: ["playwright", "@playwright/test", "@sparticuz/chromium"]
       minor-and-patch:
         applies-to: version-updates
         update-types: ["minor", "patch"]
