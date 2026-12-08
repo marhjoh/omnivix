@@ -285,7 +285,7 @@ function isHidden(field: EditorFieldSchema, state: BannerSettings): boolean {
   // Shown inside the logo's picker once there's a logo.
   if (field.key === "logoSize") return true;
   // Only once there's a credit.
-  if (field.key === "creditContent" || field.key === "creditSize") return state.credit === "none";
+  if (field.key === "creditContent") return state.credit === "none";
   // Selected mode shows the repository picker instead of the amount slider.
   const selectedMode = "mode" in state && state.mode === "selected";
   if (field.key === "maxRepos") return selectedMode;

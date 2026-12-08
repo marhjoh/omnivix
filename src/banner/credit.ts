@@ -1,5 +1,4 @@
 import { backgroundFromState, DEFAULT_BACKGROUND_OPACITY } from "@/src/banner/background";
-import type { ContentSize } from "@/src/banner/contentSize";
 import { placedItem, type PlacedItem } from "@/src/banner/placement";
 import { samePosition, type Position } from "@/src/banner/position";
 import { SITE_LINKS } from "@/src/lib/site";
@@ -44,19 +43,11 @@ export const DEFAULT_CREDIT_STYLE: CreditStyle = "none";
 
 export const DEFAULT_CREDIT_CONTENT: CreditContent = "logo";
 
-export const DEFAULT_CREDIT_SIZE: ContentSize = "s";
-
 /** Bottom right, because the logo has the top right and LinkedIn and X cover the lower left. */
 const DEFAULT_CREDIT_POSITION: Position = { x: 100, y: 100 };
 
 /** The credit's font size as a share of the safe area's height. */
-const CREDIT_HEIGHT: Record<ContentSize, number> = {
-  xs: 0.04,
-  s: 0.05,
-  m: 0.06,
-  l: 0.075,
-  xl: 0.095,
-};
+const CREDIT_HEIGHT = 0.05;
 
 /** `height` is the font size of the mark's text. */
 export interface BannerCredit extends PlacedItem {
@@ -90,6 +81,6 @@ export function creditFromState(state: BaseSettings): BannerCredit | undefined {
     style: state.credit,
     content: state.creditContent,
     haze: hazeOf(state),
-    ...placedItem(state.size, creditPositionFromState(state), CREDIT_HEIGHT[state.creditSize]),
+    ...placedItem(state.size, creditPositionFromState(state), CREDIT_HEIGHT),
   };
 }
