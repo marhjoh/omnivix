@@ -405,8 +405,37 @@
   right: 0;
   z-index: 50;
   width: 19.5rem;
+  max-height: calc(100dvh - var(--topbar-height) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 12px;
   padding: 1rem;
+}
+
+/* Touch scrollbars stay hidden, so this shows there's more to scroll. When everything fits, the
+   scroll timeline is inactive and the fade keeps opacity: 0. */
+.panel::after {
+  --fade-height: 2.5rem;
+  content: "";
+  position: sticky;
+  /* Sticky stops at the padding, so this reaches the panel's edge. */
+  bottom: -1rem;
+  display: block;
+  height: var(--fade-height);
+  margin-top: calc(-1 * var(--fade-height));
+  background: linear-gradient(transparent, var(--surface));
+  pointer-events: none;
+  opacity: 0;
+  /* Firefox needs a duration: https://css-tricks.com/almanac/properties/a/animation-timeline/ */
+  animation: scrollHint 1ms linear both;
+  /* No animation-range: with one, WebKit keeps a stale fade when the panel stops scrolling. */
+  animation-timeline: scroll();
+}
+
+@keyframes scrollHint {
+  from {
+    opacity: 1;
+  }
 }
 
 /* Phones: pinned under the header at the right edge, so it never runs off the left side. */
