@@ -29,7 +29,7 @@ export function RuntimeError({ error, retry }: RuntimeErrorProps) {
       }
     >
       <p>
-        Try again. If it keeps happening,{" "}
+        If it keeps happening,{" "}
         <a href={SITE_LINKS.newIssue} className={textLinkClass}>
           open an issue on GitHub
         </a>
