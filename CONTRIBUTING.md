@@ -13,12 +13,9 @@ Open an issue first for larger changes or new templates, so the direction is agr
 
 ## Code guidelines
 
-- Use `pnpm` only; `pnpm-lock.yaml` is the source of truth.
-- Keep route handlers thin; put logic in `src/*`.
-- Derive values during render instead of copying them into state with `useEffect` + `setState`.
-- Upgrade `playwright` and `@sparticuz/chromium` together (see [Chromium](docs/deployment.md#chromium)).
+Follow the stack, layout and conventions in [AGENTS.md](AGENTS.md). How the pieces fit together is described in [docs/architecture.md](docs/architecture.md).
 
-How the pieces fit together is described in [docs/architecture.md](docs/architecture.md).
+With [Claude Code](https://claude.com/claude-code), `/slim-review` and `/detox` find code to simplify or cut.
 
 ## Adding a template
 
@@ -36,6 +33,7 @@ How the pieces fit together is described in [docs/architecture.md](docs/architec
 - Add screenshots for UI changes.
 - PRs are squash-merged, and the PR title becomes the commit on `main`. Write it as a Conventional Commit; CI checks it.
 - If a PR has more than one change for the release notes, list each one in the `BEGIN_COMMIT_OVERRIDE` block of the PR template.
+- With Claude Code, `/screenshots` and `/create-pr` take the screenshots and open the PR.
 
 ## Releases
 
