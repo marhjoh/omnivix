@@ -1,5 +1,5 @@
 ---
-name: code-review
+name: slim-review
 description: Review code for simplification and reduction. Identify redundant logic, unnecessary complexity, and opportunities to streamline code. Include keywords that help agents identify relevant tasks.
 ---
 
