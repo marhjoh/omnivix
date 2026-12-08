@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.38.2](https://github.com/marhjoh/omnivix/compare/v1.38.1...v1.38.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* give the credit one size ([24625aa](https://github.com/marhjoh/omnivix/commit/24625aad139b5f6b69e18d43a5e1e7ed584cccc8))
+* stop the credit flashing when it switches to the logo ([24625aa](https://github.com/marhjoh/omnivix/commit/24625aad139b5f6b69e18d43a5e1e7ed584cccc8))
+
 ## [1.38.1](https://github.com/marhjoh/omnivix/compare/v1.38.0...v1.38.1) (2026-11-13)
 
 
