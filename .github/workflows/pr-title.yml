@@ -3,7 +3,7 @@ name: PR title
 # PRs are squash-merged with the PR title as the commit message, so the title decides the
 # release and becomes the changelog entry.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited, synchronize]
 
 permissions:
