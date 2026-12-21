@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.38.3](https://github.com/marhjoh/omnivix/compare/v1.38.2...v1.38.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* drop the repeated "Try again" from the error page ([8b0e9af](https://github.com/marhjoh/omnivix/commit/8b0e9afa8fce8232f9b4b51e4a1488c9c486d1e1))
+* keep the export panel on screen on landscape phones ([8b0e9af](https://github.com/marhjoh/omnivix/commit/8b0e9afa8fce8232f9b4b51e4a1488c9c486d1e1))
+
 ## [1.38.2](https://github.com/marhjoh/omnivix/compare/v1.38.1...v1.38.2) (2026-12-08)
 
 
