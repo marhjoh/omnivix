@@ -40,7 +40,7 @@ test("a template card opens inside the app with a mouse", async ({ page }) => {
   // The tab shows the URL while the title is blank.
   await expect(page.locator("html[data-title-went-blank]")).toHaveCount(0);
   await page.goBack();
-  await expect(page).toHaveTitle("Omnivix | Profile banner generator");
+  await expect(page).toHaveTitle("Omnivix");
   await expect(page.getByRole("link", { name: "Quote Banner" })).toBeVisible();
   expect(errors).toEqual([]);
 });

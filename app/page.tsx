@@ -9,10 +9,7 @@ import { SiteShell } from "@/src/site/SiteShell";
 import { TabTitle } from "@/src/site/TabTitle";
 import { ScrollRestoreScript } from "@/src/landing/ScrollRestoreScript";
 
-const TITLE = `${SITE_NAME} | Profile banner generator`;
-
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
   alternates: { canonical: "/" },
   openGraph: { ...SITE_OPEN_GRAPH, url: "/" },
 };
@@ -20,7 +17,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <SiteShell>
-      <TabTitle title={TITLE} />
+      <TabTitle title={SITE_NAME} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
