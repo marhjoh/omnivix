@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/marhjoh/omnivix/compare/v1.38.3...v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* organize code by feature and give every concept one name ([#330](https://github.com/marhjoh/omnivix/issues/330))
+
+### Code Refactoring
+
+* organize code by feature and give every concept one name ([#330](https://github.com/marhjoh/omnivix/issues/330)) ([cefe831](https://github.com/marhjoh/omnivix/commit/cefe831b9c8f8bd2d592bd6e1abfb9059406d92b))
+
 ## [1.38.3](https://github.com/marhjoh/omnivix/compare/v1.38.2...v1.38.3) (2026-12-21)
 
 
