@@ -10,7 +10,7 @@ export const METRICS = [
   { id: "visitors", label: "Visitors", field: visitorsField("site") },
   { id: "views", label: "Page views", field: SERIES.views },
   { id: "exports", label: "Exports", field: SERIES.exports },
-  { id: "failures", label: "Failures", field: SERIES.failures },
+  { id: "failures", label: "Export failures", field: SERIES.failures },
   { id: "limits", label: "Limit hits", field: SERIES.limits },
   { id: "stars", label: "New stars", field: NEW_STARS_FIELD },
 ] as const;
