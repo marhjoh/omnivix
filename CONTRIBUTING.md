@@ -20,12 +20,13 @@ With [Claude Code](https://claude.com/claude-code), `/slim-review` and `/detox` 
 ## Adding a template
 
 1. Add its id to `TEMPLATE_IDS` (`src/templates/types.ts`).
-2. Add its settings schema in `src/templates/stateSchemas.ts` (checked by the export API and studio links). The template's settings type comes from it as `TemplateSettings["<template-id>"]`.
-3. Add a definition in `src/templates/definitions.ts`, typed as `TemplateDefinition<TemplateSettings["<template-id>"]>`, and an entry in `src/templates/registry.ts`.
-4. Add a renderer in `src/templates/<template-id>/Renderer.tsx` that takes `RendererProps<"<template-id>">`, and add it to `RENDERERS` in `src/templates/BannerRenderer.tsx`, the [shared renderer](docs/architecture.md#rendering) for preview and export.
-5. Put its fields in the sidebar by adding their keys to a group in `src/studio/settingGroups.ts`. Fields without a group fall into "Content".
-6. For the landing page, add a 2× export as `public/landing/<template-id>.webp`, and add the id to `LANDING_TEMPLATE_ORDER` in `src/landing/landingPreviewAssets.ts`.
-7. For link previews, add a JPEG copy in `src/og/banners/`.
+2. In `src/templates/<template-id>/`, add:
+   - `schema.ts`: its settings schema, checked by the export API and studio links. Add it to `src/templates/schemas.ts`, which gives its settings type as `TemplateSettings["<template-id>"]`.
+   - `definition.ts`: its fields and defaults, typed as `TemplateDefinition<TemplateSettings["<template-id>"]>`. Add it to `src/templates/registry.ts`. Fields every banner shares are in `src/templates/sharedFields.ts`.
+   - `Renderer.tsx`: takes `RendererProps<"<template-id>">`. Add it to `RENDERERS` in `src/templates/BannerRenderer.tsx`, the [shared renderer](docs/architecture.md#rendering) for preview and export.
+3. Put its fields in the sidebar by adding their keys to a group in `src/studio/sidebar/settingGroups.ts`. Fields without a group fall into "Content".
+4. For the landing page, add a 2× export as `public/landing/<template-id>.webp`.
+5. For link previews, add a JPEG copy in `src/site/og/banners/`.
 
 ## Pull requests
 
