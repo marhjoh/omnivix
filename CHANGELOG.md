@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.1](https://github.com/marhjoh/omnivix/compare/v2.0.0...v2.0.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep the URL out of the tab title when a template opens ([35c8989](https://github.com/marhjoh/omnivix/commit/35c89893c58b3d2af396b10359326878bfbf0847))
+* replace the dot separator in page titles and the certifications banner ([35c8989](https://github.com/marhjoh/omnivix/commit/35c89893c58b3d2af396b10359326878bfbf0847))
+* update the landing page, FAQ and template descriptions ([35c8989](https://github.com/marhjoh/omnivix/commit/35c89893c58b3d2af396b10359326878bfbf0847))
+
 ## [2.0.0](https://github.com/marhjoh/omnivix/compare/v1.38.3...v2.0.0) (2026-12-23)
 
 
