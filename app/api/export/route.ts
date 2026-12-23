@@ -1,3 +1,3 @@
-import { exportRoute } from "@/src/export/route";
+import { exportRoute } from "@/src/export/exportRoute";
 
 export const POST = exportRoute;

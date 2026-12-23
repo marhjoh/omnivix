@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getTemplates } from "@/src/templates/registry";
 import { EXAMPLE_LINK, EXAMPLE_REQUEST, exportApiDocs } from "./apiDocs";
-import { parseLinkSettings } from "@/src/studio/parseLinkSettings";
+import { parseLinkSettings } from "@/src/settings/parseLinkSettings";
 import { parseExportRequest } from "./payload";
-import { studioPath } from "@/src/lib/site";
+import { studioPath } from "@/src/settings/links";
 
 const docs = exportApiDocs(new URL("https://omnivix.example")).join("\n");
 
@@ -11,7 +11,7 @@ describe("exportApiDocs", () => {
   it("documents every template and every setting", () => {
     for (const { meta, schema } of getTemplates()) {
       expect(docs).toContain(`(\`${meta.id}\`)`);
-      for (const field of schema.filter((f) => f.type !== "sizeSelect")) {
+      for (const field of schema.filter((f) => f.type !== "formatSelect")) {
         expect(docs).toContain(`| \`${field.key}\` |`);
       }
     }
@@ -20,7 +20,7 @@ describe("exportApiDocs", () => {
   it("keeps every settings row at three cells, even with | in a value", () => {
     const keys = new Set<string>(
       getTemplates().flatMap(({ schema }) =>
-        schema.filter((f) => f.type !== "sizeSelect").map((f) => f.key),
+        schema.filter((f) => f.type !== "formatSelect").map((f) => f.key),
       ),
     );
     const rows = docs.split("\n").filter((line) => keys.has(/^\| `([^`]+)`/.exec(line)?.[1] ?? ""));

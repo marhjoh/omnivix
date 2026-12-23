@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, Download } from "lucide-react";
-import { breakdown, SERIES } from "@/src/stats/statFields";
-import { sumStats, visitorsField, type DailyStats } from "@/src/stats/stats";
+import { breakdown, SERIES } from "@/src/analytics/series";
+import { sumCounts, visitorsField, type DailyCounts } from "@/src/analytics/counters";
 import { ADMIN_PERIODS, type AdminPeriod } from "@/src/admin/period";
 import {
   changeOf,
@@ -19,7 +19,7 @@ import {
   LIGHTHOUSE_CATEGORIES,
   LIGHTHOUSE_PAGES,
   lighthouseField,
-} from "@/src/stats/quality";
+} from "@/src/analytics/quality";
 import { valueLabel } from "@/src/admin/labels";
 import { MetricChart } from "@/src/admin/MetricChart";
 import styles from "@/src/admin/admin.module.css";
@@ -39,13 +39,13 @@ function formatCount(count: number): string {
 export function AdminDashboard({
   period,
   metric,
-  stats,
+  dailyCounts,
   environment,
 }: {
   period: AdminPeriod;
   metric: Metric;
   /** Twice the period: the one before it comes first. */
-  stats: DailyStats[] | null;
+  dailyCounts: DailyCounts[] | null;
   environment: string;
 }) {
   return (
@@ -54,7 +54,7 @@ export function AdminDashboard({
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="gradient-text text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
-              Stats.
+              Analytics.
             </h1>
             <p className="mt-2 text-sm text-muted">Data from the {environment} environment.</p>
           </div>
@@ -71,16 +71,16 @@ export function AdminDashboard({
                 </Link>
               ))}
             </nav>
-            {stats && (
-              <a href={`/admin/stats.csv?days=${period}`} download className="btn-secondary">
+            {dailyCounts && (
+              <a href={`/admin/analytics.csv?days=${period}`} download className="btn-secondary">
                 <Download size={16} aria-hidden />
                 CSV
               </a>
             )}
           </div>
         </header>
-        {stats ? (
-          <Stats period={period} metric={metric} stats={stats} />
+        {dailyCounts ? (
+          <Analytics period={period} metric={metric} dailyCounts={dailyCounts} />
         ) : (
           <p className="mt-10 text-muted">
             No Redis store is connected, so nothing is counted. Set <code>KV_REST_API_URL</code> and{" "}
@@ -92,19 +92,19 @@ export function AdminDashboard({
   );
 }
 
-function Stats({
+function Analytics({
   period,
   metric,
-  stats,
+  dailyCounts,
 }: {
   period: AdminPeriod;
   metric: Metric;
-  stats: DailyStats[];
+  dailyCounts: DailyCounts[];
 }) {
-  const previous = stats.slice(0, -period);
-  const current = stats.slice(-period);
-  const totals = sumStats(current);
-  const before = sumStats(previous);
+  const previous = dailyCounts.slice(0, -period);
+  const current = dailyCounts.slice(-period);
+  const totals = sumCounts(current);
+  const before = sumCounts(previous);
   const { points, daysPerPoint } = chartPoints(current, previous, metric.field);
 
   return (
@@ -156,11 +156,11 @@ function Stats({
       >
         <Breakdown title="Export method" totals={totals} series={SERIES.source} />
         <Breakdown title="Templates" totals={totals} series={SERIES.template} />
-        <Breakdown title="Sizes" totals={totals} series={SERIES.size} />
+        <Breakdown title="Sizes" totals={totals} series={SERIES.format} />
         <Breakdown title="Backgrounds" totals={totals} series={SERIES.background} />
         <Breakdown title="Grid colors" totals={totals} series={SERIES.gridColors} />
         <Breakdown title="App theme" totals={totals} series={SERIES.uiTheme} />
-        <Breakdown title="File formats" totals={totals} series={SERIES.format} />
+        <Breakdown title="File formats" totals={totals} series={SERIES.fileType} />
       </Section>
 
       <Section
@@ -388,7 +388,7 @@ function FailureMessages({ rows }: { rows: [string, number][] }) {
 }
 
 /** A measurement's values in the period, oldest first, skipping days without one. */
-function measurements(days: DailyStats[], field: string): number[] {
+function measurements(days: DailyCounts[], field: string): number[] {
   return days.flatMap(({ counts }) => (field in counts ? [counts[field]] : []));
 }
 
@@ -439,7 +439,7 @@ const CATEGORY_LABELS: Record<(typeof LIGHTHOUSE_CATEGORIES)[number], string> = 
   seo: "SEO",
 };
 
-function Lighthouse({ current }: { current: DailyStats[] }) {
+function Lighthouse({ current }: { current: DailyCounts[] }) {
   const pages = Object.keys(LIGHTHOUSE_PAGES) as (keyof typeof LIGHTHOUSE_PAGES)[];
   const latest = (page: string, category: string) =>
     measurementRange(current, lighthouseField(page, category))?.last;

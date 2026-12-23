@@ -1,7 +1,7 @@
 "use client";
 
-import { ERROR_PAGE_TITLE } from "@/src/lib/site";
-import { SiteShell } from "@/src/landing/SiteShell";
+import { ERROR_PAGE_TITLE } from "@/src/lib/siteConfig";
+import { SiteShell } from "@/src/site/SiteShell";
 import { RuntimeError, type RuntimeErrorProps } from "@/src/error-pages/RuntimeError";
 
 /** The page app/error.tsx shows, loaded only when a page breaks. */

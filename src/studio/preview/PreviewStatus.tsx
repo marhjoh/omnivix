@@ -1,5 +1,5 @@
 import { PreviewLoading, PreviewMessage } from "@/src/studio/preview/PreviewMessage";
-import { previewEmptyCopy } from "@/src/studio/preview/computePreviewContentState";
+import { previewEmptyCopy } from "@/src/studio/preview/previewContentState";
 import type { PreviewContentState, PreviewProblem } from "@/src/studio/preview/types";
 import { useTimeReached } from "@/src/ui/useTimeReached";
 import previewStyles from "@/src/studio/preview/preview.module.css";

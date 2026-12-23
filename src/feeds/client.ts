@@ -1,10 +1,10 @@
 import "server-only";
 import { Cache, Duration, Effect, Exit } from "effect";
-import type { Feed } from "@/src/banner/feed";
+import type { Feed } from "@/src/feeds/feed";
 import { FeedUnreadable } from "@/src/feeds/errors";
 import { parseFeed } from "@/src/feeds/parseFeed";
 import { FEED_TTL_MS } from "@/src/feeds/cacheTimes";
-import { fetchPublic, PublicFetchError, type PublicFetchProblem } from "@/src/lib/publicFetch";
+import { fetchPublic, PublicFetchError, type PublicFetchProblem } from "@/src/server/publicFetch";
 import { megabytes } from "@/src/lib/text";
 
 const MAX_FEED_BYTES = 2 * 1024 * 1024;

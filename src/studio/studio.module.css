@@ -3,7 +3,7 @@
      The phone drawer and its backdrop start below it. */
   --topbar-height: 60px;
   --topbar-padding: 16px;
-  /* Keep in sync with SIDEBAR_WIDTH_PX (src/studio/layout.ts). */
+  /* Keep in sync with SIDEBAR_WIDTH_PX (src/studio/studioLayout.ts). */
   --sidebar-width: 300px;
   /* useStudioSidebar's SIDEBAR_ANIMATION_MS waits a bit longer than this. */
   --sidebar-transition: 0.2s;
@@ -58,7 +58,7 @@
   display: none;
 }
 
-/* Phone breakpoint. Keep in sync with PHONE_QUERY (src/studio/layout.ts). */
+/* Phone breakpoint. Keep in sync with PHONE_QUERY (src/studio/studioLayout.ts). */
 @media (min-width: 768px) {
   .content[data-sidebar-collapsed="true"] .sidebar {
     width: 0;

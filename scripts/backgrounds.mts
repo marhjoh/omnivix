@@ -9,7 +9,7 @@ import {
   BACKGROUND_PRESETS,
   PREVIEW_PHOTO_WIDTHS,
   previewPhotoPath,
-} from "@/src/backgrounds/presets";
+} from "@/src/banner/backgroundPresets";
 import { kb } from "./shared.mjs";
 
 const WIDTH = 4800;

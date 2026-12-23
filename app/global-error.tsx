@@ -3,7 +3,7 @@
 import { useLayoutEffect } from "react";
 import dynamic from "next/dynamic";
 import type { RuntimeErrorProps } from "@/src/error-pages/RuntimeError";
-import { ERROR_PAGE_TITLE } from "@/src/lib/site";
+import { ERROR_PAGE_TITLE } from "@/src/lib/siteConfig";
 import { applyStoredTheme } from "@/src/theme/theme";
 import { inter } from "./fonts";
 import "./globals.css";

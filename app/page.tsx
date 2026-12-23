@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { SITE_OPEN_GRAPH } from "@/src/lib/site";
+import { SITE_OPEN_GRAPH } from "@/src/lib/siteConfig";
 import { LandingHero } from "@/src/landing/LandingHero";
 import { LandingShowcase } from "@/src/landing/LandingShowcase";
 import { LandingHowItWorks } from "@/src/landing/LandingHowItWorks";
 import { LandingFaq } from "@/src/landing/LandingFaq";
 import { landingJsonLd } from "@/src/landing/structuredData";
-import { SiteShell } from "@/src/landing/SiteShell";
+import { SiteShell } from "@/src/site/SiteShell";
 import { ScrollRestoreScript } from "@/src/landing/ScrollRestoreScript";
 
 export const metadata: Metadata = {

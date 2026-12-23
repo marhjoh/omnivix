@@ -3,13 +3,13 @@ import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { parseExportRequest, type ParsedExportRequest } from "@/src/export/payload";
 import { renderBanner } from "@/src/export/renderBanner";
-import { EXPORT_PIXEL_RATIOS, IMAGE_URL_PIXEL_RATIO } from "@/src/export/format";
-import { parseLinkSettings } from "@/src/studio/parseLinkSettings";
-import { bannerImageLimit } from "@/src/lib/requestLimits";
-import { errorResponse } from "@/src/lib/apiResponse";
-import { usernameOf } from "@/src/lib/githubUsername";
+import { PIXEL_RATIOS, IMAGE_URL_PIXEL_RATIO } from "@/src/images/fileTypes";
+import { parseLinkSettings } from "@/src/settings/parseLinkSettings";
+import { bannerImageLimit } from "@/src/server/requestLimits";
+import { errorResponse } from "@/src/api/errorResponses";
+import { usernameOf } from "@/src/templates/githubSettings";
 import { isOneOf } from "@/src/lib/isOneOf";
-import { BANNER_SIZES, exportPixelRatioFor, type BannerSize } from "@/src/lib/sizes";
+import { BANNER_FORMATS, pixelRatioFor, type BannerFormatId } from "@/src/banner/formats";
 import { isTemplateId, templateRegistry } from "@/src/templates/registry";
 import { THEMES } from "@/src/theme/theme";
 
@@ -48,22 +48,22 @@ async function bannerImage(request: NextRequest, file: string): Promise<Response
   for (const [key, value] of request.nextUrl.searchParams) query[key] ??= value;
 
   const link = parseLinkSettings(templateId, query);
-  const size = (link?.settings.size ??
-    templateRegistry[templateId].initialState.size) as BannerSize;
-  const format = extension === "jpg" ? "jpeg" : "png";
-  const asked = EXPORT_PIXEL_RATIOS.find((ratio) => String(ratio) === query.pixelRatio);
+  const format = (link?.settings.format ??
+    templateRegistry[templateId].initialSettings.format) as BannerFormatId;
+  const fileType = extension === "jpg" ? "jpeg" : "png";
+  const asked = PIXEL_RATIOS.find((ratio) => String(ratio) === query.pixelRatio);
   const pixelRatio = Math.min(asked ?? IMAGE_URL_PIXEL_RATIO, IMAGE_URL_PIXEL_RATIO) as 1 | 2;
   const parsed = parseExportRequest({
     templateId,
-    size,
-    state: { ...link?.settings, ...(link?.username ? { username: link.username } : {}) },
-    // Some sizes take a lower ratio, like YouTube at 1×. Download does the same.
-    pixelRatio: exportPixelRatioFor(BANNER_SIZES[size], format, pixelRatio),
     format,
+    settings: { ...link?.settings, ...(link?.username ? { username: link.username } : {}) },
+    // Some formats take a lower ratio, like YouTube at 1×. Download does the same.
+    pixelRatio: pixelRatioFor(BANNER_FORMATS[format], fileType, pixelRatio),
+    fileType,
     uiTheme: isOneOf(THEMES, query.uiTheme) ? query.uiTheme : undefined,
     // Like other invalid values, it's ignored for a JPEG and with a background image.
     transparent:
-      format === "png" && query.transparent === "true" && !link?.settings.backgroundImage
+      fileType === "png" && query.transparent === "true" && !link?.settings.backgroundImage
         ? true
         : undefined,
   });
@@ -85,15 +85,15 @@ async function bannerImage(request: NextRequest, file: string): Promise<Response
  * Banners without a user, like the quote, tech stack and intro banners, each count on their own.
  */
 function limitKey(banner: ParsedExportRequest): string {
-  const username = usernameOf(banner.state).toLowerCase();
+  const username = usernameOf(banner.settings).toLowerCase();
   if (username) return `user:${username}`;
-  const { templateId, format, pixelRatio, uiTheme, state } = banner;
+  const { templateId, fileType, pixelRatio, uiTheme, settings } = banner;
   const normalized = JSON.stringify([
     templateId,
-    format,
+    fileType,
     pixelRatio,
     uiTheme,
-    Object.entries(state).sort(),
+    Object.entries(settings).sort(),
   ]);
   return `banner:${createHash("sha256").update(normalized).digest("hex")}`;
 }

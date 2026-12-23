@@ -4,8 +4,8 @@ import {
   SITE_LICENSE,
   SITE_NAME,
   SITE_LINKS,
-  studioPath,
-} from "@/src/lib/site";
+} from "@/src/lib/siteConfig";
+import { studioPath } from "@/src/settings/links";
 import { getTemplates } from "@/src/templates/registry";
 import { FAQ, HOW_IT_WORKS } from "@/src/landing/landingContent";
 import { exportApiDocs } from "@/src/export/apiDocs";

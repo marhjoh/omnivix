@@ -1,5 +1,11 @@
-import { SITE_LINKS, getSiteUrl, SITE_DESCRIPTION, SITE_LICENSE, SITE_NAME } from "@/src/lib/site";
-import { BANNER_SIZES, platformNames } from "@/src/lib/sizes";
+import {
+  SITE_LINKS,
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_LICENSE,
+  SITE_NAME,
+} from "@/src/lib/siteConfig";
+import { BANNER_FORMATS, platformNames } from "@/src/banner/formats";
 import { getTemplates } from "@/src/templates/registry";
 import { FAQ } from "@/src/landing/landingContent";
 
@@ -33,7 +39,7 @@ export function landingJsonLd() {
         image: new URL("/opengraph-image", siteUrl).toString(),
         featureList: [
           ...getTemplates().map(({ meta }) => `${meta.title}: ${meta.description}`),
-          ...Object.values(BANNER_SIZES).map((s) => `${s.label} banner for ${platformNames(s)}`),
+          ...Object.values(BANNER_FORMATS).map((s) => `${s.label} banner for ${platformNames(s)}`),
         ],
         creator: {
           "@type": "Person",

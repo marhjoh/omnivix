@@ -1,30 +1,31 @@
-import { BACKGROUND_PRESETS } from "@/src/backgrounds/presets";
-import { BACKGROUND_UPLOAD, MAX_IMAGE_FILE_BYTES } from "@/src/lib/imageUpload";
-import { formatNames, uploadImageTypes } from "@/src/lib/imageSource";
-import { BANNER_SIZES, exportFormats, exportPixelRatios, platformNames } from "@/src/lib/sizes";
+import { BACKGROUND_PRESETS } from "@/src/banner/backgroundPresets";
+import { BACKGROUND_UPLOAD, MAX_IMAGE_FILE_BYTES } from "@/src/images/uploadLimits";
+import { imageTypeNames, uploadImageTypes } from "@/src/images/imageSource";
+import { BANNER_FORMATS, fileTypesOf, pixelRatiosOf, platformNames } from "@/src/banner/formats";
 import { listText, megabytes } from "@/src/lib/text";
-import { DEFAULT_PIXEL_RATIO, EXPORT_PIXEL_RATIOS } from "@/src/export/format";
-import { SITE_LICENSE, SITE_LINKS } from "@/src/lib/site";
-import { HOUR_MS, MINUTE_MS, TTL_LONG, TTL_SHORT } from "@/src/github/cacheTimes";
+import { DEFAULT_PIXEL_RATIO, PIXEL_RATIOS } from "@/src/images/fileTypes";
+import { SITE_LICENSE, SITE_LINKS } from "@/src/lib/siteConfig";
+import { TTL_LONG, TTL_SHORT } from "@/src/github/cacheTimes";
+import { HOUR_MS, MINUTE_MS } from "@/src/lib/time";
 
 // The landing page, the FAQPage JSON-LD and /llms.txt all use this text. Write each answer so it
 // makes sense on its own, because search snippets and AI answers quote single passages.
 
 function bannerFormatsSummary() {
-  return Object.values(BANNER_SIZES)
+  return Object.values(BANNER_FORMATS)
     .map((f) => `${f.label} (${f.width} × ${f.height} px) for ${platformNames(f)}`)
     .join("; ");
 }
 
 /** "1×, 2× or 3×" */
 function pixelRatiosSummary() {
-  return listText(EXPORT_PIXEL_RATIOS.map((ratio) => `${ratio}×`));
+  return listText(PIXEL_RATIOS.map((ratio) => `${ratio}×`));
 }
 
 /** "YouTube and Reddit": platforms whose banners are only exported at 1×. */
 function oneTimesOnlyPlatforms() {
-  const formats = Object.values(BANNER_SIZES).filter((format) =>
-    exportFormats(format).every((file) => exportPixelRatios(format, file).length === 1),
+  const formats = Object.values(BANNER_FORMATS).filter((format) =>
+    fileTypesOf(format).every((file) => pixelRatiosOf(format, file).length === 1),
   );
   return listText(
     formats.flatMap((format) => format.platforms.map((platform) => platform.name)),
@@ -86,17 +87,17 @@ export const FAQ = [
   {
     topic: "Banners",
     question: "Which banner sizes does Omnivix support?",
-    answer: `${Object.keys(BANNER_SIZES).length} formats: ${bannerFormatsSummary()}.`,
+    answer: `${Object.keys(BANNER_FORMATS).length} formats: ${bannerFormatsSummary()}.`,
   },
   {
     topic: "Banners",
-    question: "What file formats and resolutions can I download?",
+    question: "What file types and resolutions can I download?",
     answer: `PNG or JPEG, at ${pixelRatiosSummary()} resolution (${oneTimesOnlyPlatforms()}: 1×, as their banners are already large). 1× is the platform's exact size, and ${DEFAULT_PIXEL_RATIO}× (the default) stays sharp on high-resolution screens. JPEG files are much smaller, for platforms with upload limits.`,
   },
   {
     topic: "Banners",
     question: "Can I use my own background image?",
-    answer: `Yes. Pick one of the ${BACKGROUND_PRESETS.length} built-in backgrounds, link to an https image, or upload your own ${formatNames(uploadImageTypes(BACKGROUND_UPLOAD))} image (up to ${megabytes(MAX_IMAGE_FILE_BYTES)}). Uploads are processed in your browser and only sent to the server while your banner is exported.`,
+    answer: `Yes. Pick one of the ${BACKGROUND_PRESETS.length} built-in backgrounds, link to an https image, or upload your own ${imageTypeNames(uploadImageTypes(BACKGROUND_UPLOAD))} image (up to ${megabytes(MAX_IMAGE_FILE_BYTES)}). Uploads are processed in your browser and only sent to the server while your banner is exported.`,
   },
   {
     topic: "Banners",

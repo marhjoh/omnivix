@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { SITE_NAME, SITE_OPEN_GRAPH, SITE_PLATFORMS, studioPath } from "@/src/lib/site";
+import { SITE_NAME, SITE_OPEN_GRAPH, SITE_PLATFORMS } from "@/src/lib/siteConfig";
+import { studioPath } from "@/src/settings/links";
 import { notFound } from "next/navigation";
 import { isTemplateId, templateRegistry } from "@/src/templates/registry";
 import { StudioShell } from "@/src/studio/StudioShell";
-import { StudioQueryProvider } from "@/src/studio/StudioQueryProvider";
-import { startingSettings } from "@/src/studio/linkSettings";
-import { parseLinkSettings } from "@/src/studio/parseLinkSettings";
-import { loadInitialApiData } from "@/src/studio/initialApiData";
+import { StudioQueryProvider } from "@/src/studio/data/StudioQueryProvider";
+import { startingSettings } from "@/src/settings/linkSettings";
+import { parseLinkSettings } from "@/src/settings/parseLinkSettings";
+import { loadInitialApiData } from "@/src/studio/data/initialApiData";
 import { ThemeProvider } from "@/src/theme/ThemeProvider";
 import { parseThemeCookie, THEME_COOKIE_NAME } from "@/src/theme/theme";
 import {
-  FORMAT_COOKIE,
+  FILE_TYPE_COOKIE,
   PIXEL_RATIO_COOKIE,
   PREVIEW_VIEW_COOKIE,
   SIDEBAR_COOKIE,
   type StudioCookie,
-} from "@/src/studio/studioCookies";
+} from "@/src/settings/studioCookies";
 
 export async function generateMetadata({
   params,
@@ -65,7 +66,7 @@ export default async function StudioPage({
   const link = parseLinkSettings(templateId, await searchParams);
   const start = startingSettings(templateId, readCookie, link);
   // Load data for the starting settings, so the first paint shows the banner.
-  const initialApiData = await loadInitialApiData(templateId, start.state);
+  const initialApiData = await loadInitialApiData(templateId, start.settings);
   return (
     // The banner preview picks its colors in JavaScript, so the theme must be right on the server.
     <ThemeProvider initialTheme={parseThemeCookie(readCookie(THEME_COOKIE_NAME))}>
@@ -75,7 +76,7 @@ export default async function StudioPage({
           templateId={templateId}
           initialSidebarCollapsed={read(SIDEBAR_COOKIE)}
           initialPixelRatio={read(PIXEL_RATIO_COOKIE)}
-          initialFormat={read(FORMAT_COOKIE)}
+          initialFileType={read(FILE_TYPE_COOKIE)}
           initialPreviewView={read(PREVIEW_VIEW_COOKIE)}
           start={start}
           link={link}

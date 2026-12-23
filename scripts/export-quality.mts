@@ -10,27 +10,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import sharp, { type Region } from "sharp";
-import { presetSrcById } from "@/src/backgrounds/presets";
-import { EXPORT_FORMAT_DETAILS, EXPORT_FORMATS } from "@/src/export/format";
-import { BANNER_SIZES, exportPixelRatios, type BannerSize } from "@/src/lib/sizes";
+import { presetSrcById } from "@/src/banner/backgroundPresets";
+import { FILE_TYPE_DETAILS, FILE_TYPES } from "@/src/images/fileTypes";
+import { BANNER_FORMATS, pixelRatiosOf, type BannerFormatId } from "@/src/banner/formats";
 import { TEMPLATE_IDS, type TemplateId } from "@/src/templates/types";
-import { FIT_STATUS_ATTRIBUTE } from "@/src/banner/fit";
-import { BANNER_ROOT_CLASS } from "@/src/banner/placement";
-import { studioPath } from "@/src/lib/site";
+import { FIT_STATUS_ATTRIBUTE } from "@/src/banner/layout/fit";
+import { BANNER_ROOT_CLASS } from "@/src/banner/layout/placement";
+import { studioPath } from "@/src/settings/links";
 import { BASE_URL, DESKTOP_VIEWPORT, kb, USERNAME } from "./shared.mjs";
 
 const LABEL = process.argv[2] ?? "latest";
 const OUT_DIR = join(tmpdir(), "omnivix-export-quality", LABEL);
 const BACKGROUND = "sydney";
 /** LinkedIn and X, where the issue tested uploads. */
-const SIZES: BannerSize[] = ["wide", "header"];
-/** The templates that show the GitHub profile photo. */
-const AVATAR_TEMPLATES: TemplateId[] = [
-  "github-banner",
-  "repos-banner",
-  "stats-banner",
-  "terminal-banner",
-];
+const FORMATS: BannerFormatId[] = ["wide", "header"];
+const AVATAR_TEMPLATES: TemplateId[] = ["github", "repos", "stats", "terminal"];
 /** The largest avatar GitHub serves, whatever size is asked for. */
 const AVATAR_SOURCE_PX = 460;
 /** Block size in banner pixels. In the image it's multiplied by the pixel ratio. */
@@ -122,37 +116,37 @@ const db = (value: number) => (value === Infinity ? "∞" : `${value.toFixed(1)}
 
 async function measureExports(): Promise<string[]> {
   const rows = [
-    "| Template | Size | Ratio | PNG | JPEG | JPEG time | Y PSNR | Cb/Cr PSNR |",
+    "| Template | Format | Ratio | PNG | JPEG | JPEG time | Y PSNR | Cb/Cr PSNR |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   for (const templateId of TEMPLATE_IDS) {
-    for (const size of SIZES) {
-      const ratios = exportPixelRatios(BANNER_SIZES[size], "png").filter((ratio) =>
-        exportPixelRatios(BANNER_SIZES[size], "jpeg").includes(ratio),
+    for (const formatId of FORMATS) {
+      const ratios = pixelRatiosOf(BANNER_FORMATS[formatId], "png").filter((ratio) =>
+        pixelRatiosOf(BANNER_FORMATS[formatId], "jpeg").includes(ratio),
       );
       for (const pixelRatio of ratios) {
-        const name = `${templateId}-${size}-${pixelRatio}x`;
-        const files: Partial<Record<(typeof EXPORT_FORMATS)[number], Buffer>> = {};
+        const name = `${templateId}-${formatId}-${pixelRatio}x`;
+        const files: Partial<Record<(typeof FILE_TYPES)[number], Buffer>> = {};
         let jpegMs = 0;
-        for (const format of EXPORT_FORMATS) {
+        for (const fileType of FILE_TYPES) {
           const started = performance.now();
-          files[format] = await exportBanner({
+          files[fileType] = await exportBanner({
             templateId,
-            size,
+            format: formatId,
             pixelRatio,
-            format,
-            state: { username: USERNAME, backgroundImage: presetSrcById(BACKGROUND) },
+            fileType,
+            settings: { username: USERNAME, backgroundImage: presetSrcById(BACKGROUND) },
           });
-          if (format === "jpeg") jpegMs = performance.now() - started;
+          if (fileType === "jpeg") jpegMs = performance.now() - started;
           await writeFile(
-            join(OUT_DIR, `${name}.${EXPORT_FORMAT_DETAILS[format].extension}`),
-            files[format],
+            join(OUT_DIR, `${name}.${FILE_TYPE_DETAILS[fileType].extension}`),
+            files[fileType],
           );
         }
-        const { png, jpeg } = files as Record<(typeof EXPORT_FORMATS)[number], Buffer>;
+        const { png, jpeg } = files as Record<(typeof FILE_TYPES)[number], Buffer>;
         const { luma, chroma, worst } = await compare(png, jpeg, BLOCK * pixelRatio);
         await writeFile(join(OUT_DIR, "crops", `${name}.png`), await sideBySide(png, jpeg, worst));
-        const row = `| ${templateId} | ${size} | ${pixelRatio}× | ${kb(png.length)} | ${kb(jpeg.length)} | ${(jpegMs / 1000).toFixed(1)} s | ${db(luma)} | ${db(chroma)} |`;
+        const row = `| ${templateId} | ${formatId} | ${pixelRatio}× | ${kb(png.length)} | ${kb(jpeg.length)} | ${(jpegMs / 1000).toFixed(1)} s | ${db(luma)} | ${db(chroma)} |`;
         console.log(row);
         rows.push(row);
       }
@@ -161,18 +155,22 @@ async function measureExports(): Promise<string[]> {
   return rows;
 }
 
-/** How large the avatar is drawn at XL in each banner size, as a Markdown table. */
+/** How large the avatar is drawn at XL in each banner format, as a Markdown table. */
 async function measureAvatars(): Promise<string[]> {
   const rows = [
-    "| Template | Size | Avatar (CSS px) | Largest ratio | Avatar (image px) | Sharp |",
+    "| Template | Format | Avatar (CSS px) | Largest ratio | Avatar (image px) | Sharp |",
     "| --- | --- | --- | --- | --- | --- |",
   ];
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: DESKTOP_VIEWPORT });
     for (const templateId of AVATAR_TEMPLATES) {
-      for (const size of Object.keys(BANNER_SIZES) as BannerSize[]) {
-        const query = new URLSearchParams({ username: USERNAME, size, contentSize: "xl" });
+      for (const formatId of Object.keys(BANNER_FORMATS) as BannerFormatId[]) {
+        const query = new URLSearchParams({
+          username: USERNAME,
+          format: formatId,
+          contentSize: "xl",
+        });
         await page.goto(`${BASE_URL}${studioPath(templateId)}?${query}`);
         const avatar = page.locator('.omnivix-artboard img[src*="avatars.githubusercontent.com"]');
         await avatar.waitFor({ state: "visible", timeout: 60_000 });
@@ -184,14 +182,12 @@ async function measureAvatars(): Promise<string[]> {
           avatar.boundingBox(),
           page.locator(`.omnivix-artboard .${BANNER_ROOT_CLASS}`).boundingBox(),
         ]);
-        if (!avatarBox || !bannerBox) throw new Error(`No avatar in ${templateId} ${size}`);
-        const format = BANNER_SIZES[size];
+        if (!avatarBox || !bannerBox) throw new Error(`No avatar in ${templateId} ${formatId}`);
+        const format = BANNER_FORMATS[formatId];
         const cssPx = (avatarBox.width * format.width) / bannerBox.width;
-        const ratio = Math.max(
-          ...EXPORT_FORMATS.flatMap((file) => exportPixelRatios(format, file)),
-        );
+        const ratio = Math.max(...FILE_TYPES.flatMap((file) => pixelRatiosOf(format, file)));
         const imagePx = cssPx * ratio;
-        const row = `| ${templateId} | ${size} | ${Math.round(cssPx)} | ${ratio}× | ${Math.round(imagePx)} | ${imagePx <= AVATAR_SOURCE_PX ? "yes" : "no"} |`;
+        const row = `| ${templateId} | ${formatId} | ${Math.round(cssPx)} | ${ratio}× | ${Math.round(imagePx)} | ${imagePx <= AVATAR_SOURCE_PX ? "yes" : "no"} |`;
         console.log(row);
         rows.push(row);
       }

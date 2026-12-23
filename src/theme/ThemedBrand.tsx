@@ -1,5 +1,5 @@
 import Image, { type ImageProps } from "next/image";
-import { brandSrc, BRAND_LOGO_SIZE } from "@/src/lib/site";
+import { brandSrc, BRAND_LOGO_SIZE } from "@/src/lib/siteConfig";
 
 /*
  * Both variants render, and CSS on <html data-theme> shows one (see globals.css). The logo then

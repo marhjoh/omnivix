@@ -1,4 +1,4 @@
-import { fitScale } from "@/src/banner/fit";
+import { fitScale } from "@/src/banner/layout/fit";
 import { clamp } from "@/src/lib/math";
 
 /**

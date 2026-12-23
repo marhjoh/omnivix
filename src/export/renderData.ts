@@ -8,11 +8,11 @@ import {
 } from "@/src/github/client";
 import { techIcons } from "@/src/icons/simpleIcons";
 import { parseIconSelection } from "@/src/icons/iconSelection";
-import { drawnIcons } from "@/src/icons/bannerIcons";
+import { drawnIcons } from "@/src/templates/drawnIcons";
 import { getFeed } from "@/src/feeds/client";
-import { usernameOf } from "@/src/lib/githubUsername";
-import { reposForBanner } from "@/src/lib/repoSelection";
-import { yearOf } from "@/src/lib/contributionYear";
+import { usernameOf } from "@/src/templates/githubSettings";
+import { reposForBanner } from "@/src/templates/repos/repoSelection";
+import { yearOf } from "@/src/templates/githubSettings";
 import { templateRegistry } from "@/src/templates/registry";
 import type { BannerSettings, TemplateId } from "@/src/templates/types";
 
@@ -21,28 +21,30 @@ import type { BannerSettings, TemplateId } from "@/src/templates/types";
  * of the tech stack, intro and certifications banners, and the latest posts banner's feed. The export has already checked the
  * settings, so the username and year are valid.
  */
-export function loadRenderData(templateId: TemplateId, state: BannerSettings) {
-  const username = usernameOf(state);
+export function loadRenderData(templateId: TemplateId, settings: BannerSettings) {
+  const username = usernameOf(settings);
   const needs = new Set(templateRegistry[templateId].meta.githubData);
   const none = Effect.succeed(undefined);
   return Effect.all(
     {
       user: needs.has("user") ? getUserSummary(username) : none,
-      contributions: needs.has("contributions") ? getContributions(username, yearOf(state)) : none,
+      contributions: needs.has("contributions")
+        ? getContributions(username, yearOf(settings))
+        : none,
       repos: needs.has("repos")
         ? getRepoLists(username).pipe(
             Effect.map((lists) =>
               reposForBanner(
                 lists,
-                "mode" in state ? state.mode : undefined,
-                "selectedRepos" in state ? state.selectedRepos : "",
+                "repoSource" in settings ? settings.repoSource : undefined,
+                "selectedRepos" in settings ? settings.selectedRepos : "",
               ),
             ),
           )
         : none,
       organizations: needs.has("organizations") ? getOrganizations(username) : none,
-      icons: Effect.succeed(techIcons(parseIconSelection(drawnIcons(state)))),
-      feed: "feed" in state ? getFeed(state.feed) : none,
+      icons: Effect.succeed(techIcons(parseIconSelection(drawnIcons(settings)))),
+      feed: "feed" in settings ? getFeed(settings.feed) : none,
     },
     { concurrency: "unbounded" },
   );

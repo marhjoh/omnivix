@@ -1,7 +1,7 @@
 import { FAQ, FAQ_TOPICS } from "@/src/landing/landingContent";
 import { SectionHeading } from "@/src/landing/SectionHeading";
 import { linkText } from "@/src/lib/text";
-import { SITE_LINKS } from "@/src/lib/site";
+import { SITE_LINKS } from "@/src/lib/siteConfig";
 import { textLinkClass } from "@/src/ui/classNames";
 import landingStyles from "@/src/landing/landing.module.css";
 

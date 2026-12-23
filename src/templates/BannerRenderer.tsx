@@ -4,46 +4,46 @@ import type { ComponentType } from "react";
 import type { Theme } from "@/src/theme/theme";
 import { useTheme } from "@/src/theme/ThemeProvider";
 import { Frame } from "@/src/banner/Frame";
-import { backgroundFromState } from "@/src/banner/background";
-import { logoFromState } from "@/src/banner/logo";
-import { creditFromState } from "@/src/banner/credit";
-import { ContributionBannerRenderer } from "@/src/templates/contribution-banner/Renderer";
-import { GithubBannerRenderer } from "@/src/templates/github-banner/Renderer";
-import { ReposBannerRenderer } from "@/src/templates/repos-banner/Renderer";
-import { StatsBannerRenderer } from "@/src/templates/stats-banner/Renderer";
-import { TechStackBannerRenderer } from "@/src/templates/tech-stack-banner/Renderer";
-import { IntroBannerRenderer } from "@/src/templates/intro-banner/Renderer";
-import { TerminalBannerRenderer } from "@/src/templates/terminal-banner/Renderer";
-import { AiUsageBannerRenderer } from "@/src/templates/ai-usage-banner/Renderer";
-import { CertificationsBannerRenderer } from "@/src/templates/certifications-banner/Renderer";
-import { LatestPostsBannerRenderer } from "@/src/templates/latest-posts-banner/Renderer";
-import { QuoteBannerRenderer } from "@/src/templates/quote-banner/Renderer";
+import { backgroundFromSettings } from "@/src/banner/background";
+import { logoFromSettings } from "@/src/banner/overlays/logo";
+import { creditFromSettings } from "@/src/banner/overlays/credit";
+import { ContributionBannerRenderer } from "@/src/templates/contribution/Renderer";
+import { GithubBannerRenderer } from "@/src/templates/github/Renderer";
+import { ReposBannerRenderer } from "@/src/templates/repos/Renderer";
+import { StatsBannerRenderer } from "@/src/templates/stats/Renderer";
+import { TechStackBannerRenderer } from "@/src/templates/tech-stack/Renderer";
+import { IntroBannerRenderer } from "@/src/templates/intro/Renderer";
+import { TerminalBannerRenderer } from "@/src/templates/terminal/Renderer";
+import { AiUsageBannerRenderer } from "@/src/templates/ai-usage/Renderer";
+import { CertificationsBannerRenderer } from "@/src/templates/certifications/Renderer";
+import { LatestPostsBannerRenderer } from "@/src/templates/latest-posts/Renderer";
+import { QuoteBannerRenderer } from "@/src/templates/quote/Renderer";
 import type { RenderData, RendererProps, TemplateId } from "@/src/templates/types";
-import type { TemplateSettings } from "@/src/templates/stateSchemas";
+import type { TemplateSettings } from "@/src/templates/schemas";
 
 const RENDERERS: { [K in TemplateId]: ComponentType<RendererProps<K>> } = {
-  "github-banner": GithubBannerRenderer,
-  "repos-banner": ReposBannerRenderer,
-  "stats-banner": StatsBannerRenderer,
-  "tech-stack-banner": TechStackBannerRenderer,
-  "intro-banner": IntroBannerRenderer,
-  "terminal-banner": TerminalBannerRenderer,
-  "ai-usage-banner": AiUsageBannerRenderer,
-  "certifications-banner": CertificationsBannerRenderer,
-  "latest-posts-banner": LatestPostsBannerRenderer,
-  "contribution-banner": ContributionBannerRenderer,
-  "quote-banner": QuoteBannerRenderer,
+  github: GithubBannerRenderer,
+  repos: ReposBannerRenderer,
+  stats: StatsBannerRenderer,
+  "tech-stack": TechStackBannerRenderer,
+  intro: IntroBannerRenderer,
+  terminal: TerminalBannerRenderer,
+  "ai-usage": AiUsageBannerRenderer,
+  certifications: CertificationsBannerRenderer,
+  "latest-posts": LatestPostsBannerRenderer,
+  contribution: ContributionBannerRenderer,
+  quote: QuoteBannerRenderer,
 };
 
 export function BannerRenderer<K extends TemplateId>({
   templateId,
-  state,
+  settings,
   data,
   uiTheme,
   transparent = false,
 }: {
   templateId: K;
-  state: TemplateSettings[K];
+  settings: TemplateSettings[K];
   data: RenderData;
   /** Overrides the app's theme. The export's render page sets it. */
   uiTheme?: Theme;
@@ -57,11 +57,11 @@ export function BannerRenderer<K extends TemplateId>({
     <Frame
       uiTheme={shownTheme}
       transparent={transparent}
-      background={backgroundFromState(state)}
-      logo={logoFromState(state)}
-      credit={creditFromState(state)}
+      background={backgroundFromSettings(settings)}
+      logo={logoFromSettings(settings)}
+      credit={creditFromSettings(settings)}
     >
-      <Renderer state={state} data={data} uiTheme={shownTheme} />
+      <Renderer settings={settings} data={data} uiTheme={shownTheme} />
     </Frame>
   );
 }

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
-import { previewPhotoSrcSet } from "@/src/backgrounds/presets";
-import { PREVIEW_PHOTO_SIZES } from "@/src/studio/layout";
-import { isDataUrl, isHttpsUrl } from "@/src/lib/imageSource";
-import { useImageStatus } from "@/src/studio/useImageStatus";
+import { previewPhotoSrcSet } from "@/src/banner/backgroundPresets";
+import { PREVIEW_PHOTO_SIZES } from "@/src/studio/studioLayout";
+import { isDataUrl, isHttpsUrl } from "@/src/images/imageSource";
+import { useImageStatus } from "@/src/studio/fields/useImageStatus";
 
 /**
  * Loads an image setting (background, logo or photo) for the preview. An image that fails is left

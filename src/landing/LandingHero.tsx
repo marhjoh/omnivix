@@ -1,7 +1,7 @@
 import { HeroMarquee } from "@/src/landing/HeroMarquee";
-import { BANNER_PLATFORMS } from "@/src/lib/sizes";
-import { SITE_NAME, SITE_TAGLINE } from "@/src/lib/site";
-import { PlatformIcon } from "@/src/ui/PlatformIcon";
+import { BANNER_PLATFORMS } from "@/src/banner/formats";
+import { SITE_NAME, SITE_TAGLINE } from "@/src/lib/siteConfig";
+import { PlatformIcon } from "@/src/banner/PlatformIcon";
 import landingStyles from "@/src/landing/landing.module.css";
 
 export function LandingHero() {

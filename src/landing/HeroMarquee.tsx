@@ -1,18 +1,19 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { LANDING_TEMPLATE_ORDER, landingPreviewSrc } from "@/src/landing/landingPreviewAssets";
+import { landingPreviewSrc } from "@/src/landing/landingPreviewSrc";
+import { TEMPLATE_IDS } from "@/src/templates/types";
 import type { TemplateId } from "@/src/templates/types";
-import { BANNER_SIZES, aspectRatioOf } from "@/src/lib/sizes";
+import { BANNER_FORMATS, aspectRatioOf } from "@/src/banner/formats";
 import styles from "@/src/landing/landing.module.css";
 
 const COLUMNS = 4;
 /** Enough for the two middle columns to show every template between them. */
-const CARDS_PER_COLUMN = Math.max(6, Math.ceil(LANDING_TEMPLATE_ORDER.length / 2));
+const CARDS_PER_COLUMN = Math.max(6, Math.ceil(TEMPLATE_IDS.length / 2));
 
 const middleColumn = (first: number) =>
   Array.from(
     { length: CARDS_PER_COLUMN },
-    (_, row) => LANDING_TEMPLATE_ORDER[(first + row) % LANDING_TEMPLATE_ORDER.length],
+    (_, row) => TEMPLATE_IDS[(first + row) % TEMPLATE_IDS.length],
   );
 
 /** One card further on, so a banner and its copy are never in the same row. */
@@ -40,7 +41,7 @@ export function HeroMarquee() {
         style={
           {
             "--marquee-columns": COLUMNS,
-            "--banner-ratio": aspectRatioOf(BANNER_SIZES.wide),
+            "--banner-ratio": aspectRatioOf(BANNER_FORMATS.wide),
           } as CSSProperties
         }
       >

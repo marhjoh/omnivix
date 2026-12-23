@@ -1,11 +1,9 @@
-// Settings the scripts share.
-import { SITE_LINKS } from "@/src/lib/site";
-import { encodeAiUsage, USAGE_DAYS, usageStart } from "@/src/banner/aiUsage";
+import { SITE_LINKS } from "@/src/lib/siteConfig";
+import { encodeAiUsage, USAGE_DAYS, usageStart } from "@/src/templates/ai-usage/aiUsage";
 
 /** The running app. Defaults to `pnpm dev` unless BASE_URL is set. */
 export const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 
-/** The GitHub user whose banners the scripts render. */
 export const USERNAME = SITE_LINKS.maintainerHandle;
 
 /** A laptop screen, for full-page captures. */

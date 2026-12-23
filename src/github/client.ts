@@ -1,12 +1,12 @@
 import "server-only";
 import { Cache, Duration, Effect, Exit, Schema } from "effect";
 import type {
-  ContributionDayNormalized,
-  ContributionsNormalized,
-  GithubUserNormalized,
-  OrganizationNormalized,
+  ContributionDay,
+  Contributions,
+  GithubUser,
+  Organization,
   RepoLists,
-  RepoNormalized,
+  Repo,
 } from "@/src/github/types";
 import { contributionRange } from "@/src/github/contributionRange";
 import { contributionsTtlMs, TTL_SHORT } from "@/src/github/cacheTimes";
@@ -88,7 +88,7 @@ const users = githubCache(
       ],
       { concurrency: "unbounded" },
     ).pipe(
-      Effect.map(([{ user }, { following }]): GithubUserNormalized => ({
+      Effect.map(([{ user }, { following }]): GithubUser => ({
         login: user.login,
         name: user.name,
         avatarUrl: user.avatarUrl,
@@ -102,11 +102,11 @@ const users = githubCache(
   () => TTL_SHORT,
 );
 
-export function getUserSummary(username: string): Effect.Effect<GithubUserNormalized, GithubError> {
+export function getUserSummary(username: string): Effect.Effect<GithubUser, GithubError> {
   return Cache.get(users, userKey(username));
 }
 
-const LEVELS: Record<string, ContributionDayNormalized["level"]> = {
+const LEVELS: Record<string, ContributionDay["level"]> = {
   NONE: 0,
   FIRST_QUARTILE: 1,
   SECOND_QUARTILE: 2,
@@ -175,7 +175,7 @@ const contributions = githubCache(
       { username: login, from, to },
       ContributionCalendar,
     ).pipe(
-      Effect.map((response): ContributionsNormalized => {
+      Effect.map((response): Contributions => {
         const calendar = response.user.contributionsCollection.contributionCalendar;
         return {
           total: calendar.totalContributions,
@@ -204,7 +204,7 @@ const contributions = githubCache(
 export function getContributions(
   username: string,
   year: string,
-): Effect.Effect<ContributionsNormalized, GithubError> {
+): Effect.Effect<Contributions, GithubError> {
   const { from, to } = contributionRange(year);
   return Cache.get(contributions, `${userKey(username)} ${year} ${from} ${to}`);
 }
@@ -232,7 +232,7 @@ const REPO_FIELDS = `
   }
 `;
 
-function normalizeRepo(repo: typeof RepoFields.Type): RepoNormalized {
+function normalizeRepo(repo: typeof RepoFields.Type): Repo {
   return {
     id: repo.id,
     name: repo.name,
@@ -336,7 +336,7 @@ const organizations = githubCache(
   (login) =>
     githubRest(`/users/${encodeURIComponent(login)}/orgs?per_page=100`, Organizations).pipe(
       Effect.map((orgs) =>
-        orgs.map((org): OrganizationNormalized => ({
+        orgs.map((org): Organization => ({
           login: org.login,
           avatarUrl: org.avatar_url,
         })),
@@ -346,8 +346,6 @@ const organizations = githubCache(
 );
 
 /** The organizations the user is a public member of. Private memberships aren't listed. */
-export function getOrganizations(
-  username: string,
-): Effect.Effect<OrganizationNormalized[], GithubError> {
+export function getOrganizations(username: string): Effect.Effect<Organization[], GithubError> {
   return Cache.get(organizations, userKey(username));
 }

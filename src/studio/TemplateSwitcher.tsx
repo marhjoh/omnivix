@@ -4,9 +4,14 @@ import { useId, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { getTemplates, templateRegistry } from "@/src/templates/registry";
 import type { TemplateId } from "@/src/templates/types";
-import { studioPath } from "@/src/lib/site";
-import { DropdownChevron, DropdownList, DropdownOption, DropdownRoot } from "@/src/ui/Dropdown";
-import { useDropdown } from "@/src/ui/useDropdown";
+import { studioPath } from "@/src/settings/links";
+import {
+  DropdownChevron,
+  DropdownList,
+  DropdownOption,
+  DropdownRoot,
+} from "@/src/ui/overlays/Dropdown";
+import { useDropdown } from "@/src/ui/overlays/useDropdown";
 import { highlightFocusClass } from "@/src/ui/classNames";
 
 /** "GitHub Banner" becomes "GitHub" so the name fits the header at every width. */

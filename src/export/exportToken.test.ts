@@ -3,18 +3,18 @@ import { templateRegistry } from "@/src/templates/registry";
 import { createExportToken, verifyExportToken } from "./exportToken";
 
 const samplePayload = {
-  templateId: "quote-banner" as const,
-  size: "header" as const,
+  templateId: "quote" as const,
+  format: "header" as const,
   pixelRatio: 2 as const,
-  state: { ...templateRegistry["quote-banner"].initialState, quote: "hello", alignment: "left" },
+  settings: { ...templateRegistry["quote"].initialSettings, quote: "hello", alignment: "left" },
 } as const;
 
 describe("export token", () => {
   it("round-trips a valid payload", () => {
     const token = createExportToken(samplePayload);
     const payload = verifyExportToken(token);
-    expect(payload?.templateId).toBe("quote-banner");
-    expect(payload?.state).toEqual(samplePayload.state);
+    expect(payload?.templateId).toBe("quote");
+    expect(payload?.settings).toEqual(samplePayload.settings);
   });
 
   it("rejects a tampered token", () => {
@@ -36,7 +36,7 @@ describe("export token", () => {
     const token = createExportToken(samplePayload);
     vi.resetModules();
     const otherCopy = await import("./exportToken");
-    expect(otherCopy.verifyExportToken(token)?.templateId).toBe("quote-banner");
+    expect(otherCopy.verifyExportToken(token)?.templateId).toBe("quote");
     vi.unstubAllEnvs();
   });
 });

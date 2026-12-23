@@ -1,6 +1,6 @@
-import { STARS_FIELD } from "@/src/stats/quality";
-import { DURATION_BUCKETS, SERIES } from "@/src/stats/statFields";
-import { visitorsField, type DailyStats } from "@/src/stats/stats";
+import { STARS_FIELD } from "@/src/analytics/quality";
+import { DURATION_BUCKETS, SERIES } from "@/src/analytics/series";
+import { visitorsField, type DailyCounts } from "@/src/analytics/counters";
 
 /** Stars gained per day, worked out from the daily totals (see `withNewStars`). */
 const NEW_STARS_FIELD = "stars";
@@ -51,12 +51,12 @@ export type ChartPoint = {
  * running. Days left over at the start are dropped, so no point covers less than the others.
  */
 export function chartPoints(
-  current: DailyStats[],
-  previous: DailyStats[],
+  current: DailyCounts[],
+  previous: DailyCounts[],
   field: string,
 ): { points: ChartPoint[]; daysPerPoint: number } {
   const daysPerPoint = current.length > 90 ? DAYS_PER_POINT_ABOVE_90 : 1;
-  const sum = (days: DailyStats[]) =>
+  const sum = (days: DailyCounts[]) =>
     days.reduce((total, { counts }) => total + (counts[field] ?? 0), 0);
   const points: ChartPoint[] = [];
   for (let end = current.length; end >= daysPerPoint; end -= daysPerPoint) {
@@ -86,9 +86,9 @@ export function durationPercentile(totals: Record<string, number>, share: number
  * Adds the stars gained since the last measured day. The first measured day counts 0, since there's
  * nothing before it to compare with.
  */
-export function withNewStars(stats: DailyStats[]): DailyStats[] {
+export function withNewStars(days: DailyCounts[]): DailyCounts[] {
   let previous: number | undefined;
-  return stats.map(({ day, counts }) => {
+  return days.map(({ day, counts }) => {
     const total = counts[STARS_FIELD];
     if (total === undefined) return { day, counts };
     const gained = previous === undefined ? 0 : total - previous;
@@ -101,7 +101,7 @@ export type Measurement = { day: string; value: number };
 
 /** The first and last value of a measurement in the period, or null when it wasn't measured. */
 export function measurementRange(
-  days: DailyStats[],
+  days: DailyCounts[],
   field: string,
 ): { first: Measurement; last: Measurement } | null {
   const measured = days

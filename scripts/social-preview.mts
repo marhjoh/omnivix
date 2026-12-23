@@ -3,7 +3,7 @@
 // Settings → General → Social preview after regenerating it.
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { OG_SIZE, renderSiteOgImage } from "@/src/og/ogImage";
+import { OG_SIZE, renderSiteOgImage } from "@/src/site/og/ogImage";
 import { kb } from "./shared.mjs";
 
 const outPath = join(process.cwd(), "docs/images/social-preview.jpg");

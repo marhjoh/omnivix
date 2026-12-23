@@ -1,4 +1,4 @@
-import { sameText } from "@/src/lib/sameText";
+import { sameText } from "@/src/server/sameText";
 
 /**
  * Checks the admin page's HTTP Basic Auth on the server, for every request. Any username works;

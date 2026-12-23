@@ -1,4 +1,4 @@
-export interface GithubUserNormalized {
+export interface GithubUser {
   login: string;
   name: string | null;
   avatarUrl: string;
@@ -12,12 +12,12 @@ export interface GithubUserNormalized {
 }
 
 /** An organization the user is a public member of. */
-export interface OrganizationNormalized {
+export interface Organization {
   login: string;
   avatarUrl: string;
 }
 
-export interface RepoNormalized {
+export interface Repo {
   id: string;
   name: string;
   description: string | null;
@@ -29,11 +29,11 @@ export interface RepoNormalized {
 
 /** A user's pinned repositories and all their public ones (newest first). */
 export interface RepoLists {
-  pinned: RepoNormalized[];
-  owned: RepoNormalized[];
+  pinned: Repo[];
+  owned: Repo[];
 }
 
-export type ContributionDayNormalized = {
+export type ContributionDay = {
   date: string;
   count: number;
   level: 0 | 1 | 2 | 3 | 4;
@@ -41,13 +41,13 @@ export type ContributionDayNormalized = {
   weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 };
 
-export interface ContributionWeekNormalized {
+export interface ContributionWeek {
   /** YYYY-MM-DD. The first week of a range can start mid-week. */
   firstDay: string;
-  days: ContributionDayNormalized[];
+  days: ContributionDay[];
 }
 
-export interface ContributionMonthNormalized {
+export interface ContributionMonth {
   /** YYYY-MM-DD. */
   firstDay: string;
   /** E.g. "January". */
@@ -55,10 +55,10 @@ export interface ContributionMonthNormalized {
 }
 
 /** GitHub's contribution calendar. Each week is a grid column, and `months` gives the labels. */
-export interface ContributionsNormalized {
+export interface Contributions {
   total: number;
-  weeks: ContributionWeekNormalized[];
-  months: ContributionMonthNormalized[];
+  weeks: ContributionWeek[];
+  months: ContributionMonth[];
   /** Last day of the requested range (YYYY-MM-DD). Months after it get no label. */
   rangeEndYmd: string;
 }

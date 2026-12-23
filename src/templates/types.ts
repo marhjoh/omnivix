@@ -1,27 +1,22 @@
 import type { Theme } from "@/src/theme/theme";
-import type { PlatformId } from "@/src/lib/sizes";
-import type { TemplateSettings } from "@/src/templates/stateSchemas";
-import type {
-  ContributionsNormalized,
-  GithubUserNormalized,
-  OrganizationNormalized,
-  RepoNormalized,
-} from "@/src/github/types";
+import type { PlatformId } from "@/src/banner/formats";
+import type { TemplateSettings } from "@/src/templates/schemas";
+import type { Contributions, GithubUser, Organization, Repo } from "@/src/github/types";
 import type { TechIcon } from "@/src/icons/iconSelection";
-import type { Feed } from "@/src/banner/feed";
+import type { Feed } from "@/src/feeds/feed";
 
 export const TEMPLATE_IDS = [
-  "github-banner",
-  "repos-banner",
-  "stats-banner",
-  "tech-stack-banner",
-  "intro-banner",
-  "terminal-banner",
-  "ai-usage-banner",
-  "certifications-banner",
-  "latest-posts-banner",
-  "contribution-banner",
-  "quote-banner",
+  "github",
+  "repos",
+  "stats",
+  "tech-stack",
+  "intro",
+  "terminal",
+  "ai-usage",
+  "certifications",
+  "latest-posts",
+  "contribution",
+  "quote",
 ] as const;
 
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
@@ -29,7 +24,7 @@ export type TemplateId = (typeof TEMPLATE_IDS)[number];
 /** Any template's settings. Check a key with `in` to read a setting only some templates have. */
 export type BannerSettings = TemplateSettings[TemplateId];
 
-/** The studio's settings: the banner's, and the platform picked for its size. */
+/** The studio's settings: the banner's, and the platform picked for its format. */
 export type StudioSettings = BannerSettings & { platform?: PlatformId };
 
 /** The value each kind of control edits. */
@@ -42,7 +37,7 @@ interface FieldValues {
   logoPicker: string | undefined;
   photoPicker: string | undefined;
   colorPicker: string;
-  sizeSelect: string;
+  formatSelect: string;
   range: number;
   repoMultiSelect: string;
   iconPicker: string;
@@ -54,7 +49,7 @@ interface FieldValues {
   feedLink: string;
 }
 
-export type EditorFieldType = keyof FieldValues;
+export type SettingFieldType = keyof FieldValues;
 
 /** The keys of `S` that hold a `V`. For a union of settings, the keys of each of them. */
 type KeysWith<S, V> = S extends unknown
@@ -62,8 +57,8 @@ type KeysWith<S, V> = S extends unknown
   : never;
 
 /** A control in the sidebar. Its key must name a setting of the type the control edits. */
-export type EditorFieldSchema<S = BannerSettings> = {
-  [T in EditorFieldType]: {
+export type SettingField<S = BannerSettings> = {
+  [T in SettingFieldType]: {
     key: KeysWith<S, FieldValues[T]>;
     label: string;
     type: T;
@@ -75,12 +70,13 @@ export type EditorFieldSchema<S = BannerSettings> = {
     /** Longest allowed text, for text and textarea fields. */
     maxLength?: number;
     /** Text fields only: turns typed text into a value the setting takes. */
-    format?: (value: string) => string;
+    normalize?: (value: string) => string;
+    /** Keeps the field in the sidebar's Content group when its key has another group there. */
+    inContent?: boolean;
   };
-}[EditorFieldType];
+}[SettingFieldType];
 
-/** The value a field's control edits. */
-export type FieldValue<F extends EditorFieldSchema> = FieldValues[F["type"]];
+export type FieldValue<F extends SettingField> = FieldValues[F["type"]];
 
 interface TemplateMeta {
   id: TemplateId;
@@ -95,15 +91,16 @@ export type GithubDataKind = "user" | "contributions" | "repos" | "organizations
 
 export interface TemplateDefinition<S extends BannerSettings = BannerSettings> {
   meta: TemplateMeta;
-  schema: EditorFieldSchema<S>[];
-  initialState: S;
+  /** The sidebar groups fields by key (settingGroups.ts), so the order only matters inside a group. */
+  schema: SettingField<S>[];
+  initialSettings: S;
 }
 
 export interface RenderData {
-  user?: GithubUserNormalized;
-  contributions?: ContributionsNormalized;
-  repos?: RepoNormalized[];
-  organizations?: OrganizationNormalized[];
+  user?: GithubUser;
+  contributions?: Contributions;
+  repos?: Repo[];
+  organizations?: Organization[];
   /** The tech stack, intro and certifications banners' icons, loaded from Simple Icons. */
   icons?: TechIcon[];
   /** The latest posts banner's posts, loaded from its feed. */
@@ -112,7 +109,7 @@ export interface RenderData {
 
 /** What every template's renderer gets. It draws the content; BannerRenderer adds the frame. */
 export interface RendererProps<K extends TemplateId> {
-  state: TemplateSettings[K];
+  settings: TemplateSettings[K];
   data: RenderData;
   uiTheme: Theme;
 }

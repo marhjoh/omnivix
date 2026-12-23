@@ -1,29 +1,29 @@
 import { CSSProperties } from "react";
 import {
-  BANNER_SIZES,
+  BANNER_FORMATS,
   bannerViews,
   shownView,
   viewRect,
-  type BannerSize,
+  type BannerFormatId,
   type BannerView,
-} from "@/src/lib/sizes";
+} from "@/src/banner/formats";
 import { BannerRenderer } from "@/src/templates/BannerRenderer";
 import { templateRegistry } from "@/src/templates/registry";
 import type { BannerSettings, RenderData, TemplateId } from "@/src/templates/types";
 import type { PreviewContentState, PreviewProblem } from "@/src/studio/preview/types";
-import { previewLoadingMessage } from "@/src/studio/preview/computePreviewContentState";
+import { previewLoadingMessage } from "@/src/studio/preview/previewContentState";
 import { PreviewStatus } from "@/src/studio/preview/PreviewStatus";
 import previewStyles from "@/src/studio/preview/preview.module.css";
 import { cssFitWidth, previewScale } from "@/src/studio/preview/previewScale";
 import { useElementSize } from "@/src/studio/preview/useElementSize";
-import { BackgroundDragSurface } from "@/src/studio/preview/BackgroundDragSurface";
-import { PlacementDragSurface } from "@/src/studio/preview/PlacementDragSurface";
-import type { Position } from "@/src/banner/position";
+import { BackgroundDragSurface } from "@/src/studio/preview/drag/BackgroundDragSurface";
+import { PlacementDragSurface } from "@/src/studio/preview/drag/PlacementDragSurface";
+import type { Position } from "@/src/banner/layout/position";
 import { PreviewPhotosContext } from "@/src/banner/Frame";
+import { PREVIEW_PHOTO_SIZES } from "@/src/studio/studioLayout";
 import { PreviewViewToggle } from "@/src/studio/preview/PreviewViewToggle";
-import { ExportProgress } from "@/src/studio/preview/ExportProgress";
+import { ExportProgress } from "@/src/studio/export/ExportProgress";
 
-/** A banner item that can be dragged in the preview. */
 export interface PlacementAdjust {
   /** The attribute that marks the item in the banner, e.g. `BANNER_CONTENT_ATTRIBUTE`. */
   target: string;
@@ -42,10 +42,10 @@ const VIEW_LABELS: Record<BannerView, string> = {
 
 export function PreviewArtboard({
   templateId,
-  size,
+  format,
   view,
   onViewChange,
-  state,
+  settings,
   data,
   previewState,
   problem,
@@ -59,11 +59,11 @@ export function PreviewArtboard({
   placements,
 }: {
   templateId: TemplateId;
-  size: BannerSize;
+  format: BannerFormatId;
   /** The device crop to show, for formats that devices crop. Others show the whole banner. */
   view: BannerView;
   onViewChange: (view: BannerView) => void;
-  state: BannerSettings;
+  settings: BannerSettings;
   data: RenderData;
   previewState: PreviewContentState;
   /** Shown in place of the banner when `previewState` is "error". */
@@ -90,8 +90,8 @@ export function PreviewArtboard({
    */
   placements: PlacementAdjust[];
 }) {
-  const dims = BANNER_SIZES[size];
-  const { meta, initialState } = templateRegistry[templateId];
+  const dims = BANNER_FORMATS[format];
+  const { meta, initialSettings } = templateRegistry[templateId];
   const [stageRef, available] = useElementSize<HTMLDivElement>();
   const views = bannerViews(dims);
   const activeView = shownView(dims, view);
@@ -131,10 +131,10 @@ export function PreviewArtboard({
                   transform: `scale(${bannerScale}) translate(${-shown.left}px, ${-shown.top}px)`,
                 }}
               >
-                <PreviewPhotosContext value>
+                <PreviewPhotosContext value={PREVIEW_PHOTO_SIZES}>
                   <BannerRenderer
                     templateId={templateId}
-                    state={state}
+                    settings={settings}
                     data={data}
                     transparent={transparent}
                   />
@@ -164,7 +164,7 @@ export function PreviewArtboard({
               previewState={previewState}
               problem={problem}
               missingSetting={missingSetting}
-              loadingMessage={previewLoadingMessage(meta.githubData, "feed" in initialState)}
+              loadingMessage={previewLoadingMessage(meta.githubData, "feed" in initialSettings)}
               onRetry={onRetry}
               onChangeUsername={onChangeUsername}
               onEditSetting={onEditSetting}

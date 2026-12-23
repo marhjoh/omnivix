@@ -3,8 +3,8 @@ import { isTemplateId } from "./registry";
 
 describe("isTemplateId", () => {
   it("accepts the templates", () => {
-    expect(isTemplateId("github-banner")).toBe(true);
-    expect(isTemplateId("quote-banner")).toBe(true);
+    expect(isTemplateId("github")).toBe(true);
+    expect(isTemplateId("quote")).toBe(true);
   });
 
   it.each(["nope", "constructor"])("rejects %s", (id) => {

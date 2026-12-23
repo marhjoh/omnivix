@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { OG_CONTENT_TYPE, OG_SIZE, renderTemplateOgImage } from "@/src/og/ogImage";
+import { OG_CONTENT_TYPE, OG_SIZE, renderTemplateOgImage } from "@/src/site/og/ogImage";
 import { isTemplateId, templateRegistry } from "@/src/templates/registry";
-import { SITE_NAME } from "@/src/lib/site";
+import { SITE_NAME } from "@/src/lib/siteConfig";
 
 export function generateStaticParams() {
   return Object.keys(templateRegistry).map((templateId) => ({ templateId }));

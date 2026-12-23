@@ -5,14 +5,17 @@ import type { ParsedExportRequest } from "@/src/export/payload";
 import { resolveExportImages, withImagePaths } from "@/src/export/images";
 import { createExportToken } from "@/src/export/exportToken";
 import { captureBanner } from "@/src/export/playwright";
-import { EXPORT_FORMAT_DETAILS } from "@/src/export/format";
+import { FILE_TYPE_DETAILS } from "@/src/images/fileTypes";
 import { ExportTimedOut } from "@/src/export/errors";
 import { getFeed } from "@/src/feeds/client";
-import type { TimedLimit } from "@/src/lib/apiError";
-import { errorResponse, githubErrorResponses, tooManyRequests } from "@/src/lib/apiResponse";
-import { usernameOf } from "@/src/lib/githubUsername";
-import { countStats, visitorId } from "@/src/stats/stats";
-import { exportFields, failureFields, type ExportSource } from "@/src/stats/statFields";
+import type { TimedLimit } from "@/src/api/apiError";
+import { errorResponse, tooManyRequests } from "@/src/api/errorResponses";
+import { githubErrorResponses } from "@/src/github/githubRoute";
+import { countLimitHit } from "@/src/analytics/series";
+import { usernameOf } from "@/src/templates/githubSettings";
+import { countEvent, visitorId } from "@/src/analytics/counters";
+import { failureFields } from "@/src/analytics/series";
+import { exportFields, type ExportSource } from "@/src/export/exportFields";
 
 /** The token holds all the settings, and proxies refuse very long URLs. */
 const MAX_RENDER_URL_LENGTH = 7500;
@@ -72,31 +75,34 @@ export async function renderBanner(
     return errorResponse("Banner settings are too long to export. Shorten the text.", 413);
   }
   const resetAt = await limitedUntil();
-  if (resetAt) return tooManyRequests(limit, resetAt);
+  if (resetAt) {
+    countLimitHit(limit);
+    return tooManyRequests(limit, resetAt);
+  }
   const startedAt = performance.now();
 
   return Effect.runPromise(
     Effect.gen(function* () {
       // A feed that can't be read fails here with its reason, before Chromium starts. The render
       // page loads it again, usually from this server's cache.
-      if ("feed" in banner.state) yield* getFeed(banner.state.feed);
+      if ("feed" in banner.settings) yield* getFeed(banner.settings.feed);
       const { payload, images } = yield* resolveExportImages(banner);
       const image = yield* captureBanner({
         url: renderUrl(request, payload.templateId, createExportToken(payload)),
-        size: payload.size,
-        pixelRatio: payload.pixelRatio,
         format: payload.format,
+        pixelRatio: payload.pixelRatio,
+        fileType: payload.fileType,
         transparent: payload.transparent === true,
         images,
       });
       const seconds = (performance.now() - startedAt) / 1000;
       // Image URLs come through GitHub's image proxy, not from a visitor.
-      countStats(
+      countEvent(
         exportFields(source, payload, seconds),
         source === "download" ? { id: visitorId(request), steps: ["export"] } : undefined,
       );
       return new NextResponse(new Uint8Array(image), {
-        headers: { "Content-Type": EXPORT_FORMAT_DETAILS[payload.format].contentType, ...headers },
+        headers: { "Content-Type": FILE_TYPE_DETAILS[payload.fileType].contentType, ...headers },
       });
     }).pipe(
       Effect.timeoutOrElse({
@@ -107,12 +113,12 @@ export async function renderBanner(
         UnusableImage: ({ message }) => Effect.succeed(errorResponse(message, 400)),
         FeedUnreadable: ({ message }) => Effect.succeed(errorResponse(message, 422)),
         // The render page loads the GitHub data and reports these problems.
-        ...githubErrorResponses(usernameOf(banner.state)),
+        ...githubErrorResponses(usernameOf(banner.settings), countLimitHit),
       }),
       Effect.catchCause((cause) =>
         Effect.sync(() => {
           console.error("Export failed", Cause.pretty(cause));
-          countStats(failureFields(failureMessage(Cause.squash(cause))));
+          countEvent(failureFields(failureMessage(Cause.squash(cause))));
           return errorResponse(EXPORT_FAILED, 500);
         }),
       ),
