@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Effect } from "effect";
 import type { ExportRequest } from "@/src/export/request";
 import { resolveExportImages as resolveImages, withImagePaths } from "./images";
-import { BACKGROUND_UPLOAD, LOGO_UPLOAD, PHOTO_UPLOAD } from "@/src/lib/imageUpload";
+import { BACKGROUND_UPLOAD, LOGO_UPLOAD, PHOTO_UPLOAD } from "@/src/images/uploadLimits";
 import { templateRegistry } from "@/src/templates/registry";
 
 // The real download, unless a test replaces it.
@@ -29,10 +29,10 @@ const resolveExportImages = (request: ExportRequest) =>
 const MAX_UPLOADED_BACKGROUND_BYTES = BACKGROUND_UPLOAD.maxBytes;
 
 const payload = (backgroundImage?: string): ExportRequest => ({
-  templateId: "quote-banner",
-  size: "wide",
-  state: {
-    ...templateRegistry["quote-banner"].initialState,
+  templateId: "quote",
+  format: "wide",
+  settings: {
+    ...templateRegistry["quote"].initialSettings,
     ...(backgroundImage === undefined ? {} : { backgroundImage }),
   },
 });
@@ -57,13 +57,13 @@ describe("resolveExportImages with a background", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.payload.state).toMatchObject({
+    expect(result.payload.settings).toMatchObject({
       backgroundImage: "/__export/background",
     });
     expect(result.images).toEqual([
       { path: "/__export/background", contentType: "image/jpeg", body: bytes },
     ]);
-    expect(input.state.backgroundImage).toMatch(/^data:/);
+    expect(input.settings.backgroundImage).toMatch(/^data:/);
   });
 
   it.each([
@@ -98,7 +98,7 @@ describe("resolveExportImages with a background", () => {
 describe("resolveExportImages with a logo", () => {
   const withLogo = (logoImage: string, backgroundImage?: string): ExportRequest => ({
     ...payload(backgroundImage),
-    state: { ...payload(backgroundImage).state, logoImage },
+    settings: { ...payload(backgroundImage).settings, logoImage },
   });
 
   it("serves an uploaded logo next to an uploaded background", async () => {
@@ -109,7 +109,7 @@ describe("resolveExportImages with a logo", () => {
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.payload.state).toMatchObject({
+    expect(result.payload.settings).toMatchObject({
       backgroundImage: "/__export/background",
       logoImage: "/__export/logo",
     });
@@ -140,16 +140,16 @@ describe("resolveExportImages with a logo", () => {
 
 describe("resolveExportImages with an intro banner's photo", () => {
   const withPhoto = (photoImage: string): ExportRequest => ({
-    templateId: "intro-banner",
-    size: "wide",
-    state: { ...templateRegistry["intro-banner"].initialState, photoImage },
+    templateId: "intro",
+    format: "wide",
+    settings: { ...templateRegistry["intro"].initialSettings, photoImage },
   });
 
   it("serves an uploaded photo at its own path", async () => {
     const result = await resolveExportImages(
       withPhoto(dataUrl("image/jpeg", Buffer.from([0xff, 0xd8, 0xff]))),
     );
-    expect(result.ok && result.payload.state).toMatchObject({ photoImage: "/__export/photo" });
+    expect(result.ok && result.payload.settings).toMatchObject({ photoImage: "/__export/photo" });
   });
 
   it(`rejects an upload over ${PHOTO_UPLOAD.maxBytes / 1024} KB`, async () => {
@@ -184,17 +184,17 @@ describe("withImagePaths", () => {
   it("puts each upload or link's path in its place, and keeps presets", () => {
     const request = {
       ...payload("https://example.com/a.png"),
-      state: {
-        ...payload().state,
+      settings: {
+        ...payload().settings,
         backgroundImage: "https://example.com/a.png",
         logoImage: "data:image/png;base64,AA",
       },
     };
-    expect(withImagePaths(request).state).toMatchObject({
+    expect(withImagePaths(request).settings).toMatchObject({
       backgroundImage: "/__export/background",
       logoImage: "/__export/logo",
     });
-    expect(withImagePaths(payload("/backgrounds/london.avif")).state.backgroundImage).toBe(
+    expect(withImagePaths(payload("/backgrounds/london.avif")).settings.backgroundImage).toBe(
       "/backgrounds/london.avif",
     );
   });

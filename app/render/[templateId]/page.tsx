@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { isTemplateId } from "@/src/templates/registry";
-import { BANNER_SIZES } from "@/src/lib/sizes";
+import { BANNER_FORMATS } from "@/src/banner/formats";
 import { BannerRenderer } from "@/src/templates/BannerRenderer";
 import { DEFAULT_THEME } from "@/src/theme/theme";
 import { verifyExportToken } from "@/src/export/exportToken";
@@ -42,16 +42,18 @@ export default async function RenderPage({
   const payload = verifyExportToken(token);
   if (!payload || payload.templateId !== templateId) notFound();
 
-  const loaded = await Effect.runPromise(Effect.result(loadRenderData(templateId, payload.state)));
+  const loaded = await Effect.runPromise(
+    Effect.result(loadRenderData(templateId, payload.settings)),
+  );
   if (Result.isFailure(loaded)) return problemMarker(loaded.failure);
   const data: RenderData = loaded.success;
 
-  const { width, height } = BANNER_SIZES[payload.size];
+  const { width, height } = BANNER_FORMATS[payload.format];
   return (
     <main style={{ width, height, overflow: "hidden" }}>
       <BannerRenderer
         templateId={templateId}
-        state={payload.state}
+        settings={payload.settings}
         data={data}
         uiTheme={payload.uiTheme ?? DEFAULT_THEME}
         transparent={payload.transparent === true}

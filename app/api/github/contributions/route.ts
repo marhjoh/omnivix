@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { contributionsTtlMs } from "@/src/github/cacheTimes";
 import { getContributions } from "@/src/github/client";
-import { contributionYear, isContributionYear } from "@/src/lib/contributionYear";
-import { githubRoute } from "@/src/github/route";
+import { contributionYear, isContributionYear } from "@/src/github/contributionYear";
+import { githubRoute } from "@/src/github/githubRoute";
+import { countLimitHit } from "@/src/analytics/series";
 
 export function GET(request: NextRequest) {
   // No year means the one the studio shows by default.
@@ -14,5 +15,6 @@ export function GET(request: NextRequest) {
     failure: "Couldn't load contributions from GitHub.",
     ttlMs: contributionsTtlMs(year),
     load: (username) => getContributions(username, year),
+    onLimitHit: countLimitHit,
   });
 }

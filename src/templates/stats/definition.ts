@@ -1,0 +1,60 @@
+import { DEFAULT_CONTENT_SIZE } from "@/src/banner/layout/contentSize";
+import type { TemplateDefinition } from "@/src/templates/types";
+import type { TemplateSettings } from "@/src/templates/schemas";
+import {
+  alignmentField,
+  backgroundField,
+  bannerInitialSettings,
+  contentSizeField,
+  overlayFields,
+  profileFields,
+  profileInitialSettings,
+  profilePositionField,
+  formatField,
+} from "@/src/templates/sharedFields";
+
+export const statsDefinition: TemplateDefinition<TemplateSettings["stats"]> = {
+  meta: {
+    id: "stats",
+    title: "Stats Banner",
+    description: "Stars, followers, and streaks.",
+    needsUsername: true,
+    githubData: ["user", "contributions", "repos", "organizations"],
+  },
+  schema: [
+    formatField,
+    backgroundField,
+    alignmentField,
+    profilePositionField,
+    contentSizeField,
+    ...profileFields,
+    { key: "showRepoCount", label: "Repos", type: "toggle" },
+    { key: "showStarCount", label: "Stars", type: "toggle" },
+    { key: "showFollowerCount", label: "Followers", type: "toggle" },
+    { key: "showFollowingCount", label: "Following", type: "toggle" },
+    { key: "showPullRequestCount", label: "Pull requests", type: "toggle" },
+    { key: "showContributionCount", label: "Contributions", type: "toggle" },
+    { key: "showCurrentStreak", label: "Current streak", type: "toggle" },
+    { key: "showLongestStreak", label: "Longest streak", type: "toggle" },
+    { key: "showLanguages", label: "Languages", type: "toggle" },
+    { key: "showOrganizations", label: "Organizations", type: "toggle" },
+    { key: "showIconColors", label: "Icon colors", type: "toggle" },
+    ...overlayFields,
+  ],
+  initialSettings: {
+    ...bannerInitialSettings,
+    ...profileInitialSettings,
+    contentSize: DEFAULT_CONTENT_SIZE,
+    showRepoCount: true,
+    showStarCount: true,
+    showFollowerCount: true,
+    showFollowingCount: false,
+    showPullRequestCount: false,
+    showContributionCount: true,
+    showCurrentStreak: true,
+    showLongestStreak: true,
+    showLanguages: true,
+    showOrganizations: false,
+    showIconColors: true,
+  },
+};

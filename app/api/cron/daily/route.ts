@@ -1,3 +1,3 @@
-import { dailyMeasurementsRoute } from "@/src/stats/dailyMeasurements";
+import { dailyMeasurementsRoute } from "@/src/analytics/dailyMeasurements";
 
 export const GET = dailyMeasurementsRoute;

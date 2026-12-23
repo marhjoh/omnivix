@@ -1,5 +1,5 @@
-import { formatNames, type LinkImageType } from "@/src/lib/imageSource";
-import { fetchPublic, PublicFetchError, type PublicFetchProblem } from "@/src/lib/publicFetch";
+import { imageTypeNames, type LinkImageType } from "@/src/images/imageSource";
+import { fetchPublic, PublicFetchError, type PublicFetchProblem } from "@/src/server/publicFetch";
 import { megabytes } from "@/src/lib/text";
 
 const MAX_LINKED_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -32,7 +32,7 @@ function problemMessage(problem: PublicFetchProblem, types: readonly LinkImageTy
     case "rate-limited":
       return "The image's site is refusing requests for now. Try again later.";
     case "wrong-type":
-      return `That link isn't a ${formatNames(types)} image.`;
+      return `That link isn't a ${imageTypeNames(types)} image.`;
     case "too-large":
       return `The linked image is larger than ${megabytes(MAX_LINKED_IMAGE_BYTES)}.`;
     case "too-many-redirects":

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DailyStats } from "@/src/stats/stats";
+import type { DailyCounts } from "@/src/analytics/counters";
 import {
   changeOf,
   chartPoints,
@@ -24,8 +24,12 @@ describe("changeOf", () => {
 
 describe("chartPoints", () => {
   it("pairs each day with the same day of the period before", () => {
-    const stats = days([1, 2, 3, 4, 5, 6]);
-    const { points, daysPerPoint } = chartPoints(stats.slice(3), stats.slice(0, 3), "exports");
+    const dailyCounts = days([1, 2, 3, 4, 5, 6]);
+    const { points, daysPerPoint } = chartPoints(
+      dailyCounts.slice(3),
+      dailyCounts.slice(0, 3),
+      "exports",
+    );
     expect(daysPerPoint).toBe(1);
     expect(points).toEqual([
       { day: "2026-01-04", value: 4, previous: 1 },
@@ -35,11 +39,15 @@ describe("chartPoints", () => {
   });
 
   it("adds up whole weeks for long periods, ending today", () => {
-    const stats = days(Array.from({ length: 200 }, () => 1)).map((day, index) => ({
+    const dailyCounts = days(Array.from({ length: 200 }, () => 1)).map((day, index) => ({
       ...day,
       day: String(index),
     }));
-    const { points, daysPerPoint } = chartPoints(stats.slice(100), stats.slice(0, 100), "exports");
+    const { points, daysPerPoint } = chartPoints(
+      dailyCounts.slice(100),
+      dailyCounts.slice(0, 100),
+      "exports",
+    );
     expect(daysPerPoint).toBe(7);
     expect(points).toHaveLength(14);
     expect(points[0]).toMatchObject({ day: "102", value: 7, previous: 7 });
@@ -59,28 +67,33 @@ describe("durationPercentile", () => {
 
 describe("withNewStars", () => {
   it("counts the stars gained since the last measured day", () => {
-    const stats: DailyStats[] = [
+    const dailyCounts: DailyCounts[] = [
       { day: "2026-01-01", counts: { "quality:stars": 2 } },
       { day: "2026-01-02", counts: {} },
       { day: "2026-01-03", counts: { "quality:stars": 5 } },
       { day: "2026-01-04", counts: { "quality:stars": 4 } },
     ];
-    expect(withNewStars(stats).map(({ counts }) => counts.stars)).toEqual([0, undefined, 3, -1]);
+    expect(withNewStars(dailyCounts).map(({ counts }) => counts.stars)).toEqual([
+      0,
+      undefined,
+      3,
+      -1,
+    ]);
   });
 });
 
 describe("measurementRange", () => {
   it("finds the first and last day a measurement was taken", () => {
-    const stats: DailyStats[] = [
+    const dailyCounts: DailyCounts[] = [
       { day: "2026-01-01", counts: {} },
       { day: "2026-01-02", counts: { "quality:coverage": 40.5 } },
       { day: "2026-01-03", counts: {} },
       { day: "2026-01-04", counts: { "quality:coverage": 41 } },
     ];
-    expect(measurementRange(stats, "quality:coverage")).toEqual({
+    expect(measurementRange(dailyCounts, "quality:coverage")).toEqual({
       first: { day: "2026-01-02", value: 40.5 },
       last: { day: "2026-01-04", value: 41 },
     });
-    expect(measurementRange(stats, "quality:lighthouse:landing:seo")).toBeNull();
+    expect(measurementRange(dailyCounts, "quality:lighthouse:landing:seo")).toBeNull();
   });
 });

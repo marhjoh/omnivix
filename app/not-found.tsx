@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTemplates } from "@/src/templates/registry";
-import { studioPath } from "@/src/lib/site";
+import { studioPath } from "@/src/settings/links";
 import { ErrorScreen } from "@/src/error-pages/ErrorScreen";
-import { LazySiteShell } from "@/src/landing/LazySiteShell";
+import { LazySiteShell } from "@/src/site/LazySiteShell";
 
 export const metadata: Metadata = { title: "Page not found" };
 

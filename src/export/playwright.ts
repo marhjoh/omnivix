@@ -5,11 +5,11 @@ import { join } from "node:path";
 import { Effect, Schedule } from "effect";
 import { type Page, chromium as playwrightChromium } from "playwright";
 import chromium from "@sparticuz/chromium";
-import type { ExportPixelRatio, ExportFormat } from "@/src/export/format";
+import type { PixelRatio, FileType } from "@/src/images/fileTypes";
 import { toJpeg } from "@/src/export/jpeg";
-import { BANNER_SIZES, exportPixelRatioFor, type BannerSize } from "@/src/lib/sizes";
-import { FIT_STATUS_ATTRIBUTE } from "@/src/banner/fit";
-import { BANNER_ROOT_CLASS } from "@/src/banner/placement";
+import { BANNER_FORMATS, pixelRatioFor, type BannerFormatId } from "@/src/banner/formats";
+import { FIT_STATUS_ATTRIBUTE } from "@/src/banner/layout/fit";
+import { BANNER_ROOT_CLASS } from "@/src/banner/layout/placement";
 import type { ExportImage } from "@/src/export/images";
 import { GITHUB_LIMIT_ATTRIBUTE, GITHUB_USER_MISSING_ATTRIBUTE } from "@/src/export/renderProblem";
 import { RenderFailed } from "@/src/export/errors";
@@ -169,27 +169,27 @@ const failOnRenderProblem = Effect.fnUntraced(function* (page: Page) {
 /** Opens the render page at the banner's size and pixel ratio and screenshots the banner. */
 export const captureBanner = Effect.fnUntraced(function* ({
   url,
-  size,
-  pixelRatio,
   format,
+  pixelRatio,
+  fileType,
   transparent = false,
   images = [],
 }: {
   url: string;
-  size: BannerSize;
-  pixelRatio?: ExportPixelRatio;
-  format: ExportFormat;
+  format: BannerFormatId;
+  pixelRatio?: PixelRatio;
+  fileType: FileType;
   transparent?: boolean;
   /** Uploaded or linked images, each served at its `path`. */
   images?: ExportImage[];
 }) {
-  const banner = BANNER_SIZES[size];
+  const banner = BANNER_FORMATS[format];
   const browser = yield* scopedBrowser;
   const page = yield* step(async () => {
     const context = await browser.newContext({
       viewport: { width: banner.width, height: banner.height },
       // Falls back to the default ratio and caps it for the format. YouTube PNGs are 1× only.
-      deviceScaleFactor: exportPixelRatioFor(banner, format, pixelRatio),
+      deviceScaleFactor: pixelRatioFor(banner, fileType, pixelRatio),
     });
     return context.newPage();
   });
@@ -210,5 +210,5 @@ export const captureBanner = Effect.fnUntraced(function* ({
       omitBackground: transparent,
     }),
   );
-  return format === "jpeg" ? yield* step(() => toJpeg(png, banner.uploadLimit)) : png;
+  return fileType === "jpeg" ? yield* step(() => toJpeg(png, banner.uploadLimit)) : png;
 }, Effect.scoped);

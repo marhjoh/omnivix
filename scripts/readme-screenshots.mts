@@ -5,16 +5,15 @@
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
 import sharp, { type Sharp, type WebpOptions } from "sharp";
-import { presetSrcById } from "@/src/backgrounds/presets";
+import { presetSrcById } from "@/src/banner/backgroundPresets";
 import { THEME_COOKIE_NAME, type Theme } from "@/src/theme/theme";
-import { settingsCookie, USERNAME_COOKIE } from "@/src/studio/studioCookies";
+import { settingsCookie, USERNAME_COOKIE } from "@/src/settings/studioCookies";
 import type { TemplateId } from "@/src/templates/types";
-import { studioPath } from "@/src/lib/site";
+import { studioPath } from "@/src/settings/links";
 import { BASE_URL, DEMO_FEED, DESKTOP_VIEWPORT, demoAiUsage, kb, USERNAME } from "./shared.mjs";
 
 const OUT_DIR = join(process.cwd(), "docs/images");
 const WEBP = { quality: 90, smartSubsample: true } as const;
-/** How long each template shows in the animated demo. */
 const DEMO_FRAME_MS = 2200;
 
 const browser = await chromium.launch();
@@ -66,31 +65,29 @@ async function save(name: string, image: Sharp, options: WebpOptions = {}) {
 }
 
 try {
-  // Landing page, dark mode
   const landing = await newPage(DESKTOP_VIEWPORT, "dark");
   await landing.goto(BASE_URL);
   await landing.waitForLoadState("networkidle");
   await landing.waitForTimeout(1500);
   await save("landing.webp", sharp(await landing.screenshot()));
 
-  // Studio, light mode
   const light = await newPage(DESKTOP_VIEWPORT, "light");
-  await save("studio-light.webp", sharp(await studio(light, "github-banner", "sydney")));
+  await save("studio-light.webp", sharp(await studio(light, "github", "sydney")));
 
-  // Animated demo, dark mode: one frame per template
+  // One frame per template.
   const demo = await newPage({ width: 1280, height: 800 }, "dark");
   const frames = [
-    await studio(demo, "github-banner", "london"),
-    await studio(demo, "repos-banner", "seoul"),
-    await studio(demo, "stats-banner", "chicago"),
-    await studio(demo, "tech-stack-banner", "lisbon"),
-    await studio(demo, "intro-banner", "sydney"),
-    await studio(demo, "terminal-banner", "swiss-alps"),
-    await studio(demo, "ai-usage-banner", "sahara", { usage: demoAiUsage() }),
-    await studio(demo, "certifications-banner", "norwegian-fjord"),
-    await studio(demo, "latest-posts-banner", "lisbon", { feed: DEMO_FEED }),
-    await studio(demo, "contribution-banner", "toronto"),
-    await studio(demo, "quote-banner", "new-york"),
+    await studio(demo, "github", "london"),
+    await studio(demo, "repos", "seoul"),
+    await studio(demo, "stats", "chicago"),
+    await studio(demo, "tech-stack", "lisbon"),
+    await studio(demo, "intro", "sydney"),
+    await studio(demo, "terminal", "swiss-alps"),
+    await studio(demo, "ai-usage", "sahara", { usage: demoAiUsage() }),
+    await studio(demo, "certifications", "norwegian-fjord"),
+    await studio(demo, "latest-posts", "lisbon", { feed: DEMO_FEED }),
+    await studio(demo, "contribution", "toronto"),
+    await studio(demo, "quote", "new-york"),
   ];
   await save("studio-demo.webp", sharp(frames, { join: { animated: true } }), {
     delay: frames.map(() => DEMO_FRAME_MS),

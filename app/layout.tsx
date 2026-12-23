@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_OPEN_GRAPH } from "@/src/lib/site";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_OPEN_GRAPH } from "@/src/lib/siteConfig";
 import { ThemeProvider } from "@/src/theme/ThemeProvider";
 import { DEFAULT_THEME } from "@/src/theme/theme";
 import { ThemeScript } from "@/src/theme/ThemeScript";

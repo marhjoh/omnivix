@@ -12,7 +12,7 @@ export const inter = localFont({
 });
 
 /*
- * The quote and terminal banners' fonts (src/banner/quoteStyle.ts), from Fontsource. SIL Open Font
+ * The quote and terminal banners' fonts (src/banner/fonts.ts), from Fontsource. SIL Open Font
  * License or Apache License 2.0. Only those banners use them, so they aren't preloaded.
  */
 
@@ -120,7 +120,6 @@ const caveat = localFont({
   preload: false,
 });
 
-/** The quote fonts' CSS variables, for the root element. */
 export const quoteFontVariables = [
   interItalic,
   sourceSerif,

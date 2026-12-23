@@ -40,15 +40,18 @@ TypeScript 6 and Node 24. Use `pnpm` only; `pnpm-lock.yaml` is the source of tru
 ## Layout
 
 - `app/`: routes only (pages, API handlers, metadata). Keep handlers thin; logic lives in `src/`.
-- `src/studio/`: the editor. `src/templates/`: one folder per banner template. `src/banner/`: shared banner pieces.
-- `src/export/`: server-side PNG/JPEG export. `src/github/`: GitHub GraphQL client and cache. `src/icons/`: Simple Icons for the tech stack, intro and certifications banners. `src/feeds/`: RSS and Atom feeds for the latest posts banner.
-- `src/lib/`, `src/ui/`, `src/theme/`: shared helpers, UI pieces and theme.
+- `src/studio/`: the editor. `src/templates/`: one folder per banner template. `src/banner/`: shared banner pieces. `src/settings/`: saved settings, studio links and image URLs.
+- `src/export/`: server-side PNG/JPEG export. `src/github/`: GitHub GraphQL client and cache. `src/icons/`: Simple Icons for the tech stack, intro and certifications banners. `src/feeds/`: RSS and Atom feeds for the latest posts banner. `src/analytics/`: our own counters, shown by `src/admin/`.
+- `src/landing/`, `src/site/`, `src/error-pages/`: the landing page, the site's header and footer, and the 404 and error pages.
+- `src/lib/`, `src/ui/`, `src/theme/`, `src/images/`, `src/api/`, `src/server/`: shared helpers, UI pieces, theme, image handling, API errors and server plumbing.
+
+`pnpm lint` fails on an import that goes the wrong way between these folders. `SRC_IMPORTS` in `eslint.config.mjs` lists what each may import; add a new folder there. [docs/architecture.md](docs/architecture.md#code-map) describes each folder.
 
 The studio preview and the export render the same `BannerRenderer`. `POST /api/export` validates the settings, signs them into a short-lived token, opens `/render/[templateId]?token=…` in Playwright and returns a screenshot. Details: [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [docs/deployment.md](docs/deployment.md).
 
 ## Conventions
 
-- Derive values during render. Don't copy props into state with `useEffect` + `setState`, and don't call `setState` synchronously in an effect (see `src/ui/useDelayedFlag.ts`). Data from our API routes goes through TanStack Query (`src/studio/useApiQuery.ts`)..
+- Derive values during render. Don't copy props into state with `useEffect` + `setState`, and don't call `setState` synchronously in an effect (see `src/ui/useDelayedFlag.ts`). Data from our API routes goes through TanStack Query (`src/studio/data/useApiQuery.ts`)..
 - When a feature is removed or changed, remove it completely: no migration or fallback code for old cookies, links or API values.
 - `@sparticuz/chromium` must match the Chromium major that `playwright` targets (`playwright-core/browsers.json`); upgrade both in one PR. Files the export loads at runtime need an `outputFileTracingIncludes` entry in `next.config.ts`.
 - New template: follow the steps in [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-template).
@@ -56,13 +59,13 @@ The studio preview and the export render the same `BannerRenderer`. `POST /api/e
 
 ### Effect
 
-The server runs on Effect 4: the export API (`src/export/`), the GitHub client and routes (`src/github/`), the feed client and route (`src/feeds/`), and the settings schemas (`src/templates/stateSchemas.ts`, `src/lib/schema.ts`).
+The server runs on Effect 4: the export API (`src/export/`), the GitHub client and routes (`src/github/`), the feed client and route (`src/feeds/`), and the settings schemas (`src/templates/schemas.ts`, each template's `schema.ts`, `src/server/schemaFields.ts`).
 
-- Server only: every module that imports `effect` starts with `import "server-only"`, so a browser import fails the build. Never import `effect` from code that runs in the browser: it adds about 50 KB to a page (measured in #205). The studio uses TanStack Query and checks nothing itself: its controls keep settings valid, and the export API checks them. The one exception is pasted ccusage output, which `src/banner/ccusage.ts` checks by hand.
+- Server only: every module that imports `effect` starts with `import "server-only"`, so a browser import fails the build. Never import `effect` from code that runs in the browser: it adds about 50 KB to a page (measured in #205). The studio uses TanStack Query and checks nothing itself: its controls keep settings valid, and the export API checks them. The one exception is pasted ccusage output, which `src/templates/ai-usage/ccusage.ts` checks by hand.
 - Most examples online and most AI output are Effect 3. Work from the installed docs: `Effect.catchAll` is now `Effect.catch`, `Effect.either` is `Effect.result`, and errors are `Schema.TaggedError` classes.
 - Check a module's `@stability` tag before using it; unstable ones can change in a minor release, which is why the version is pinned.
-- Route handlers stay plain Next.js: build one Effect and run it with `Effect.runPromise` at the edge, turning each tagged error into its response there with `Effect.catchTags` (see `src/export/route.ts`).
-- Validate untrusted input (requests, GitHub responses, feeds, links) with `Schema`. Download visitors' links with `fetchPublic` (`src/lib/publicFetch.ts`), never plain `fetch`. Give each field its own message (`src/lib/schema.ts`), so an issue never repeats the value that failed.
+- Route handlers stay plain Next.js: build one Effect and run it with `Effect.runPromise` at the edge, turning each tagged error into its response there with `Effect.catchTags` (see `src/export/exportRoute.ts`).
+- Validate untrusted input (requests, GitHub responses, feeds, links) with `Schema`. Download visitors' links with `fetchPublic` (`src/server/publicFetch.ts`), never plain `fetch`. Give each field its own message (`src/server/schemaFields.ts`), so an issue never repeats the value that failed.
 - Resources that must close, like Chromium, use `Effect.acquireRelease` inside `Effect.scoped`, so a timeout or failure still closes them (see `captureBanner`).
 
 ### UI
@@ -72,6 +75,8 @@ The server runs on Effect 4: the export API (`src/export/`), the GitHub client a
 - Color changes on hover, focus and selection fade like `.btn` in `app/globals.css` (`var(--hover-fade)`). Put hover rules in `:where(...)` so they never outrank selected or focus states.
 
 ### Writing
+
+Use one word per concept, from the [names in docs/architecture.md](docs/architecture.md#names): settings, not state; dialog, not modal; format for a banner's shape and file type for PNG or JPEG.
 
 American English everywhere: code, comments, UI copy, docs, commits and PRs (customize, color, center, behavior, canceled).
 
@@ -101,3 +106,11 @@ Run them once, when a change is finished and before suggesting a commit, not aft
 2. `pnpm lint`, `pnpm knip`, `pnpm typecheck` and `pnpm test`
 3. `pnpm build`, only when the change touches routes, components, `app/` or config. Skip it for docs-only or test-only changes. It needs no `.env.local`.
 4. `pnpm test:e2e` after a build, when the change touches the studio, the export or `app/`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LATEST_YEAR } from "@/src/lib/contributionYear";
+import { LATEST_YEAR } from "@/src/github/contributionYear";
 import { contributionsTtlMs, TTL_LONG, TTL_SHORT } from "./cacheTimes";
 
 describe("contributionsTtlMs", () => {

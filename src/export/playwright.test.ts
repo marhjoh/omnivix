@@ -19,9 +19,9 @@ vi.mock("playwright", () => ({ chromium: { launch: vi.fn(async () => browser) } 
 vi.mock("@sparticuz/chromium", () => ({ default: {} }));
 
 const capture = captureBanner({
-  url: "http://localhost/render/quote-banner?token=t",
-  size: "wide",
-  format: "png",
+  url: "http://localhost/render/quote?token=t",
+  format: "wide",
+  fileType: "png",
 });
 
 afterEach(() => vi.clearAllMocks());

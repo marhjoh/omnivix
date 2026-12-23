@@ -68,7 +68,7 @@ export function bannerUiChrome(t: Theme): BannerUiChrome {
   };
 }
 
-/** For the app's theme, not the banner's grid colors (`themeId`). */
+/** For the app's theme, not the banner's grid colors (`gridColors`). */
 export const THEME_COOKIE_NAME = "omnivix-theme";
 
 /** Used until the inline script has read the cookie or the OS preference. */

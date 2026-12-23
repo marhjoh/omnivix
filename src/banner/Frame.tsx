@@ -1,25 +1,24 @@
 import { createContext, PropsWithChildren, type SyntheticEvent, useContext } from "react";
 import { bannerUiChrome, type Theme } from "@/src/theme/theme";
 import { backgroundImageStyle, type BannerBackground } from "@/src/banner/background";
-import { previewPhotoSrcSet } from "@/src/backgrounds/presets";
-import { PREVIEW_PHOTO_SIZES } from "@/src/studio/layout";
-import type { BannerLogo } from "@/src/banner/logo";
-import type { Rect } from "@/src/lib/sizes";
-import type { BannerCredit } from "@/src/banner/credit";
-import { CreditMark } from "@/src/banner/CreditMark";
+import { previewPhotoSrcSet } from "@/src/banner/backgroundPresets";
+import type { BannerLogo } from "@/src/banner/overlays/logo";
+import type { Rect } from "@/src/banner/formats";
+import type { BannerCredit } from "@/src/banner/overlays/credit";
+import { CreditMark } from "@/src/banner/overlays/CreditMark";
 import {
   BANNER_BACKGROUND_ATTRIBUTE,
   BANNER_CREDIT_ATTRIBUTE,
   BANNER_LOGO_ATTRIBUTE,
   BANNER_ROOT_CLASS,
   placementStyle,
-} from "@/src/banner/placement";
+} from "@/src/banner/layout/placement";
 
 /**
- * True in the studio preview, where photo presets load a smaller copy. The export leaves it false
- * and always gets the full-size photo.
+ * The `sizes` of photos in the studio preview, where presets load a smaller copy. The export leaves
+ * it null and always gets the full-size photo.
  */
-export const PreviewPhotosContext = createContext(false);
+export const PreviewPhotosContext = createContext<string | null>(null);
 
 function markLoadedBackground(img: HTMLImageElement | null) {
   if (img?.complete) img.dataset.loadedEarly = "";
@@ -56,7 +55,8 @@ export function Frame({
   transparent: boolean;
 }>) {
   const chrome = bannerUiChrome(uiTheme);
-  const previewPhotos = useContext(PreviewPhotosContext);
+  const previewSizes = useContext(PreviewPhotosContext);
+  const previewPhotos = previewSizes !== null;
   const srcSet = previewPhotos && background ? previewPhotoSrcSet(background.src) : undefined;
   return (
     <div
@@ -77,7 +77,7 @@ export function Frame({
         <img
           src={background.src}
           srcSet={srcSet}
-          sizes={srcSet ? PREVIEW_PHOTO_SIZES : undefined}
+          sizes={srcSet ? (previewSizes ?? undefined) : undefined}
           alt=""
           {...{ [BANNER_BACKGROUND_ATTRIBUTE]: "" }}
           // In the studio, a background that arrives after the banner fades in (studio.module.css).

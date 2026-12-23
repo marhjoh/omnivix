@@ -1,6 +1,6 @@
 import type { PreviewProblem } from "./types";
-import type { ApiLimit } from "@/src/lib/apiError";
-import { LIMIT_TITLES, TRY_AGAIN_SOON, tryAgainAt } from "@/src/lib/rateLimitMessage";
+import type { ApiLimit } from "@/src/api/apiError";
+import { LIMIT_TITLES, TRY_AGAIN_SOON, tryAgainAt } from "@/src/api/limitMessages";
 
 // Problems with the GitHub data that keep the preview from showing the banner (see PreviewStatus).
 
@@ -50,11 +50,11 @@ export function fetchProblem({
  * The repos banner has no repositories to show. Only the user can fix that (pick or pin some), so
  * there's no retry.
  */
-export function noReposProblem(mode: string, selectedRepos: string): PreviewProblem {
-  if (mode !== "selected") {
+export function noReposProblem(source: string, selectedRepos: string): PreviewProblem {
+  if (source !== "selected") {
     return {
       title: "No pinned repositories",
-      hint: "Pin repositories on your GitHub profile, or switch to Selected mode.",
+      hint: "Pin repositories on your GitHub profile, or switch to Selected.",
     };
   }
   return {

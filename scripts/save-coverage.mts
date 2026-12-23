@@ -1,7 +1,7 @@
-// Saves the test coverage of lines to the stats store, for /admin. CI runs it after
+// Saves the test coverage of lines to the analytics store, for /admin. CI runs it after
 // `pnpm test --coverage` on main. Without the Redis variables it does nothing.
 import { readFile } from "node:fs/promises";
-import { COVERAGE_FIELD, saveQuality } from "@/src/stats/quality";
+import { COVERAGE_FIELD, saveQuality } from "@/src/analytics/quality";
 
 const summary = JSON.parse(await readFile("coverage/coverage-summary.json", "utf8")) as {
   total: { lines: { pct: number } };

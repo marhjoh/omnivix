@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { templateRegistry } from "@/src/templates/registry";
 import {
-  backgroundFromState,
+  backgroundFromSettings,
   backgroundImageStyle,
   backgroundPanRange,
   isDefaultBackgroundPosition,
@@ -9,20 +9,21 @@ import {
   nudgeBackgroundPosition,
 } from "./background";
 
-const defaults = templateRegistry["quote-banner"].initialState;
+const defaults = templateRegistry["quote"].initialSettings;
 
-describe("backgroundFromState", () => {
+describe("backgroundFromSettings", () => {
   it("is undefined without a background", () => {
-    expect(backgroundFromState(defaults)).toBeUndefined();
-    expect(backgroundFromState({ ...defaults, backgroundImage: "" })).toBeUndefined();
+    expect(backgroundFromSettings(defaults)).toBeUndefined();
+    expect(backgroundFromSettings({ ...defaults, backgroundImage: "" })).toBeUndefined();
   });
 
   it("uses a preset's focus, else the center", () => {
     expect(
-      backgroundFromState({ ...defaults, backgroundImage: "/backgrounds/london.avif" })?.position,
+      backgroundFromSettings({ ...defaults, backgroundImage: "/backgrounds/london.avif" })
+        ?.position,
     ).toEqual({ x: 30, y: 85 });
     expect(
-      backgroundFromState({ ...defaults, backgroundImage: "https://example.com/a.jpg" }),
+      backgroundFromSettings({ ...defaults, backgroundImage: "https://example.com/a.jpg" }),
     ).toEqual({
       src: "https://example.com/a.jpg",
       position: { x: 50, y: 50 },
@@ -32,7 +33,7 @@ describe("backgroundFromState", () => {
   });
 
   it("prefers a saved position, zoom and opacity", () => {
-    const background = backgroundFromState({
+    const background = backgroundFromSettings({
       ...defaults,
       backgroundImage: "/backgrounds/london.avif",
       backgroundPosition: { x: 10, y: 20 },
@@ -49,19 +50,19 @@ describe("isDefaultBackgroundPosition", () => {
   const london = "/backgrounds/london.avif";
 
   it("is true at the preset's focus, whatever the zoom and opacity", () => {
-    const state = {
+    const settings = {
       ...defaults,
       backgroundImage: london,
       backgroundPosition: { x: 30, y: 85 },
       backgroundZoom: 1.2,
       backgroundOpacity: 60,
     };
-    expect(isDefaultBackgroundPosition(backgroundFromState(state)!)).toBe(true);
+    expect(isDefaultBackgroundPosition(backgroundFromSettings(settings)!)).toBe(true);
   });
 
   it("is false once moved", () => {
     const moved = { ...defaults, backgroundImage: london, backgroundPosition: { x: 30, y: 70 } };
-    expect(isDefaultBackgroundPosition(backgroundFromState(moved)!)).toBe(false);
+    expect(isDefaultBackgroundPosition(backgroundFromSettings(moved)!)).toBe(false);
   });
 });
 

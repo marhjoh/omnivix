@@ -1,7 +1,7 @@
 import "server-only";
 import { Effect, Schema } from "effect";
 import { XMLParser } from "fast-xml-parser";
-import { MAX_POSTS, type Feed, type FeedPost } from "@/src/banner/feed";
+import { MAX_POSTS, type Feed, type FeedPost } from "@/src/feeds/feed";
 import { FeedUnreadable } from "@/src/feeds/errors";
 
 const TITLE_MAX_LENGTH = 200;

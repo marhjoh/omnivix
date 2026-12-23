@@ -1,31 +1,29 @@
-import {
-  contributionBannerDefinition,
-  githubBannerDefinition,
-  reposBannerDefinition,
-  statsBannerDefinition,
-  techStackBannerDefinition,
-  introBannerDefinition,
-  terminalBannerDefinition,
-  aiUsageBannerDefinition,
-  certificationsBannerDefinition,
-  latestPostsBannerDefinition,
-  quoteBannerDefinition,
-} from "@/src/templates/definitions";
+import { githubDefinition } from "@/src/templates/github/definition";
+import { reposDefinition } from "@/src/templates/repos/definition";
+import { statsDefinition } from "@/src/templates/stats/definition";
+import { techStackDefinition } from "@/src/templates/tech-stack/definition";
+import { introDefinition } from "@/src/templates/intro/definition";
+import { terminalDefinition } from "@/src/templates/terminal/definition";
+import { aiUsageDefinition } from "@/src/templates/ai-usage/definition";
+import { certificationsDefinition } from "@/src/templates/certifications/definition";
+import { latestPostsDefinition } from "@/src/templates/latest-posts/definition";
+import { contributionDefinition } from "@/src/templates/contribution/definition";
+import { quoteDefinition } from "@/src/templates/quote/definition";
 import type { TemplateDefinition, TemplateId } from "@/src/templates/types";
-import type { TemplateSettings } from "@/src/templates/stateSchemas";
+import type { TemplateSettings } from "@/src/templates/schemas";
 
 export const templateRegistry: { [K in TemplateId]: TemplateDefinition<TemplateSettings[K]> } = {
-  "github-banner": githubBannerDefinition,
-  "repos-banner": reposBannerDefinition,
-  "stats-banner": statsBannerDefinition,
-  "tech-stack-banner": techStackBannerDefinition,
-  "intro-banner": introBannerDefinition,
-  "terminal-banner": terminalBannerDefinition,
-  "ai-usage-banner": aiUsageBannerDefinition,
-  "certifications-banner": certificationsBannerDefinition,
-  "latest-posts-banner": latestPostsBannerDefinition,
-  "contribution-banner": contributionBannerDefinition,
-  "quote-banner": quoteBannerDefinition,
+  github: githubDefinition,
+  repos: reposDefinition,
+  stats: statsDefinition,
+  "tech-stack": techStackDefinition,
+  intro: introDefinition,
+  terminal: terminalDefinition,
+  "ai-usage": aiUsageDefinition,
+  certifications: certificationsDefinition,
+  "latest-posts": latestPostsDefinition,
+  contribution: contributionDefinition,
+  quote: quoteDefinition,
 };
 
 /** Own keys only, so inherited names like "constructor" or "toString" aren't templates. */

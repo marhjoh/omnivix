@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl, studioPath } from "@/src/lib/site";
+import { getSiteUrl } from "@/src/lib/siteConfig";
+import { studioPath } from "@/src/settings/links";
 import { TEMPLATE_IDS } from "@/src/templates/types";
 
 export default function sitemap(): MetadataRoute.Sitemap {

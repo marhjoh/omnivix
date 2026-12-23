@@ -1,4 +1,4 @@
-import { gridColorsById } from "@/src/banner/gridColors";
+import { gridColorsById } from "@/src/banner/contribution-grid/gridColors";
 
 /** 5 × 7 pixel glyphs. */
 export const GLYPHS: Record<string, readonly string[]> = {
@@ -15,7 +15,6 @@ export type ErrorCode = keyof typeof CODE_GRID_COLORS;
 
 export const ERROR_CODES = Object.keys(CODE_GRID_COLORS) as ErrorCode[];
 
-/** Color of the lit cells. */
 export function codeColor(code: ErrorCode): string {
   return gridColorsById(CODE_GRID_COLORS[code]).gridLevels[4];
 }

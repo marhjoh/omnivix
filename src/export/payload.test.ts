@@ -1,116 +1,122 @@
 import { describe, expect, it } from "vitest";
 import { parseExportRequest } from "./payload";
 
-const request = { templateId: "quote-banner", size: "wide", state: {} };
+const request = { templateId: "quote", format: "wide", settings: {} };
 
 describe("parseExportRequest", () => {
-  it("rejects a pixel ratio the size can't be exported at in that file format", () => {
-    const youtube = { ...request, size: "youtube" };
+  it("rejects a pixel ratio the format can't be exported at in that file type", () => {
+    const youtube = { ...request, format: "youtube" };
     expect(parseExportRequest({ ...youtube, pixelRatio: 2 })).toEqual({
       ok: false,
-      issues: [{ path: "pixelRatio", message: 'Must be 1 for size "youtube" with format "png"' }],
+      issues: [
+        { path: "pixelRatio", message: 'Must be 1 for format "youtube" with file type "png"' },
+      ],
     });
-    expect(parseExportRequest({ ...youtube, pixelRatio: 3, format: "jpeg" })).toEqual({
+    expect(parseExportRequest({ ...youtube, pixelRatio: 3, fileType: "jpeg" })).toEqual({
       ok: false,
-      issues: [{ path: "pixelRatio", message: 'Must be 1 for size "youtube" with format "jpeg"' }],
+      issues: [
+        { path: "pixelRatio", message: 'Must be 1 for format "youtube" with file type "jpeg"' },
+      ],
     });
     expect(parseExportRequest({ ...youtube, pixelRatio: 1 }).ok).toBe(true);
     expect(parseExportRequest(youtube).ok).toBe(true);
   });
 
-  it("rejects a file format the size can't be exported as", () => {
-    expect(parseExportRequest({ ...request, size: "reddit", format: "png" })).toEqual({
+  it("rejects a file type the format can't be exported as", () => {
+    expect(parseExportRequest({ ...request, format: "reddit", fileType: "png" })).toEqual({
       ok: false,
-      issues: [{ path: "format", message: 'Must be "jpeg" for size "reddit"' }],
+      issues: [{ path: "fileType", message: 'Must be "jpeg" for format "reddit"' }],
     });
   });
 
   it("takes a transparent background for PNG only", () => {
     const transparent = parseExportRequest({ ...request, transparent: true });
     expect(transparent.ok && transparent.request.transparent).toBe(true);
-    const issue = (format: string) => ({
+    const issue = (fileType: string) => ({
       path: "transparent",
-      message: `Must be false for format "${format}", which has no transparency`,
+      message: `Must be false for file type "${fileType}", which has no transparency`,
     });
-    expect(parseExportRequest({ ...request, format: "jpeg", transparent: true })).toEqual({
+    expect(parseExportRequest({ ...request, fileType: "jpeg", transparent: true })).toEqual({
       ok: false,
       issues: [issue("jpeg")],
     });
-    expect(parseExportRequest({ ...request, size: "reddit", transparent: true })).toEqual({
+    expect(parseExportRequest({ ...request, format: "reddit", transparent: true })).toEqual({
       ok: false,
       issues: [issue("jpeg")],
     });
   });
 
   it("refuses a transparent background with a background image", () => {
-    const state = { backgroundImage: "/backgrounds/seoul.avif" };
-    expect(parseExportRequest({ ...request, state, transparent: true })).toEqual({
+    const settings = { backgroundImage: "/backgrounds/seoul.avif" };
+    expect(parseExportRequest({ ...request, settings, transparent: true })).toEqual({
       ok: false,
       issues: [{ path: "transparent", message: "Must be false with a background image" }],
     });
   });
 
-  it("uses the size's own file format when none is sent", () => {
-    const reddit = parseExportRequest({ ...request, size: "reddit" });
-    expect(reddit.ok && reddit.request.format).toBe("jpeg");
+  it("uses the format's own file type when none is sent", () => {
+    const reddit = parseExportRequest({ ...request, format: "reddit" });
+    expect(reddit.ok && reddit.request.fileType).toBe("jpeg");
     const wide = parseExportRequest(request);
-    expect(wide.ok && wide.request.format).toBe("png");
+    expect(wide.ok && wide.request.fileType).toBe("png");
   });
 
   it("fills in the template's defaults, so a caller only sends what it changes", () => {
     const result = parseExportRequest({
-      templateId: "quote-banner",
-      size: "header",
-      state: { quote: "Hi" },
+      templateId: "quote",
+      format: "header",
+      settings: { quote: "Hi" },
     });
-    expect(result.ok && result.request.state).toMatchObject({
+    expect(result.ok && result.request.settings).toMatchObject({
       quote: "Hi",
       author: "Omnivix",
       alignment: "center",
-      size: "header",
+      format: "header",
     });
   });
 
   it("names each field that failed", () => {
     const result = parseExportRequest({
-      templateId: "quote-banner",
-      size: "wide",
-      state: { quote: "x".repeat(1000), alignment: "diagonal" },
+      templateId: "quote",
+      format: "wide",
+      settings: { quote: "x".repeat(1000), alignment: "diagonal" },
     });
     expect(!result.ok && result.issues.map((issue) => issue.path)).toEqual([
-      "state.alignment",
-      "state.quote",
+      "settings.alignment",
+      "settings.quote",
     ]);
   });
 
   it("requires the username for GitHub banners", () => {
-    const result = parseExportRequest({ templateId: "github-banner", size: "wide", state: {} });
-    expect(!result.ok && result.issues).toEqual([{ path: "state.username", message: "Required" }]);
+    const result = parseExportRequest({ templateId: "github", format: "wide", settings: {} });
+    expect(!result.ok && result.issues).toEqual([
+      { path: "settings.username", message: "Required" },
+    ]);
   });
 
   it("only accepts a GitHub username", () => {
     const result = parseExportRequest({
-      templateId: "github-banner",
-      size: "wide",
-      state: { username: "not a username" },
+      templateId: "github",
+      format: "wide",
+      settings: { username: "not a username" },
     });
     expect(!result.ok && result.issues).toEqual([
-      { path: "state.username", message: "Must be a GitHub username" },
+      { path: "settings.username", message: "Must be a GitHub username" },
     ]);
   });
 
   it("takes at most six repository names", () => {
     const parse = (selectedRepos: string) =>
       parseExportRequest({
-        templateId: "repos-banner",
-        size: "wide",
-        state: { username: "marhjoh", mode: "selected", selectedRepos },
+        templateId: "repos",
+        format: "wide",
+        settings: { username: "marhjoh", repoSource: "selected", selectedRepos },
       });
     expect(parse("omnivix, dotfiles, my_repo.js").ok).toBe(true);
     const tooMany = parse("a,b,c,d,e,f,g");
     expect(!tooMany.ok && tooMany.issues).toEqual([
       {
-        path: "state.selectedRepos",
+        path: "settings.selectedRepos",
         message: "Must be at most 6 repository names, comma-separated",
       },
     ]);
@@ -119,25 +125,25 @@ describe("parseExportRequest", () => {
 
   it("only accepts the real grid colors", () => {
     const result = parseExportRequest({
-      templateId: "contribution-banner",
-      size: "wide",
-      state: { username: "marhjoh", themeId: "neon" },
+      templateId: "contribution",
+      format: "wide",
+      settings: { username: "marhjoh", gridColors: "neon" },
     });
-    expect(!result.ok && result.issues.map((issue) => issue.path)).toEqual(["state.themeId"]);
+    expect(!result.ok && result.issues.map((issue) => issue.path)).toEqual(["settings.gridColors"]);
   });
 
   it("ignores grid colors on banners without a grid", () => {
     const result = parseExportRequest({
-      templateId: "quote-banner",
-      size: "wide",
-      state: { themeId: "neon" },
+      templateId: "quote",
+      format: "wide",
+      settings: { gridColors: "neon" },
     });
     expect(result.ok).toBe(true);
   });
 
   it("checks the request's own fields first", () => {
-    const result = parseExportRequest({ templateId: "quote-banner", size: "huge", state: {} });
-    expect(!result.ok && result.issues.map((issue) => issue.path)).toEqual(["size"]);
+    const result = parseExportRequest({ templateId: "quote", format: "huge", settings: {} });
+    expect(!result.ok && result.issues.map((issue) => issue.path)).toEqual(["format"]);
   });
 
   it("reports a body that isn't an object", () => {
@@ -148,24 +154,27 @@ describe("parseExportRequest", () => {
   it("doesn't echo values back", () => {
     const secret = "do-not-echo-this-value";
     const result = parseExportRequest({
-      templateId: "quote-banner",
-      size: "wide",
-      state: { alignment: secret },
+      templateId: "quote",
+      format: "wide",
+      settings: { alignment: secret },
     });
     expect(JSON.stringify(result)).not.toContain(secret);
   });
 });
 
 describe("parseExportRequest year", () => {
-  const contributions = { templateId: "contribution-banner", size: "wide" };
+  const contributions = { templateId: "contribution", format: "wide" };
 
   it("accepts latest", () => {
-    const state = { username: "x", year: "latest" };
-    expect(parseExportRequest({ ...contributions, state }).ok).toBe(true);
+    const settings = { username: "x", year: "latest" };
+    expect(parseExportRequest({ ...contributions, settings }).ok).toBe(true);
   });
 
   it("rejects a year that isn't four digits or latest, instead of failing the render", () => {
-    const result = parseExportRequest({ ...contributions, state: { username: "x", year: "abc" } });
-    expect(result).toMatchObject({ ok: false, issues: [{ path: "state.year" }] });
+    const result = parseExportRequest({
+      ...contributions,
+      settings: { username: "x", year: "abc" },
+    });
+    expect(result).toMatchObject({ ok: false, issues: [{ path: "settings.year" }] });
   });
 });

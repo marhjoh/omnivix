@@ -1,0 +1,116 @@
+import type { SettingField } from "@/src/templates/types";
+
+/** Sidebar names for settings whose schema label is unclear there. */
+const LABELS: Record<string, string> = {
+  logoImage: "Image",
+  logoSize: "Size",
+  creditStyle: "Style",
+  creditContent: "Shows",
+};
+
+export function fieldLabel(field: SettingField): string {
+  return LABELS[field.key] ?? field.label;
+}
+
+/** The group that also holds the app's light/dark setting (ControlSidebar). */
+export const STYLE_GROUP = "Style";
+
+const GROUPS: Array<{ title: string; keys: string[] | null }> = [
+  // Only the AI usage and latest posts banners have these. They're at the top, like the GitHub
+  // banners' Profile.
+  { title: "Usage", keys: ["usage"] },
+  { title: "Feed", keys: ["feed", "postCount", "showDates"] },
+  { title: "Format", keys: ["format"] },
+  { title: STYLE_GROUP, keys: ["gridColors", "cellShape", "showIconColors", "backgroundImage"] },
+  {
+    title: "Layout",
+    keys: ["alignment", "profilePosition", "contentSize", "authorSize"],
+  },
+  // Only the quote banner has these.
+  {
+    title: "Typography",
+    keys: [
+      "font",
+      "fontStyle",
+      "quoteColor",
+      "quoteMarks",
+      "markColor",
+      "authorPrefix",
+      "authorColor",
+    ],
+  },
+  // Only the certifications banner has these.
+  {
+    title: "Certifications",
+    keys: ["certifications", "badgesPerRow", "showIssuer", "showYear"],
+  },
+  // Only the intro banner has these.
+  { title: "Intro", keys: ["name", "headline", "tagline", "photoImage", "showHeadline"] },
+  {
+    title: "Links",
+    keys: ["github", "linkedin", "x", "website", "email", "showLinks"],
+  },
+  // Only the terminal banner has these.
+  {
+    title: "Terminal",
+    keys: [
+      "role",
+      "location",
+      "editor",
+      "shell",
+      "os",
+      "keyColor",
+      "showColorBlocks",
+      "showWindow",
+    ],
+  },
+  { title: "Repositories", keys: ["repoSource", "selectedRepos", "repoCount"] },
+  // Only the tech stack and intro banners have these.
+  { title: "Icons", keys: ["icons", "iconsPerRow", "showNames", "showIcons"] },
+  // Only the stats, terminal and AI usage banners have these.
+  {
+    title: "Stats",
+    keys: [
+      "showRepoCount",
+      "showStarCount",
+      "showFollowerCount",
+      "showFollowingCount",
+      "showPullRequestCount",
+      "showContributionCount",
+      "showTokenCount",
+      "showCost",
+      "showActiveDays",
+      "showCurrentStreak",
+      "showLongestStreak",
+      "showStreak",
+      "showLanguages",
+      "showOrganizations",
+      "showHeatmap",
+      "showModels",
+      "showAgents",
+    ],
+  },
+  // Everything else, in schema order. New settings land here until they get a group.
+  { title: "Content", keys: null },
+  { title: "Logo", keys: ["logoImage", "logoSize"] },
+  { title: "Credit", keys: ["creditStyle", "creditContent"] },
+];
+
+export interface SettingGroup {
+  title: string;
+  fields: SettingField[];
+}
+
+/**
+ * Groups a template's settings for the sidebar. The username has its own field and isn't included.
+ * Empty groups are dropped, except Style, which always has the light/dark setting.
+ */
+export function groupFields(fields: SettingField[]): SettingGroup[] {
+  const placed = new Set(GROUPS.flatMap((group) => group.keys ?? []));
+  return GROUPS.map(({ title, keys }) => ({
+    title,
+    fields: keys
+      ? keys.flatMap((key) => fields.filter((field) => field.key === key && !field.inContent))
+      : fields.filter((field) => field.inContent || !placed.has(field.key)),
+  })).filter((group) => group.fields.length > 0 || group.title === STYLE_GROUP);
+}

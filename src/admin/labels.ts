@@ -1,10 +1,10 @@
-import { BACKGROUND_PRESETS } from "@/src/backgrounds/presets";
-import { GRID_COLOR_PRESETS } from "@/src/banner/gridColors";
-import type { TimedLimit } from "@/src/lib/apiError";
-import { BANNER_SIZE_KEYS, BANNER_SIZES, platformNames } from "@/src/lib/sizes";
+import { BACKGROUND_PRESETS } from "@/src/banner/backgroundPresets";
+import { GRID_COLOR_PRESETS } from "@/src/banner/contribution-grid/gridColors";
+import type { TimedLimit } from "@/src/api/apiError";
+import { BANNER_FORMAT_IDS, BANNER_FORMATS, platformNames } from "@/src/banner/formats";
 import { isOneOf } from "@/src/lib/isOneOf";
 import { isTemplateId, templateRegistry } from "@/src/templates/registry";
-import { SERIES } from "@/src/stats/statFields";
+import { SERIES } from "@/src/analytics/series";
 
 const LIMIT_LABELS: Record<string, string> = {
   "daily-exports": "Daily exports, per IP",
@@ -35,11 +35,11 @@ const LABELS: Record<string, (value: string) => string> = {
   [SERIES.device]: capitalized,
   [SERIES.source]: (value) => SOURCE_LABELS[value] ?? value,
   [SERIES.template]: (value) => (isTemplateId(value) ? templateRegistry[value].meta.title : value),
-  [SERIES.size]: (value) =>
-    isOneOf(BANNER_SIZE_KEYS, value)
-      ? `${platformNames(BANNER_SIZES[value])} (${BANNER_SIZES[value].label})`
-      : value,
   [SERIES.format]: (value) =>
+    isOneOf(BANNER_FORMAT_IDS, value)
+      ? `${platformNames(BANNER_FORMATS[value])} (${BANNER_FORMATS[value].label})`
+      : value,
+  [SERIES.fileType]: (value) =>
     ({ png: "PNG", jpeg: "JPEG", transparent: "Transparent PNG" })[value] ?? value,
   [SERIES.uiTheme]: capitalized,
   [SERIES.gridColors]: (value) =>

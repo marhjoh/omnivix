@@ -1,9 +1,10 @@
 import Image from "next/image";
 import type { TemplateId } from "@/src/templates/types";
 import { templateRegistry } from "@/src/templates/registry";
-import { studioPath } from "@/src/lib/site";
-import { BANNER_SIZES, aspectRatioOf } from "@/src/lib/sizes";
-import { LANDING_TEMPLATE_ORDER, landingPreviewSrc } from "@/src/landing/landingPreviewAssets";
+import { studioPath } from "@/src/settings/links";
+import { BANNER_FORMATS, aspectRatioOf } from "@/src/banner/formats";
+import { landingPreviewSrc } from "@/src/landing/landingPreviewSrc";
+import { TEMPLATE_IDS } from "@/src/templates/types";
 import landingStyles from "@/src/landing/landing.module.css";
 import { SectionHeading } from "@/src/landing/SectionHeading";
 
@@ -21,7 +22,7 @@ function ShowcaseCard({ templateId }: { templateId: TemplateId }) {
     >
       <div
         className={landingStyles.showcasePreview}
-        style={{ aspectRatio: aspectRatioOf(BANNER_SIZES.wide) }}
+        style={{ aspectRatio: aspectRatioOf(BANNER_FORMATS.wide) }}
       >
         <Image
           src={landingPreviewSrc(templateId)}
@@ -50,7 +51,7 @@ export function LandingShowcase() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="showcase-heading">Templates.</SectionHeading>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
-          {LANDING_TEMPLATE_ORDER.map((templateId) => (
+          {TEMPLATE_IDS.map((templateId) => (
             <ShowcaseCard key={templateId} templateId={templateId} />
           ))}
         </div>

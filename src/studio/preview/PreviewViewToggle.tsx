@@ -1,6 +1,6 @@
 import { Monitor, Smartphone, Tv } from "lucide-react";
-import type { BannerView } from "@/src/lib/sizes";
-import { TileGroup } from "@/src/studio/TileGroup";
+import type { BannerView } from "@/src/banner/formats";
+import { TileGroup } from "@/src/studio/fields/TileGroup";
 import controls from "@/src/studio/controls.module.css";
 import previewStyles from "@/src/studio/preview/preview.module.css";
 

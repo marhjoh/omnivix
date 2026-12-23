@@ -4,16 +4,16 @@ Want a banner without opening the studio, an image to embed that stays up to dat
 
 ## Export API
 
-`POST /api/export` returns a banner as an image. Send `templateId`, `size` and `state`, the template's settings; settings you leave out use the template's defaults. `pixelRatio`, `format`, `uiTheme` and `transparent` are optional. `transparent: true` leaves out the theme's background color, for a PNG without a background image.
+`POST /api/export` returns a banner as an image. Send `templateId`, `format` and `settings`, the template's settings; settings you leave out use the template's defaults. `pixelRatio`, `fileType`, `uiTheme` and `transparent` are optional. `transparent: true` leaves out the theme's background color, for a PNG without a background image.
 
 ```sh
 curl -X POST https://omnivix.vercel.app/api/export \
   -H "Content-Type: application/json" \
-  -d '{"templateId":"github-banner","size":"wide","state":{"username":"marhjoh"}}' \
+  -d '{"templateId":"github","format":"wide","settings":{"username":"marhjoh"}}' \
   -o banner.png
 ```
 
-Every template's settings, the sizes and the built-in backgrounds are listed in [`/llms.txt`](https://omnivix.vercel.app/llms.txt), which is generated from the code, so it always matches what the API accepts.
+Every template's settings, the formats and the built-in backgrounds are listed in [`/llms.txt`](https://omnivix.vercel.app/llms.txt), which is generated from the code, so it always matches what the API accepts.
 
 The API answers with:
 
@@ -30,7 +30,7 @@ The API answers with:
 The studio reads the same settings from the URL, so a link can open a banner that's still adjustable:
 
 ```
-https://omnivix.vercel.app/studio/contribution-banner?username=marhjoh&size=header&themeId=sunset
+https://omnivix.vercel.app/studio/contribution?username=marhjoh&format=header&gridColors=sunset
 ```
 
 Values that aren't valid are ignored. Uploaded backgrounds, logos and photos can't be linked. Positions are `x,y` in percent (`contentPosition=100,0`), `backgroundZoom` is a number from 1 to 1.5, and `backgroundOpacity` is a percent from 0 to 100.
@@ -40,7 +40,7 @@ Values that aren't valid are ignored. Uploaded backgrounds, logos and photos can
 `GET /banner/<templateId>.png`, or `.jpg` for JPEG, returns the banner as an image for a README or website. It takes the same query as a studio link, plus `pixelRatio` (`1` or `2`, default `2`), `uiTheme` (`light` or `dark`) and, for `.png` without a background image, `transparent=true`. To get a studio link's image URL, change its path:
 
 ```md
-[![Contribution Banner by @marhjoh](https://omnivix.vercel.app/banner/contribution-banner.png?username=marhjoh&size=header&themeId=sunset)](https://omnivix.vercel.app/studio/contribution-banner?username=marhjoh&size=header&themeId=sunset)
+[![Contribution Banner by @marhjoh](https://omnivix.vercel.app/banner/contribution.png?username=marhjoh&format=header&gridColors=sunset)](https://omnivix.vercel.app/studio/contribution?username=marhjoh&format=header&gridColors=sunset)
 ```
 
 In the studio, the export panel's Embed group copies it as is, or as Markdown or HTML that link the image to the studio, so a click opens the banner ready to change. The Share group copies the studio link.
@@ -52,7 +52,7 @@ In the studio, the export panel's Embed group copies it as is, or as Markdown or
 Responses are like the export API's:
 
 - `200`: the image, `image/png` or `image/jpeg`
-- `400`: settings it can't render, with `issues`: a GitHub banner without a valid `username`, or a format the size doesn't take (`.png` for `reddit`); or an image link that can't be used
+- `400`: settings it can't render, with `issues`: a GitHub banner without a valid `username`, or a file type the format doesn't take (`.png` for `reddit`); or an image link that can't be used
 - `404`: an unknown template or extension, or a GitHub user that doesn't exist
 - `413`: settings too long to render
 - `422`: a feed that can't be read

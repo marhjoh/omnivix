@@ -4,8 +4,13 @@ import type { ExportRequest } from "@/src/export/request";
 import type { BannerSettings } from "@/src/templates/types";
 import { UnusableImage } from "@/src/export/errors";
 import { fetchImageLink, ImageLinkError, type ImageBytes } from "@/src/export/imageLink";
-import { BACKGROUND_UPLOAD, LOGO_UPLOAD, PHOTO_UPLOAD } from "@/src/lib/imageUpload";
-import { formatNames, isDataUrl, linkImageTypes, type LinkImageType } from "@/src/lib/imageSource";
+import { BACKGROUND_UPLOAD, LOGO_UPLOAD, PHOTO_UPLOAD } from "@/src/images/uploadLimits";
+import {
+  imageTypeNames,
+  isDataUrl,
+  linkImageTypes,
+  type LinkImageType,
+} from "@/src/images/imageSource";
 import { isOneOf } from "@/src/lib/isOneOf";
 
 /** Types the export draws as they are, for processed uploads and background and photo links. */
@@ -29,7 +34,7 @@ const EXPORT_IMAGES: ReadonlyArray<{
   path: string;
   maxUploadBytes: number;
   linkTypes: readonly LinkImageType[];
-  /** Built-in images (src/backgrounds/presets.ts), used as they are. */
+  /** Built-in images (src/banner/backgroundPresets.ts), used as they are. */
   presets?: RegExp;
 }> = [
   {
@@ -57,13 +62,13 @@ const EXPORT_IMAGES: ReadonlyArray<{
   },
 ];
 
-/** The formats a link in image setting `key` can be, e.g. "PNG, JPEG, WebP or AVIF". */
-export function linkFormatsOf(key: ImageSettingKey): string {
-  return formatNames(EXPORT_IMAGES.find((image) => image.key === key)!.linkTypes);
+/** The file types a link in image setting `key` can be, e.g. "PNG, JPEG, WebP or AVIF". */
+export function linkTypeNamesOf(key: ImageSettingKey): string {
+  return imageTypeNames(EXPORT_IMAGES.find((image) => image.key === key)!.linkTypes);
 }
 
 /**
- * Processed uploads are WebP, PNG or JPEG (src/studio/imageUpload.ts), but any of RASTER_TYPES is
+ * Processed uploads are WebP, PNG or JPEG (src/images/processUpload.ts), but any of RASTER_TYPES is
  * accepted.
  */
 const DATA_URL_PATTERN = /^data:([^;,]+);base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -131,12 +136,12 @@ const resolveImage = Effect.fnUntraced(function* (
  * lets the caller check the render URL's length before any download.
  */
 export function withImagePaths<T extends ExportRequest>(payload: T): T {
-  const state: WithImages = { ...payload.state };
+  const settings: WithImages = { ...payload.settings };
   for (const { key, path, presets } of EXPORT_IMAGES) {
-    const value = state[key];
-    if (value && !presets?.test(value)) state[key] = path;
+    const value = settings[key];
+    if (value && !presets?.test(value)) settings[key] = path;
   }
-  return { ...payload, state };
+  return { ...payload, settings };
 }
 
 /**
@@ -147,16 +152,16 @@ export function withImagePaths<T extends ExportRequest>(payload: T): T {
 export const resolveExportImages = Effect.fnUntraced(function* <T extends ExportRequest>(
   payload: T,
 ): Effect.fn.Return<{ payload: T; images: ExportImage[] }, UnusableImage> {
-  const state: WithImages = { ...payload.state };
+  const settings: WithImages = { ...payload.settings };
   const resolved = yield* Effect.all(
-    EXPORT_IMAGES.map((slot) => resolveImage(state[slot.key], slot)),
+    EXPORT_IMAGES.map((slot) => resolveImage(settings[slot.key], slot)),
     { concurrency: "unbounded" },
   );
   const images: ExportImage[] = [];
   for (const [index, image] of resolved.entries()) {
     if (!image) continue;
-    state[EXPORT_IMAGES[index].key] = image.path;
+    settings[EXPORT_IMAGES[index].key] = image.path;
     images.push(image);
   }
-  return { payload: { ...payload, state }, images };
+  return { payload: { ...payload, settings }, images };
 });

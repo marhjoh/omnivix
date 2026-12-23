@@ -1,28 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { alignmentAt } from "@/src/banner/contentPosition";
-import type { Position } from "@/src/banner/position";
+import { alignmentAt } from "@/src/banner/layout/contentPosition";
+import type { Position } from "@/src/banner/layout/position";
 import { fitsInCookie, readCookieClient, setCookieClient } from "@/src/lib/cookies";
-import { usernameOf } from "@/src/lib/githubUsername";
-import { sizeOfPlatform } from "@/src/lib/sizes";
+import { usernameOf } from "@/src/templates/githubSettings";
+import { formatOfPlatform } from "@/src/banner/formats";
 import {
   type LinkSettings,
   type StartingSettings,
   startingSettings,
-} from "@/src/studio/linkSettings";
+} from "@/src/settings/linkSettings";
 import {
-  clampSelectedRepos,
   IMAGE_SETTINGS,
   removeImage,
   removeImageSettings,
   removeUnsavableImages,
-} from "@/src/studio/savedSettings";
-import { settingsCookie, USERNAME_COOKIE } from "@/src/studio/studioCookies";
+} from "@/src/settings/savedSettings";
+import { settingsCookie, USERNAME_COOKIE } from "@/src/settings/studioCookies";
 import { templateRegistry } from "@/src/templates/registry";
 import type { StudioSettings, TemplateId } from "@/src/templates/types";
 
-/** The part of the state that's saved per template, as JSON. */
-function storedStateJson(state: StudioSettings, needsUsername: boolean): string {
-  const clone: Record<string, unknown> = { ...state };
+/** The part of the settings that's saved per template, as JSON. */
+function storedSettingsJson(settings: StudioSettings, needsUsername: boolean): string {
+  const clone: Record<string, unknown> = { ...settings };
   // The username is saved once for all templates.
   if (needsUsername) delete clone.username;
   // Keep presets and https links with their settings. Uploads are too large for a cookie.
@@ -58,24 +57,24 @@ export function useBannerSettings({
       ? serverStart
       : startingSettings(templateId, readCookieClient, link),
   );
-  const [state, setState] = useState<StudioSettings>(start.state);
+  const [settings, setState] = useState<StudioSettings>(start.settings);
   // Apply the link once, then remove it from the address bar. Otherwise a reload would apply it
   // again over the user's later changes.
   useEffect(() => {
     if (link) window.history.replaceState(null, "", window.location.pathname);
   }, [link]);
 
-  const updateState = useCallback((key: string, value: unknown) => {
+  const updateSettings = useCallback((key: string, value: unknown) => {
     setState((prev) => {
       // A platform comes with its format.
-      const size = key === "platform" ? (sizeOfPlatform(value) ?? prev.size) : prev.size;
-      const next: Record<string, unknown> = { ...prev, size, [key]: value };
+      const format = key === "platform" ? (formatOfPlatform(value) ?? prev.format) : prev.format;
+      const next: Record<string, unknown> = { ...prev, format, [key]: value };
       // A new image drops the old one's settings, such as a background's position.
       removeImageSettings(next, key);
       // Picking an alignment puts the content at that spot, centered vertically.
       if (key === "alignment") delete next.contentPosition;
       // The sidebar's controls only offer values their setting takes.
-      return clampSelectedRepos(next as StudioSettings);
+      return next as StudioSettings;
     });
   }, []);
 
@@ -88,10 +87,13 @@ export function useBannerSettings({
     }));
   }, []);
 
-  const username = usernameOf(state);
+  const username = usernameOf(settings);
 
   // Write the cookie only when the saved part changes, not on every background drag.
-  const storedJson = useMemo(() => storedStateJson(state, needsUsername), [state, needsUsername]);
+  const storedJson = useMemo(
+    () => storedSettingsJson(settings, needsUsername),
+    [settings, needsUsername],
+  );
   useEffect(() => {
     setCookieClient(settingsCookie(templateId).name, storedJson);
   }, [templateId, storedJson]);
@@ -100,9 +102,9 @@ export function useBannerSettings({
   }, [needsUsername, username]);
 
   return {
-    state,
+    settings,
     username,
-    updateState,
+    updateSettings,
     moveContent,
     /** No username was saved or linked, so the studio asks for one. */
     missingSavedUsername: needsUsername && !start.username,

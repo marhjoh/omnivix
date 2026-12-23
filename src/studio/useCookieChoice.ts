@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { readCookieClient, setCookieClient } from "@/src/lib/cookies";
-import type { StudioCookie } from "@/src/studio/studioCookies";
+import type { StudioCookie } from "@/src/settings/studioCookies";
 
 /**
  * A choice saved in a cookie. `initial` is the value the server read. The browser reads the cookie

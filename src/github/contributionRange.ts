@@ -1,4 +1,4 @@
-import { LATEST_YEAR } from "@/src/lib/contributionYear";
+import { LATEST_YEAR } from "@/src/github/contributionYear";
 
 /**
  * The UTC range to ask GitHub for. A year gives that calendar year. `LATEST_YEAR` gives the 365

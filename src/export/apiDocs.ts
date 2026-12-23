@@ -1,32 +1,32 @@
-// Builds the export API, studio link and image URL sections of /llms.txt from the templates, sizes
-// and formats. This keeps the docs in step with what the API and the studio accept.
-import { BACKGROUND_PRESETS } from "@/src/backgrounds/presets";
+// Builds the export API, studio link and image URL sections of /llms.txt from the templates, formats
+// and file types. This keeps the docs in step with what the API and the studio accept.
+import { BACKGROUND_PRESETS } from "@/src/banner/backgroundPresets";
 import {
-  DEFAULT_EXPORT_FORMAT,
-  EXPORT_FORMATS,
+  DEFAULT_FILE_TYPE,
+  FILE_TYPES,
   DEFAULT_PIXEL_RATIO,
-  EXPORT_PIXEL_RATIOS,
-} from "@/src/export/format";
-import { MAX_REPOS } from "@/src/lib/repoSelection";
+  PIXEL_RATIOS,
+} from "@/src/images/fileTypes";
+import { MAX_REPOS } from "@/src/templates/repos/repoSelection";
 import { MAX_ICONS } from "@/src/icons/iconSelection";
-import { MAX_CERTIFICATIONS } from "@/src/banner/certifications";
+import { MAX_CERTIFICATIONS } from "@/src/templates/certifications/certifications";
 import {
-  BANNER_SIZES,
-  BANNER_SIZE_KEYS,
-  exportFormats,
-  exportPixelRatios,
+  BANNER_FORMATS,
+  BANNER_FORMAT_IDS,
+  fileTypesOf,
+  pixelRatiosOf,
   platformNames,
-} from "@/src/lib/sizes";
+} from "@/src/banner/formats";
 import { getTemplates } from "@/src/templates/registry";
 import { DEFAULT_THEME, THEMES } from "@/src/theme/theme";
-import type { EditorFieldSchema, TemplateId } from "@/src/templates/types";
+import type { SettingField, TemplateId } from "@/src/templates/types";
 import { listText } from "@/src/lib/text";
-import type { TimedLimit } from "@/src/lib/apiError";
-import { LIMIT_TITLES } from "@/src/lib/rateLimitMessage";
-import { studioPath } from "@/src/lib/site";
-import { currentYear, LATEST_YEAR } from "@/src/lib/contributionYear";
-import { linkFormatsOf } from "@/src/export/images";
-import { GRID_COLOR_IDS } from "@/src/banner/gridColors";
+import type { TimedLimit } from "@/src/api/apiError";
+import { LIMIT_TITLES } from "@/src/api/limitMessages";
+import { studioPath } from "@/src/settings/links";
+import { currentYear, LATEST_YEAR } from "@/src/github/contributionYear";
+import { linkTypeNamesOf } from "@/src/export/images";
+import { GRID_COLOR_IDS } from "@/src/banner/contribution-grid/gridColors";
 import {
   DEFAULT_BACKGROUND_OPACITY,
   MAX_BACKGROUND_ZOOM,
@@ -35,9 +35,9 @@ import {
 
 /** The example request in the docs. A test checks that the API accepts it. */
 export const EXAMPLE_REQUEST = {
-  templateId: "github-banner",
-  size: "wide",
-  state: { username: "marhjoh" },
+  templateId: "github",
+  format: "wide",
+  settings: { username: "marhjoh" },
 };
 
 /**
@@ -45,8 +45,8 @@ export const EXAMPLE_REQUEST = {
  * reads all of it.
  */
 export const EXAMPLE_LINK: { templateId: TemplateId; query: Record<string, string> } = {
-  templateId: "contribution-banner",
-  query: { username: "marhjoh", size: "header", themeId: "sunset" },
+  templateId: "contribution",
+  query: { username: "marhjoh", format: "header", gridColors: "sunset" },
 };
 
 const code = (value: unknown) => `\`${typeof value === "string" ? value : JSON.stringify(value)}\``;
@@ -60,8 +60,8 @@ function oneOf(values: readonly unknown[]): string {
 }
 
 /** What a setting accepts, in words. */
-function accepts(field: EditorFieldSchema): string {
-  if (field.key === "themeId") {
+function accepts(field: SettingField): string {
+  if (field.key === "gridColors") {
     return `the contribution grid's colors, ${oneOf(GRID_COLOR_IDS)}`;
   }
   if (field.key === "gridText") {
@@ -84,15 +84,15 @@ function accepts(field: EditorFieldSchema): string {
     case "range":
       return `a number from ${field.min} to ${field.max}`;
     case "backgroundPicker":
-      return `the path of a built-in background (see below), e.g. \`/backgrounds/seoul.avif\`, or a public \`https://\` ${linkFormatsOf("backgroundImage")} image URL; leave out for none`;
+      return `the path of a built-in background (see below), e.g. \`/backgrounds/seoul.avif\`, or a public \`https://\` ${linkTypeNamesOf("backgroundImage")} image URL; leave out for none`;
     case "colorPicker":
       return `${oneOf(field.options?.map((option) => option.value) ?? [])}, or a hex color such as \`#ff6600\` (\`%23ff6600\` in a studio link)`;
     case "logoPicker":
-      return `a public \`https://\` ${linkFormatsOf("logoImage")} image URL; leave out for none`;
+      return `a public \`https://\` ${linkTypeNamesOf("logoImage")} image URL; leave out for none`;
     case "photoPicker":
-      return `a public \`https://\` ${linkFormatsOf("photoImage")} image URL; leave out for none`;
+      return `a public \`https://\` ${linkTypeNamesOf("photoImage")} image URL; leave out for none`;
     case "repoMultiSelect":
-      return `repository names, comma-separated, at most ${MAX_REPOS} (used when \`mode\` is \`selected\`)`;
+      return `repository names, comma-separated, at most ${MAX_REPOS} (used when \`repoSource\` is \`selected\`)`;
     case "iconPicker":
       return `[Simple Icons](https://simpleicons.org) slugs, comma-separated, at most ${MAX_ICONS}, e.g. \`typescript, nextdotjs\`; unknown slugs are left out`;
     case "feedLink":
@@ -106,7 +106,7 @@ function accepts(field: EditorFieldSchema): string {
   }
 }
 
-/** A timed 429's body as the API sends it (src/lib/apiResponse.ts). */
+/** A timed 429's body as the API sends it (src/api/errorResponses.ts). */
 function limitBody(limit: TimedLimit): string {
   return `\`{ "error": ${JSON.stringify(`${LIMIT_TITLES[limit]}.`)}, "limit": "${limit}", "resetAt": "<ISO time>" }\``;
 }
@@ -122,27 +122,29 @@ export function exportApiDocs(siteUrl: URL): string[] {
   const exampleQuery = new URLSearchParams(EXAMPLE_LINK.query);
   const imageUrl = new URL(`/banner/${EXAMPLE_LINK.templateId}.png?${exampleQuery}`, siteUrl);
   const studioUrl = new URL(`${studioPath(EXAMPLE_LINK.templateId)}?${exampleQuery}`, siteUrl);
-  const sizes = BANNER_SIZE_KEYS.map((key) => {
-    const format = BANNER_SIZES[key];
+  const formats = BANNER_FORMAT_IDS.map((key) => {
+    const format = BANNER_FORMATS[key];
     return `${code(key)} (${format.label}, ${format.width} × ${format.height}: ${platformNames(format)})`;
   });
-  // " (`youtube` as `png`: `1` only)", for the sizes that can't take every ratio.
-  const limits = BANNER_SIZE_KEYS.flatMap((key) =>
-    exportFormats(BANNER_SIZES[key])
-      .filter((file) => BANNER_SIZES[key].maxPixelRatio?.[file])
+  // " (`youtube` as `png`: `1` only)", for the formats that can't take every ratio.
+  const limits = BANNER_FORMAT_IDS.flatMap((key) =>
+    fileTypesOf(BANNER_FORMATS[key])
+      .filter((file) => BANNER_FORMATS[key].maxPixelRatio?.[file])
       .map(
         (file) =>
-          `${code(key)} as ${code(file)}: ${oneOf(exportPixelRatios(BANNER_SIZES[key], file))} only`,
+          `${code(key)} as ${code(file)}: ${oneOf(pixelRatiosOf(BANNER_FORMATS[key], file))} only`,
       ),
   );
   const ratioLimits = limits.length ? ` (${limits.join("; ")})` : "";
-  // " (`reddit`: `jpeg` only, under 500 KB)", for the sizes that don't take every format.
-  const formatLimits = BANNER_SIZE_KEYS.filter((key) => BANNER_SIZES[key].formats).map((key) => {
-    const { uploadLimit } = BANNER_SIZES[key];
-    const under = uploadLimit ? `, under ${uploadLimit / 1000} KB` : "";
-    return `${code(key)}: ${oneOf(exportFormats(BANNER_SIZES[key]))} only${under}`;
-  });
-  const formatNotes = formatLimits.length ? ` (${formatLimits.join("; ")})` : "";
+  // " (`reddit`: `jpeg` only, under 500 KB)", for the formats that don't take every file type.
+  const fileTypeLimits = BANNER_FORMAT_IDS.filter((key) => BANNER_FORMATS[key].fileTypes).map(
+    (key) => {
+      const { uploadLimit } = BANNER_FORMATS[key];
+      const under = uploadLimit ? `, under ${uploadLimit / 1000} KB` : "";
+      return `${code(key)}: ${oneOf(fileTypesOf(BANNER_FORMATS[key]))} only${under}`;
+    },
+  );
+  const fileTypeNotes = fileTypeLimits.length ? ` (${fileTypeLimits.join("; ")})` : "";
   return [
     "## Export API",
     "",
@@ -151,10 +153,10 @@ export function exportApiDocs(siteUrl: URL): string[] {
     "| Field | Value |",
     "| --- | --- |",
     `| \`templateId\` | ${oneOf(getTemplates().map(({ meta }) => meta.id))} |`,
-    `| \`size\` | ${sizes.join(", ")} |`,
-    "| `state` | The template's settings (below). Any you leave out use the default; unknown ones are ignored. |",
-    `| \`pixelRatio\` | ${oneOf(EXPORT_PIXEL_RATIOS)}, default ${code(DEFAULT_PIXEL_RATIO)}${ratioLimits}: the image is the size above times this |`,
-    `| \`format\` | ${oneOf(EXPORT_FORMATS)}, default ${code(DEFAULT_EXPORT_FORMAT)}${formatNotes} |`,
+    `| \`format\` | ${formats.join(", ")} |`,
+    "| `settings` | The template's settings (below). Any you leave out use the default; unknown ones are ignored. |",
+    `| \`pixelRatio\` | ${oneOf(PIXEL_RATIOS)}, default ${code(DEFAULT_PIXEL_RATIO)}${ratioLimits}: the image is the format's size times this |`,
+    `| \`fileType\` | ${oneOf(FILE_TYPES)}, default ${code(DEFAULT_FILE_TYPE)}${fileTypeNotes} |`,
     `| \`uiTheme\` | ${oneOf(THEMES)}, default ${code(DEFAULT_THEME)}: whether the banner's cards and text are light or dark |`,
     "| `transparent` | `true` or `false`, default `false`: leaves out the theme's background color. `png` only, and not with a `backgroundImage`. |",
     "",
@@ -170,8 +172,8 @@ export function exportApiDocs(siteUrl: URL): string[] {
     "Responses:",
     "",
     "- `200`: the image (`image/png` or `image/jpeg`).",
-    '- `400`: `{ "error": "…", "issues": [{ "path": "state.username", "message": "Required" }] }`, one issue per field that failed. An image that can\'t be used is a `400` with only an `error`.',
-    '- `404`: the GitHub user doesn\'t exist, with `issues: [{ "path": "state.username", … }]`.',
+    '- `400`: `{ "error": "…", "issues": [{ "path": "settings.username", "message": "Required" }] }`, one issue per field that failed. An image that can\'t be used is a `400` with only an `error`.',
+    '- `404`: the GitHub user doesn\'t exist, with `issues: [{ "path": "settings.username", … }]`.',
     "- `413`: the settings are too long to export, such as a very long quote.",
     "- `422`: a latest posts banner whose feed can't be read, with the reason in `error`.",
     `- \`429\`: a rate limit. GitHub's, on banners with GitHub data: ${limitBody("github")}. The daily export quota per IP address: ${limitBody("daily-exports")}. Or the burst limit, 30 per 10 minutes per IP address, with no \`resetAt\`.`,
@@ -183,7 +185,7 @@ export function exportApiDocs(siteUrl: URL): string[] {
     "",
     `${studioUrl}`,
     "",
-    "`size` and the settings below work as in the export API; toggles are `true` or `false`. `backgroundImage` can be a built-in background or an `https://` link, and `logoImage` and `photoImage` an `https://` link; uploaded images can't be linked. Positions are `x,y`, e.g. `contentPosition=100,0`. The studio leaves out values that aren't valid and keeps the rest.",
+    "`format` and the settings below work as in the export API; toggles are `true` or `false`. `backgroundImage` can be a built-in background or an `https://` link, and `logoImage` and `photoImage` an `https://` link; uploaded images can't be linked. Positions are `x,y`, e.g. `contentPosition=100,0`. The studio leaves out values that aren't valid and keeps the rest.",
     "",
     "## Image URLs",
     "",
@@ -197,16 +199,16 @@ export function exportApiDocs(siteUrl: URL): string[] {
     "",
     "## Template settings",
     "",
-    "For the export API's `state`, studio links and image URLs.",
+    "For the export API's `settings`, studio links and image URLs.",
     "",
     'Every template also takes `contentPosition`, `logoPosition`, `creditPosition` and `backgroundPosition`, which the studio sets when the preview is dragged: `{ "x": 0–100, "y": 0–100 }`, where 0 is the left or top and 100 the right or bottom. `contentPosition`, `logoPosition` and `creditPosition` place the content, the logo and the credit in the room left around them inside the banner\'s padding. By default the content follows `alignment` and is centered vertically, the logo is at the top right and the credit at the bottom right. `backgroundPosition` places the background image; by default it\'s centered, or at a built-in background\'s focus.',
     "",
     `\`backgroundZoom\`, from ${code(MIN_BACKGROUND_ZOOM)} to ${code(MAX_BACKGROUND_ZOOM)}, zooms the background in; the default is ${code(MIN_BACKGROUND_ZOOM)}. \`backgroundOpacity\`, from ${code(0)} to ${code(100)} percent, sets how strongly it shows; the default is ${code(DEFAULT_BACKGROUND_OPACITY)}.`,
     "",
-    ...getTemplates().flatMap(({ meta, schema, initialState }) => {
-      const defaults: Readonly<Record<string, unknown>> = initialState;
+    ...getTemplates().flatMap(({ meta, schema, initialSettings }) => {
+      const defaults: Readonly<Record<string, unknown>> = initialSettings;
       const rows = schema
-        .filter((field) => field.type !== "sizeSelect")
+        .filter((field) => field.type !== "formatSelect")
         .map(
           (field) =>
             `| \`${field.key}\` | ${cell(`${field.label}: ${accepts(field)}`)} | ${cell(defaultOf(field.key, defaults[field.key]))} |`,
@@ -215,7 +217,7 @@ export function exportApiDocs(siteUrl: URL): string[] {
       return [
         `### ${meta.title} (\`${meta.id}\`)`,
         "",
-        `${meta.description} Default size: ${code(defaults.size)}.`,
+        `${meta.description} Default format: ${code(defaults.format)}.`,
         "",
         "| Setting | Accepts | Default |",
         "| --- | --- | --- |",

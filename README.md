@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://omnivix.vercel.app">
-    <img src="public/landing/github-banner.webp" alt="Example GitHub Banner made with Omnivix: avatar, username and contribution calendar on a city background" width="800" />
+    <img src="public/landing/github.webp" alt="Example GitHub Banner made with Omnivix: avatar, username and contribution calendar on a city background" width="800" />
   </a>
 </p>
 
@@ -101,5 +101,5 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, cod
 
 [MIT](LICENSE). This covers the code, not these third-party files, which keep their own licenses:
 
-- Background photos in `public/backgrounds/`: [Unsplash License](https://unsplash.com/license). Each photographer is credited in [`src/backgrounds/presets.ts`](src/backgrounds/presets.ts)
-- Fonts in `app/fonts/` and `src/og/fonts/`: [SIL Open Font License 1.1](https://openfontlicense.org) or [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- Background photos in `public/backgrounds/`: [Unsplash License](https://unsplash.com/license). Each photographer is credited in [`src/banner/backgroundPresets.ts`](src/banner/backgroundPresets.ts)
+- Fonts in `app/fonts/` and `src/site/og/fonts/`: [SIL Open Font License 1.1](https://openfontlicense.org) or [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)

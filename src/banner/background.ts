@@ -1,8 +1,13 @@
 import type { CSSProperties } from "react";
-import { presetBySrc } from "@/src/backgrounds/presets";
-import { clampPercent, roundPosition, samePosition, type Position } from "@/src/banner/position";
-import type { Box } from "@/src/lib/sizes";
-import type { BaseSettings } from "@/src/templates/stateSchemas";
+import { presetBySrc } from "@/src/banner/backgroundPresets";
+import {
+  clampPercent,
+  roundPosition,
+  samePosition,
+  type Position,
+} from "@/src/banner/layout/position";
+import type { Box } from "@/src/banner/formats";
+import type { BaseSettings } from "@/src/templates/sharedSchemas";
 
 export const MIN_BACKGROUND_ZOOM = 1;
 export const MAX_BACKGROUND_ZOOM = 1.5;
@@ -22,19 +27,17 @@ function defaultBackgroundPosition(src: string): Position {
   return presetBySrc(src)?.focus ?? CENTER;
 }
 
-/** The background image with its position, zoom and opacity, or undefined when there's none. */
-export function backgroundFromState(state: BaseSettings): BannerBackground | undefined {
-  const src = state.backgroundImage;
+export function backgroundFromSettings(settings: BaseSettings): BannerBackground | undefined {
+  const src = settings.backgroundImage;
   if (!src) return undefined;
   return {
     src,
-    position: state.backgroundPosition ?? defaultBackgroundPosition(src),
-    zoom: state.backgroundZoom ?? MIN_BACKGROUND_ZOOM,
-    opacity: state.backgroundOpacity ?? DEFAULT_BACKGROUND_OPACITY,
+    position: settings.backgroundPosition ?? defaultBackgroundPosition(src),
+    zoom: settings.backgroundZoom ?? MIN_BACKGROUND_ZOOM,
+    opacity: settings.backgroundOpacity ?? DEFAULT_BACKGROUND_OPACITY,
   };
 }
 
-/** True when the background hasn't been moved, so there's nothing to reset. */
 export function isDefaultBackgroundPosition({ src, position }: BannerBackground): boolean {
   return samePosition(position, defaultBackgroundPosition(src));
 }

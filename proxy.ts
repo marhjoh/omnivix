@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { checkAdminAuth } from "@/src/admin/adminAuth";
-import { countLlmsRead } from "@/src/stats/llmsRead";
-import { countPageView } from "@/src/stats/pageView";
+import { countLlmsRead } from "@/src/analytics/llmsRead";
+import { countPageView } from "@/src/analytics/pageView";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -1,10 +1,8 @@
-import { currentYear, LATEST_YEAR } from "@/src/lib/contributionYear";
+import { currentYear, LATEST_YEAR } from "@/src/github/contributionYear";
+import { HOUR_MS, MINUTE_MS } from "@/src/lib/time";
 
 // How long GitHub data is cached. The landing page FAQ quotes these durations, so keep Effect out
 // of this file.
-
-export const MINUTE_MS = 60 * 1000;
-export const HOUR_MS = 60 * MINUTE_MS;
 
 /**
  * For data that changes during the day: profiles, repositories, and contributions for the latest

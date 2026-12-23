@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LATEST_YEAR } from "@/src/lib/contributionYear";
+import { LATEST_YEAR } from "@/src/github/contributionYear";
 import { contributionRange } from "./contributionRange";
 
 const DAY_MS = 86_400_000;
