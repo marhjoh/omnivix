@@ -156,11 +156,11 @@ function Analytics({
       >
         <Breakdown title="Export method" totals={totals} series={SERIES.source} />
         <Breakdown title="Templates" totals={totals} series={SERIES.template} />
-        <Breakdown title="Sizes" totals={totals} series={SERIES.format} />
+        <Breakdown title="Formats" totals={totals} series={SERIES.format} />
         <Breakdown title="Backgrounds" totals={totals} series={SERIES.background} />
         <Breakdown title="Grid colors" totals={totals} series={SERIES.gridColors} />
         <Breakdown title="App theme" totals={totals} series={SERIES.uiTheme} />
-        <Breakdown title="File formats" totals={totals} series={SERIES.fileType} />
+        <Breakdown title="File types" totals={totals} series={SERIES.fileType} />
       </Section>
 
       <Section
