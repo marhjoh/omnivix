@@ -1,10 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { fakeGithub, USERNAME } from "./github";
-import { encodeAiUsage, USAGE_DAYS } from "@/src/banner/aiUsage";
+import { encodeAiUsage, USAGE_DAYS } from "@/src/templates/ai-usage/aiUsage";
 import { ADMIN_PASSWORD } from "../playwright.config";
 
-/** Collects errors the page throws or logs to the console. */
 function pageErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -21,7 +20,7 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 test("the quote banner loads and downloads as a PNG", async ({ page }) => {
   const errors = pageErrors(page);
-  await page.goto("/studio/quote-banner");
+  await page.goto("/studio/quote");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
   await expect(download(page)).toBeEnabled();
 
@@ -34,7 +33,7 @@ test("the quote banner loads and downloads as a PNG", async ({ page }) => {
 
 test("the tech stack banner adds an icon found by search", async ({ page }) => {
   const errors = pageErrors(page);
-  await page.goto("/studio/tech-stack-banner");
+  await page.goto("/studio/tech-stack");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
 
   await page.getByRole("combobox", { name: "Icons" }).fill("rust");
@@ -47,7 +46,7 @@ test("the tech stack banner adds an icon found by search", async ({ page }) => {
 
 test("the certifications banner adds a certification with a suggested issuer", async ({ page }) => {
   const errors = pageErrors(page);
-  await page.goto("/studio/certifications-banner");
+  await page.goto("/studio/certifications");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
 
   await page.getByRole("button", { name: "Add certification" }).click();
@@ -85,7 +84,7 @@ test("the latest posts banner asks for a feed and shows its posts", async ({ pag
       },
     });
   });
-  await page.goto("/studio/latest-posts-banner");
+  await page.goto("/studio/latest-posts");
   const dialog = page.getByRole("dialog", { name: "Add your feed" });
   await expect(dialog).toBeVisible();
 
@@ -103,7 +102,7 @@ test("the latest posts banner explains a feed it can't read", async ({ page }) =
   await page.route("**/api/feed?**", (route) =>
     route.fulfill({ status: 422, json: { error: "That feed has no posts yet." } }),
   );
-  await page.goto("/studio/latest-posts-banner");
+  await page.goto("/studio/latest-posts");
   const dialog = page.getByRole("dialog", { name: "Add your feed" });
   await dialog.getByLabel("Feed link", { exact: true }).fill("example.com/feed.xml");
   await dialog.getByRole("button", { name: "Use feed" }).click();
@@ -116,7 +115,7 @@ test("the latest posts banner explains a feed it can't read", async ({ page }) =
 
 test("the intro banner shows a typed name and link without GitHub data", async ({ page }) => {
   const errors = pageErrors(page);
-  await page.goto("/studio/intro-banner");
+  await page.goto("/studio/intro");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
 
   await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
@@ -129,7 +128,7 @@ test("the intro banner shows a typed name and link without GitHub data", async (
 
 test("the AI usage banner reads ccusage output pasted in its dialog", async ({ page }) => {
   const errors = pageErrors(page);
-  await page.goto("/studio/ai-usage-banner");
+  await page.goto("/studio/ai-usage");
   const dialog = page.getByRole("dialog", { name: "Add your AI usage" });
   const field = dialog.getByLabel("ccusage output");
   await expect(field).toBeFocused();
@@ -142,7 +141,11 @@ test("the AI usage banner reads ccusage output pasted in its dialog", async ({ p
   await expect(preview(page)).toContainText("Add your AI usage");
   await expect(download(page)).toBeDisabled();
 
+  await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "Add usage", exact: true }).click();
+  // It opens fresh, without the paste that failed.
+  await expect(field).toHaveValue("");
+  await expect(field).toBeFocused();
   await field.fill(
     JSON.stringify({
       daily: [
@@ -177,14 +180,14 @@ test("a studio link with AI usage renders the same on the server and in the brow
     models: [{ name: "Opus 5.5", percent: 100 }],
     agents: [{ name: "Claude Code", percent: 100 }],
   });
-  await page.goto(`/studio/ai-usage-banner?usage=${encodeURIComponent(usage)}`);
+  await page.goto(`/studio/ai-usage?usage=${encodeURIComponent(usage)}`);
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
   await expect(page.getByRole("button", { name: "AI usage Sep 29 – Nov 7, 2026" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("a transparent image URL has no background color", async ({ request }) => {
-  const response = await request.get("/banner/quote-banner.png?transparent=true");
+  const response = await request.get("/banner/quote.png?transparent=true");
   expect(response.status()).toBe(200);
   // The corner is outside the quote, so only the background color could fill it.
   const { data } = await sharp(await response.body())
@@ -195,8 +198,13 @@ test("a transparent image URL has no background color", async ({ request }) => {
   expect(data[3]).toBe(0);
 });
 
+test("an unknown template answers 404 in the studio and as an image URL", async ({ request }) => {
+  expect((await request.get("/studio/no-such-template")).status()).toBe(404);
+  expect((await request.get("/banner/no-such-template.png")).status()).toBe(404);
+});
+
 test("picking Transparent shows the preview over a checkerboard", async ({ page }) => {
-  await page.goto("/studio/quote-banner");
+  await page.goto("/studio/quote");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
   await expect(preview(page)).not.toHaveAttribute("data-transparent");
   await page.getByRole("button", { name: /^Export options/ }).click();
@@ -211,7 +219,7 @@ test("the export panel copies the banner's image URL as Markdown that links to t
   request,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/studio/quote-banner");
+  await page.goto("/studio/quote");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
   await page.getByRole("button", { name: /^Export options/ }).click();
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
@@ -219,8 +227,8 @@ test("the export panel copies the banner's image URL as Markdown that links to t
 
   const markdown = await page.evaluate(() => navigator.clipboard.readText());
   const [, url, studio] = /^\[!\[Quote Banner\]\((\S+)\)\]\((\S+)\)$/.exec(markdown) ?? [];
-  expect(url).toMatch(/\/banner\/quote-banner\.png/);
-  expect(new URL(studio).pathname).toBe("/studio/quote-banner");
+  expect(url).toMatch(/\/banner\/quote\.png/);
+  expect(new URL(studio).pathname).toBe("/studio/quote");
   const image = await request.get(url);
   expect(image.status()).toBe(200);
   expect(image.headers()["cache-control"]).toBe(
@@ -234,15 +242,15 @@ test("the export panel copies a studio link that opens the banner's settings", a
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/studio/quote-banner?credit=chip&quote=Ship%20it");
+  await page.goto("/studio/quote?creditStyle=chip&quote=Ship%20it");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
   await page.getByRole("button", { name: /^Export options/ }).click();
   await page.getByRole("button", { name: "Studio link", exact: true }).click();
   await expect(page.getByText("Studio link copied.")).toBeVisible();
 
   const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
-  expect(link.pathname).toBe("/studio/quote-banner");
-  expect(Object.fromEntries(link.searchParams)).toEqual({ credit: "chip", quote: "Ship it" });
+  expect(link.pathname).toBe("/studio/quote");
+  expect(Object.fromEntries(link.searchParams)).toEqual({ creditStyle: "chip", quote: "Ship it" });
 });
 
 test.describe("GitHub banners", () => {
@@ -252,13 +260,7 @@ test.describe("GitHub banners", () => {
     ]);
   });
 
-  for (const templateId of [
-    "github-banner",
-    "repos-banner",
-    "stats-banner",
-    "terminal-banner",
-    "contribution-banner",
-  ]) {
+  for (const templateId of ["github", "repos", "stats", "terminal", "contribution"]) {
     test(`${templateId} loads with its data`, async ({ page }) => {
       const errors = pageErrors(page);
       await fakeGithub(page, () => "data");
@@ -269,19 +271,29 @@ test.describe("GitHub banners", () => {
     });
   }
 
+  test("the repos banner offers the user's repositories when they pick their own", async ({
+    page,
+  }) => {
+    await fakeGithub(page, () => "data");
+    await page.goto("/studio/repos?repoSource=selected");
+    // Not pinned, so only the picker lists it.
+    await expect(page.getByRole("button", { name: "linguist" })).toBeVisible();
+    await expect(page.getByRole("slider")).toHaveCount(0);
+  });
+
   test("a studio link draws text in the contribution grid", async ({ page }) => {
     const errors = pageErrors(page);
     await fakeGithub(page, () => "data");
-    await page.goto("/studio/contribution-banner?gridText=Hi%202026");
+    await page.goto("/studio/contribution?gridText=Hi%202026");
     await expect(preview(page)).toHaveAttribute("data-state", "ready");
-    await expect(page.getByLabel("Text", { exact: true })).toHaveValue("Hi 2026");
+    await expect(page.getByLabel("Grid text", { exact: true })).toHaveValue("Hi 2026");
     await expect(page.getByRole("button", { name: "Contributions" })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
   test("an unknown user offers to change the username", async ({ page }) => {
     await fakeGithub(page, () => "not-found");
-    await page.goto("/studio/github-banner");
+    await page.goto("/studio/github");
     await expect(preview(page)).toContainText(`No GitHub user named @${USERNAME}`);
     await expect(page.getByRole("button", { name: "Change username" })).toBeVisible();
     await expect(download(page)).toBeDisabled();
@@ -289,7 +301,7 @@ test.describe("GitHub banners", () => {
 
   test("GitHub's rate limit says when to try again", async ({ page }) => {
     await fakeGithub(page, () => "rate-limited");
-    await page.goto("/studio/github-banner");
+    await page.goto("/studio/github");
     await expect(preview(page)).toContainText("GitHub's limit is reached");
     await expect(page.getByRole("button", { name: "Try again" })).toBeDisabled();
   });
@@ -297,7 +309,7 @@ test.describe("GitHub banners", () => {
   test("a network error recovers with Try again", async ({ page }) => {
     let answer: "offline" | "data" = "offline";
     await fakeGithub(page, () => answer);
-    await page.goto("/studio/github-banner");
+    await page.goto("/studio/github");
     await expect(preview(page)).toContainText("Couldn't load GitHub data");
 
     answer = "data";
@@ -307,8 +319,8 @@ test.describe("GitHub banners", () => {
   });
 });
 
-test.describe("admin stats", () => {
-  for (const path of ["/admin", "/admin/stats.csv"]) {
+test.describe("admin analytics", () => {
+  for (const path of ["/admin", "/admin/analytics.csv"]) {
     test(`asks for the password on ${path}`, async ({ request }) => {
       const response = await request.get(path);
       expect(response.status()).toBe(401);
@@ -323,7 +335,7 @@ test.describe("admin stats", () => {
     const page = await context.newPage();
     const errors = pageErrors(page);
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Analytics" })).toBeVisible();
     // The smoke tests run without a store.
     await expect(page.getByText("No Redis store is connected")).toBeVisible();
     await page.getByRole("link", { name: "7 days" }).click();

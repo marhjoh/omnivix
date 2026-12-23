@@ -1,16 +1,12 @@
 import type { Page, Route } from "@playwright/test";
-import type {
-  ContributionsNormalized,
-  GithubUserNormalized,
-  OrganizationNormalized,
-  RepoLists,
-} from "@/src/github/types";
+import { DAY_MS } from "@/src/lib/time";
+import type { Contributions, GithubUser, Organization, RepoLists } from "@/src/github/types";
 
 // Fake GitHub data for the studio, answered in the browser, because CI has no GitHub token.
 
 export const USERNAME = "octocat";
 
-const user: GithubUserNormalized = {
+const user: GithubUser = {
   login: USERNAME,
   name: "The Octocat",
   avatarUrl: "https://avatars.githubusercontent.com/u/583231",
@@ -22,13 +18,12 @@ const user: GithubUserNormalized = {
 };
 
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const DAY_MS = 86_400_000;
 
 /** A calendar year of contributions, one every third day, in weeks from Sunday like GitHub's. */
-function contributions(year: number): ContributionsNormalized {
+function contributions(year: number): Contributions {
   const start = Date.UTC(year, 0, 1);
   const end = Date.UTC(year, 11, 31);
-  const weeks: ContributionsNormalized["weeks"] = [];
+  const weeks: Contributions["weeks"] = [];
   for (let ms = start; ms <= end; ms += DAY_MS) {
     const weekday = new Date(ms).getUTCDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6;
     if (weekday === 0 || weeks.length === 0) weeks.push({ firstDay: ymd(ms), days: [] });
@@ -61,7 +56,7 @@ const repos: RepoLists = {
   owned: [repo("hello-world", 120), repo("spoon-knife", 80), repo("linguist", 40)],
 };
 
-const organizations: OrganizationNormalized[] = [
+const organizations: Organization[] = [
   { login: "github", avatarUrl: "https://avatars.githubusercontent.com/u/9919" },
 ];
 
@@ -71,14 +66,18 @@ const PIXEL = Buffer.from(
   "base64",
 );
 
-/** How the studio's GitHub API calls are answered: the data, or a failure. */
 type GithubAnswer = "data" | "not-found" | "rate-limited" | "offline";
 
 /**
  * Answers the studio's `/api/github/*` requests and the profile photo. `answer` is read on every
- * request, so a test can change it (for example before Try again).
+ * request, so a test can change it (for example before Try again). `year` is the calendar for
+ * requests that name none.
  */
-export async function fakeGithub(page: Page, answer: () => GithubAnswer) {
+export async function fakeGithub(
+  page: Page,
+  answer: () => GithubAnswer,
+  { year = new Date().getUTCFullYear() }: { year?: number } = {},
+) {
   await page.route("https://avatars.githubusercontent.com/**", (route) =>
     route.fulfill({ contentType: "image/png", body: PIXEL }),
   );
@@ -105,8 +104,9 @@ export async function fakeGithub(page: Page, answer: () => GithubAnswer) {
         if (url.pathname.endsWith("/user-summary")) return route.fulfill({ json: user });
         if (url.pathname.endsWith("/repos")) return route.fulfill({ json: repos });
         if (url.pathname.endsWith("/organizations")) return route.fulfill({ json: organizations });
-        const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();
-        return route.fulfill({ json: contributions(year) });
+        return route.fulfill({
+          json: contributions(Number(url.searchParams.get("year")) || year),
+        });
       }
     }
   });
