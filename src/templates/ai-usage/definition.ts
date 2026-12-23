@@ -17,10 +17,11 @@ export const aiUsageDefinition: TemplateDefinition<TemplateSettings["ai-usage"]>
   meta: {
     id: "ai-usage",
     title: "AI Usage Banner",
-    description: "Your coding agent usage, from ccusage.",
+    description: "Your AI coding usage",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["showTokenCount", "showCost", "showModels", "showAgents", "showHeatmap"],
   schema: [
     formatField,
     gridColorsField,

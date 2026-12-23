@@ -18,10 +18,11 @@ export const reposDefinition: TemplateDefinition<TemplateSettings["repos"]> = {
   meta: {
     id: "repos",
     title: "Repos Banner",
-    description: "Languages, stars, and forks.",
+    description: "Your GitHub repositories",
     needsUsername: true,
     githubData: ["user", "repos"],
   },
+  highlights: ["showDescription", "showLanguage", "showStars", "showForks"],
   schema: [
     formatField,
     backgroundField,

@@ -20,10 +20,11 @@ export const certificationsDefinition: TemplateDefinition<TemplateSettings["cert
   meta: {
     id: "certifications",
     title: "Certifications Banner",
-    description: "Your certifications, as badges.",
+    description: "Your certifications",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["showIssuer", "showYear", "showIconColors"],
   schema: [
     formatField,
     backgroundField,

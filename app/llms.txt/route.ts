@@ -6,7 +6,7 @@ import {
   SITE_LINKS,
 } from "@/src/lib/siteConfig";
 import { studioPath } from "@/src/settings/links";
-import { getTemplates } from "@/src/templates/registry";
+import { getTemplates, templateSummary } from "@/src/templates/registry";
 import { FAQ, HOW_IT_WORKS } from "@/src/landing/landingContent";
 import { exportApiDocs } from "@/src/export/apiDocs";
 
@@ -25,7 +25,7 @@ export function GET() {
     "## Templates",
     "",
     ...getTemplates().map(
-      ({ meta }) => `- [${meta.title}](${link(studioPath(meta.id))}): ${meta.description}`,
+      ({ meta }) => `- [${meta.title}](${link(studioPath(meta.id))}): ${templateSummary(meta.id)}`,
     ),
     "",
     "## How it works",

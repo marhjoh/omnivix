@@ -20,10 +20,11 @@ export const techStackDefinition: TemplateDefinition<TemplateSettings["tech-stac
   meta: {
     id: "tech-stack",
     title: "Tech Stack Banner",
-    description: "The tools you use, as brand icons.",
+    description: "Your tech stack",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["icons", "showNames", "showIconColors"],
   schema: [
     formatField,
     backgroundField,

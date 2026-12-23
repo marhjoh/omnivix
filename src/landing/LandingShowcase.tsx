@@ -7,19 +7,15 @@ import { landingPreviewSrc } from "@/src/landing/landingPreviewSrc";
 import { TEMPLATE_IDS } from "@/src/templates/types";
 import landingStyles from "@/src/landing/landing.module.css";
 import { SectionHeading } from "@/src/landing/SectionHeading";
+import { ShowcaseLink } from "@/src/landing/ShowcaseLink";
 
 /** One column on phones, then two in the 72rem container with 16px padding and a 24px gap. */
 const IMAGE_SIZES = "(max-width: 640px) 100vw, (max-width: 1152px) 50vw, 548px";
 
 function ShowcaseCard({ templateId }: { templateId: TemplateId }) {
   // No fade-in. The cards are in the server HTML, so the grid never looks empty while JS loads.
-  // A plain link, so the history entry is added on the tap. next/link adds it once the studio has
-  // rendered, and on iPhone Back skips entries added that late.
   return (
-    <a
-      href={studioPath(templateId)}
-      className={`group min-w-0 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-hidden ${landingStyles.showcaseTile}`}
-    >
+    <ShowcaseLink href={studioPath(templateId)} title={templateRegistry[templateId].meta.title}>
       <div
         className={landingStyles.showcasePreview}
         style={{ aspectRatio: aspectRatioOf(BANNER_FORMATS.wide) }}
@@ -34,10 +30,7 @@ function ShowcaseCard({ templateId }: { templateId: TemplateId }) {
           className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
       </div>
-      <p className="px-4 py-3.5 text-sm font-semibold tracking-tight text-text">
-        {templateRegistry[templateId].meta.title}
-      </p>
-    </a>
+    </ShowcaseLink>
   );
 }
 

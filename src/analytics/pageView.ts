@@ -16,12 +16,14 @@ const MAX_SOURCE_LENGTH = 60;
 const MAX_NAME_LENGTH = 30;
 
 /**
- * Counts a visit to the landing page or a studio page, without cookies. Only full page loads count:
- * moving between pages inside the app doesn't load a document.
+ * Counts a visit to the landing page or a studio page, without cookies. Full page loads count, and so
+ * does opening a template from the landing page. Switching templates in the studio doesn't.
  */
 export function countPageView(request: NextRequest): void {
   const page = pageOf(request.nextUrl.pathname);
-  if (!page || !isPageLoad(request) || isAutomated(request)) return;
+  if (!page || isAutomated(request)) return;
+  const openedInApp = page !== "/" && isFromLandingPage(request);
+  if (!isPageLoad(request) && !openedInApp) return;
   countEvent(pageViewFields(request, page), {
     id: visitorId(request),
     steps: page === "/" ? ["site"] : ["site", "studio"],
@@ -51,6 +53,12 @@ function isPageLoad(request: NextRequest): boolean {
     request.headers.get("sec-fetch-dest") === "document" &&
     request.headers.get("sec-fetch-mode") === "navigate"
   );
+}
+
+/** Next hides its own headers from the proxy, so the referrer tells this from a template switch. */
+function isFromLandingPage(request: NextRequest): boolean {
+  const referrer = URL.parse(request.headers.get("referer") ?? "");
+  return request.headers.get("sec-fetch-site") === "same-origin" && referrer?.pathname === "/";
 }
 
 function pageViewFields(request: NextRequest, page: string): string[] {

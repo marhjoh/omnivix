@@ -15,10 +15,11 @@ export const latestPostsDefinition: TemplateDefinition<TemplateSettings["latest-
   meta: {
     id: "latest-posts",
     title: "Latest Posts Banner",
-    description: "Your newest blog posts, from an RSS or Atom feed.",
+    description: "Your latest blog posts",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["feed", "postCount", "showDates"],
   schema: [
     formatField,
     backgroundField,

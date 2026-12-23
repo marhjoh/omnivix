@@ -126,7 +126,7 @@ export async function renderSiteOgImage() {
               {SITE_TAGLINE}
             </div>
             <div style={{ fontSize: 26, color: DARK_PALETTE.muted, lineHeight: 1.35 }}>
-              {`${SITE_PLATFORMS} and other banners from your GitHub profile, repos and contributions.`}
+              {`${SITE_PLATFORMS} and other banners from your GitHub profile, tech stack, blog posts or a favorite quote.`}
             </div>
           </div>
         </div>
@@ -148,7 +148,7 @@ export async function renderTemplateOgImage(templateId: TemplateId) {
         <div style={{ display: "flex", flexDirection: "column", marginTop: 36, gap: 8 }}>
           <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: -1.5 }}>{title}</div>
           <div style={{ fontSize: 30, color: DARK_PALETTE.muted }}>
-            {`${description} For ${SITE_PLATFORMS} and more.`}
+            {`${description}. For ${SITE_PLATFORMS} and more.`}
           </div>
         </div>
         <img

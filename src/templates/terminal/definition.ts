@@ -16,10 +16,11 @@ export const terminalDefinition: TemplateDefinition<TemplateSettings["terminal"]
   meta: {
     id: "terminal",
     title: "Terminal Banner",
-    description: "Your setup and stats, terminal style.",
+    description: "Your terminal-style GitHub summary",
     needsUsername: true,
     githubData: ["user", "contributions", "repos"],
   },
+  highlights: ["role", "editor", "showStarCount", "showContributionCount", "showLanguages"],
   schema: [
     formatField,
     backgroundField,

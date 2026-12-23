@@ -17,10 +17,17 @@ export const statsDefinition: TemplateDefinition<TemplateSettings["stats"]> = {
   meta: {
     id: "stats",
     title: "Stats Banner",
-    description: "Stars, followers, and streaks.",
+    description: "Your GitHub stats",
     needsUsername: true,
     githubData: ["user", "contributions", "repos", "organizations"],
   },
+  highlights: [
+    "showStarCount",
+    "showFollowerCount",
+    "showContributionCount",
+    "showLongestStreak",
+    "showLanguages",
+  ],
   schema: [
     formatField,
     backgroundField,

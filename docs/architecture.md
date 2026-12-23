@@ -128,7 +128,7 @@ Brand icons from [Simple Icons](https://simpleicons.org) for the tech stack, int
 
 ### `src/analytics/`, `src/admin/`
 
-Omnivix's own counters, one set per day in Upstash Redis (`counters.ts`), kept for 800 days so a year can be compared with the one before. `proxy.ts` counts page loads without cookies (`pageView.ts`). It also counts who reads `/llms.txt` (`llmsRead.ts`). The export counts each render (`src/export/exportFields.ts`), and the API routes count every named 429 (`countLimitHit`). `series.ts` names the counters, and only values from fixed lists, referring sites, the first word of a User-Agent and cleaned failure messages end up in them: no usernames, IPs, text or images. `src/admin/` is the private dashboard at `/admin`.
+Omnivix's own counters, one set per day in Upstash Redis (`counters.ts`), kept for 800 days so a year can be compared with the one before. `proxy.ts` counts visits without cookies (`pageView.ts`). It also counts who reads `/llms.txt` (`llmsRead.ts`). The export counts each render (`src/export/exportFields.ts`), and the API routes count every named 429 (`countLimitHit`). `series.ts` names the counters, and only values from fixed lists, referring sites, the first word of a User-Agent and cleaned failure messages end up in them: no usernames, IPs, text or images. `src/admin/` is the private dashboard at `/admin`.
 
 ### `src/landing/`, `src/site/`
 

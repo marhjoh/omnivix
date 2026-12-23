@@ -21,10 +21,11 @@ export const githubDefinition: TemplateDefinition<TemplateSettings["github"]> = 
   meta: {
     id: "github",
     title: "GitHub Banner",
-    description: "Username, avatar, and contributions.",
+    description: "Your GitHub profile and contributions",
     needsUsername: true,
     githubData: ["user", "contributions"],
   },
+  highlights: ["showAvatar", "showDisplayName", "gridColors", "cellShape"],
   schema: [
     formatField,
     gridColorsField,
