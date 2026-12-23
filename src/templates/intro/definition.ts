@@ -22,10 +22,11 @@ export const introDefinition: TemplateDefinition<TemplateSettings["intro"]> = {
   meta: {
     id: "intro",
     title: "Intro Banner",
-    description: "Your name, headline, and links.",
+    description: "Your intro and links",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["name", "headline", "tagline", "photoImage"],
   schema: [
     formatField,
     backgroundField,

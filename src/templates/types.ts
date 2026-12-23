@@ -41,11 +41,8 @@ interface FieldValues {
   range: number;
   repoMultiSelect: string;
   iconPicker: string;
-  /** Opens the AI usage dialog, which saves what the banner draws (aiUsage.ts). */
   usagePaste: string;
-  /** Rows of certifications, saved as certifications.ts encodes them. */
   certificationList: string;
-  /** Opens the feed dialog, which saves a feed link. */
   feedLink: string;
 }
 
@@ -67,7 +64,6 @@ export type SettingField<S = BannerSettings> = {
     min?: number;
     max?: number;
     step?: number;
-    /** Longest allowed text, for text and textarea fields. */
     maxLength?: number;
     /** Text fields only: turns typed text into a value the setting takes. */
     normalize?: (value: string) => string;
@@ -78,19 +74,22 @@ export type SettingField<S = BannerSettings> = {
 
 export type FieldValue<F extends SettingField> = FieldValues[F["type"]];
 
+export type GithubDataKind = "user" | "contributions" | "repos" | "organizations";
+
 interface TemplateMeta {
   id: TemplateId;
   title: string;
+  /** "Your …", without a period or any settings. templateSummary adds the highlights after it. */
   description: string;
   needsUsername: boolean;
   /** GitHub data the banner draws. The export fetches only these. */
   githubData: GithubDataKind[];
 }
 
-export type GithubDataKind = "user" | "contributions" | "repos" | "organizations";
-
 export interface TemplateDefinition<S extends BannerSettings = BannerSettings> {
   meta: TemplateMeta;
+  /** The settings search results name, by their sidebar labels. */
+  highlights: SettingField<S>["key"][];
   /** The sidebar groups fields by key (settingGroups.ts), so the order only matters inside a group. */
   schema: SettingField<S>[];
   initialSettings: S;
@@ -101,9 +100,7 @@ export interface RenderData {
   contributions?: Contributions;
   repos?: Repo[];
   organizations?: Organization[];
-  /** The tech stack, intro and certifications banners' icons, loaded from Simple Icons. */
   icons?: TechIcon[];
-  /** The latest posts banner's posts, loaded from its feed. */
   feed?: Feed;
 }
 

@@ -19,10 +19,11 @@ export const contributionDefinition: TemplateDefinition<TemplateSettings["contri
   meta: {
     id: "contribution",
     title: "Contribution Banner",
-    description: "Contribution heatmap.",
+    description: "Your GitHub contribution heatmap",
     needsUsername: true,
     githubData: ["contributions"],
   },
+  highlights: ["year", "gridColors", "cellShape", "gridText"],
   schema: [
     formatField,
     gridColorsField,

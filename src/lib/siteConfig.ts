@@ -1,7 +1,10 @@
 export const SITE_NAME = "Omnivix";
 
-/** The title of the page shown when something breaks (app/error.tsx, app/global-error.tsx). */
-export const ERROR_PAGE_TITLE = `Something broke · ${SITE_NAME}`;
+export function pageTitle(title: string): string {
+  return `${title} | ${SITE_NAME}`;
+}
+
+export const ERROR_PAGE_TITLE = pageTitle("Something broke");
 
 /** The wordmark's size. Keep it in sync with the viewBox of public/brand/logo*.svg. */
 export const BRAND_LOGO_SIZE = { width: 968, height: 274 } as const;
@@ -16,7 +19,7 @@ export const SITE_TAGLINE = "Create profile banners you actually want to use";
 /** The best-known platforms, for copy that can't list all of them. */
 export const SITE_PLATFORMS = "LinkedIn, X, Bluesky, Twitch";
 
-export const SITE_DESCRIPTION = `Create ${SITE_PLATFORMS} and other banners from your GitHub profile, repos, contributions or a favorite quote. Free, no sign-up.`;
+export const SITE_DESCRIPTION = `Create ${SITE_PLATFORMS} and other banners from your GitHub profile, tech stack, blog posts or a favorite quote. Free, no sign-up.`;
 
 /**
  * Open Graph defaults. Next replaces the layout's `openGraph` with a page's own instead of merging

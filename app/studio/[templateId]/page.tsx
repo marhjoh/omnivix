@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { SITE_NAME, SITE_OPEN_GRAPH, SITE_PLATFORMS } from "@/src/lib/siteConfig";
+import { pageTitle, SITE_OPEN_GRAPH, SITE_PLATFORMS } from "@/src/lib/siteConfig";
 import { studioPath } from "@/src/settings/links";
 import { notFound } from "next/navigation";
-import { isTemplateId, templateRegistry } from "@/src/templates/registry";
+import { isTemplateId, templateRegistry, templateSummary } from "@/src/templates/registry";
 import { StudioShell } from "@/src/studio/StudioShell";
 import { StudioQueryProvider } from "@/src/studio/data/StudioQueryProvider";
 import { startingSettings } from "@/src/settings/linkSettings";
 import { parseLinkSettings } from "@/src/settings/parseLinkSettings";
 import { loadInitialApiData } from "@/src/studio/data/initialApiData";
+import { TabTitle } from "@/src/site/TabTitle";
 import { ThemeProvider } from "@/src/theme/ThemeProvider";
 import { parseThemeCookie, THEME_COOKIE_NAME } from "@/src/theme/theme";
 import {
@@ -30,10 +31,9 @@ export async function generateMetadata({
     return { title: "Page not found" };
   }
   const { meta } = templateRegistry[templateId];
-  const article = /^[aeiou]/i.test(meta.title) ? "an" : "a";
-  const description = `${meta.description} Create ${article} ${meta.title} for ${SITE_PLATFORMS} and more. Free, no sign-up.`;
+  const description = `${templateSummary(templateId)}. A banner for ${SITE_PLATFORMS} and more. Free, no sign-up.`;
   const url = studioPath(templateId);
-  const title = `${meta.title} · ${SITE_NAME}`;
+  const title = pageTitle(meta.title);
   // Next replaces the layout's twitter object instead of merging it, so set every field.
   return {
     title: meta.title,
@@ -70,6 +70,7 @@ export default async function StudioPage({
   return (
     // The banner preview picks its colors in JavaScript, so the theme must be right on the server.
     <ThemeProvider initialTheme={parseThemeCookie(readCookie(THEME_COOKIE_NAME))}>
+      <TabTitle title={pageTitle(templateRegistry[templateId].meta.title)} />
       <StudioQueryProvider>
         <StudioShell
           key={templateId}

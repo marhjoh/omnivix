@@ -9,6 +9,7 @@ import { certificationsDefinition } from "@/src/templates/certifications/definit
 import { latestPostsDefinition } from "@/src/templates/latest-posts/definition";
 import { contributionDefinition } from "@/src/templates/contribution/definition";
 import { quoteDefinition } from "@/src/templates/quote/definition";
+import { listText } from "@/src/lib/text";
 import type { TemplateDefinition, TemplateId } from "@/src/templates/types";
 import type { TemplateSettings } from "@/src/templates/schemas";
 
@@ -33,4 +34,15 @@ export function isTemplateId(id: string): id is TemplateId {
 
 export function getTemplates() {
   return Object.values(templateRegistry);
+}
+
+/** "Your GitHub stats: stars, followers and languages", for search results and `/llms.txt`. */
+export function templateSummary(id: TemplateId): string {
+  const template = templateRegistry[id];
+  const highlights: string[] = template.highlights;
+  const fields: { key: string; label: string }[] = template.schema;
+  const labels = highlights.map((key) =>
+    fields.find((field) => field.key === key)!.label.toLowerCase(),
+  );
+  return `${template.meta.description}: ${listText(labels, "and")}`;
 }

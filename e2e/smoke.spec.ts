@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { fakeGithub, USERNAME } from "./github";
 import { encodeAiUsage, USAGE_DAYS } from "@/src/templates/ai-usage/aiUsage";
@@ -17,6 +17,39 @@ const preview = (page: Page) => page.locator(".omnivix-artboard");
 const download = (page: Page) => page.getByRole("button", { name: /^Download / });
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
+/** Opens the quote template from the landing page. True if the landing page's document stayed. */
+async function openQuoteCard(page: Page): Promise<boolean> {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-same-document", "");
+    new MutationObserver(() => {
+      if (!document.title) root.setAttribute("data-title-went-blank", "");
+    }).observe(document.head, { childList: true });
+  });
+  await page.getByRole("link", { name: "Quote Banner" }).click();
+  await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  await expect(page).toHaveTitle("Quote Banner | Omnivix");
+  return (await page.locator("html[data-same-document]").count()) === 1;
+}
+
+test("a template card opens inside the app with a mouse", async ({ page }) => {
+  const errors = pageErrors(page);
+  expect(await openQuoteCard(page)).toBe(true);
+  // The tab shows the URL while the title is blank.
+  await expect(page.locator("html[data-title-went-blank]")).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveTitle("Omnivix");
+  await expect(page.getByRole("link", { name: "Quote Banner" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a template card loads a new page on a touch screen", async ({ browser }) => {
+  const context = await browser.newContext(devices["Pixel 7"]);
+  expect(await openQuoteCard(await context.newPage())).toBe(false);
+  await context.close();
+});
 
 test("the quote banner loads and downloads as a PNG", async ({ page }) => {
   const errors = pageErrors(page);
@@ -58,7 +91,7 @@ test("the certifications banner adds a certification with a suggested issuer", a
   );
   await page.getByLabel("Certification 5 year").fill("2026");
   await expect(preview(page).getByText("Docker Certified Associate")).toBeVisible();
-  await expect(preview(page).getByText("Docker · 2026")).toBeVisible();
+  await expect(preview(page).getByText("Docker, 2026")).toBeVisible();
 
   // Focus stays with a moved certification, so pressing again keeps moving it.
   await page.getByRole("button", { name: "Move Docker Certified Associate up" }).press("Enter");

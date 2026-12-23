@@ -6,7 +6,7 @@ import {
   SITE_NAME,
 } from "@/src/lib/siteConfig";
 import { BANNER_FORMATS, platformNames } from "@/src/banner/formats";
-import { getTemplates } from "@/src/templates/registry";
+import { getTemplates, templateSummary } from "@/src/templates/registry";
 import { FAQ } from "@/src/landing/landingContent";
 
 /** schema.org JSON-LD for the landing page: the site, the app, its source code and its FAQ. */
@@ -38,7 +38,7 @@ export function landingJsonLd() {
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         image: new URL("/opengraph-image", siteUrl).toString(),
         featureList: [
-          ...getTemplates().map(({ meta }) => `${meta.title}: ${meta.description}`),
+          ...getTemplates().map(({ meta }) => `${meta.title}: ${templateSummary(meta.id)}`),
           ...Object.values(BANNER_FORMATS).map((s) => `${s.label} banner for ${platformNames(s)}`),
         ],
         creator: {

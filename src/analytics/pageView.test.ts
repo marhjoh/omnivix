@@ -27,6 +27,12 @@ function visit(url: string, headers: Record<string, string> = {}) {
   });
 }
 
+const inApp = (referer: string) => ({
+  "sec-fetch-dest": "empty",
+  "sec-fetch-site": "same-origin",
+  referer,
+});
+
 afterEach(() => countEvent.mockReset());
 
 describe("countPageView", () => {
@@ -71,6 +77,12 @@ describe("countPageView", () => {
     }
   });
 
+  it("counts a template opened from the landing page inside the app", () => {
+    countPageView(visit("https://omnivix.app/studio/quote", inApp("https://omnivix.app/?ref=x")));
+    expect(countEvent.mock.calls[0][0]).toContain("views:page:/studio/quote");
+    expect(countEvent.mock.calls[0][1].steps).toEqual(["site", "studio"]);
+  });
+
   it("gives a visitor the same id all day without storing the IP", () => {
     countPageView(visit("https://omnivix.app/"));
     countPageView(visit("https://omnivix.app/studio/quote"));
@@ -82,6 +94,14 @@ describe("countPageView", () => {
   });
 
   it.each([
+    [
+      "a template switch in the studio",
+      visit("https://omnivix.app/studio/quote", inApp("https://omnivix.app/studio/github")),
+    ],
+    [
+      "the landing page opened inside the app",
+      visit("https://omnivix.app/", inApp("https://omnivix.app/")),
+    ],
     ["an unknown template", visit("https://omnivix.app/studio/nope")],
     ["another page", visit("https://omnivix.app/studio/github/opengraph-image/og")],
     [

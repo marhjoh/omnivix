@@ -23,10 +23,11 @@ export const quoteDefinition: TemplateDefinition<TemplateSettings["quote"]> = {
   meta: {
     id: "quote",
     title: "Quote Banner",
-    description: "Typographic quotes.",
+    description: "Your favorite quote",
     needsUsername: false,
     githubData: [],
   },
+  highlights: ["author", "font", "quoteMarks", "quoteColor"],
   schema: [
     formatField,
     backgroundField,

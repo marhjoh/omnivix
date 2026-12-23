@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_OPEN_GRAPH } from "@/src/lib/siteConfig";
+import {
+  getSiteUrl,
+  pageTitle,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_OPEN_GRAPH,
+} from "@/src/lib/siteConfig";
 import { ThemeProvider } from "@/src/theme/ThemeProvider";
 import { DEFAULT_THEME } from "@/src/theme/theme";
 import { ThemeScript } from "@/src/theme/ThemeScript";
@@ -8,7 +14,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  title: { default: SITE_NAME, template: pageTitle("%s") },
   description: SITE_DESCRIPTION,
   // No url here. Pages without their own, like the 404 page, would claim to be the home page.
   openGraph: SITE_OPEN_GRAPH,

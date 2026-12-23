@@ -104,7 +104,7 @@ export function CertificationsBannerRenderer({
                       ...ELLIPSIS,
                     }}
                   >
-                    {details.join(" · ")}
+                    {details.join(", ")}
                   </p>
                 )}
               </div>

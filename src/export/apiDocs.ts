@@ -217,7 +217,7 @@ export function exportApiDocs(siteUrl: URL): string[] {
       return [
         `### ${meta.title} (\`${meta.id}\`)`,
         "",
-        `${meta.description} Default format: ${code(defaults.format)}.`,
+        `${meta.description}. Default format: ${code(defaults.format)}.`,
         "",
         "| Setting | Accepts | Default |",
         "| --- | --- | --- |",

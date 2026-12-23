@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  Create LinkedIn, X, Bluesky, Twitch and other banners from your GitHub profile, repos, contributions or a favorite quote. Free, no sign-up.
+  Create LinkedIn, X, Bluesky, Twitch and other banners from your GitHub profile, tech stack, blog posts or a favorite quote. Free, no sign-up.
   <br />
   <strong><a href="https://omnivix.vercel.app">omnivix.vercel.app</a></strong>
 </p>
