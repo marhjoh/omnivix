@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Choices</title>
+    <meta
+      name="claude:search"
+      content="A decision page. A person compares the options for each question, picks one or leaves it for later, and copies the answers as text. Like a design review or an approval form."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0c1015);
+        --ink: light-dark(#1f2328, #e6edf3);
+        --mut: light-dark(#57606a, #9aa5b1);
+        --line: light-dark(#d0d7de, #2a333d);
+        --card: light-dark(#f6f8fa, #141b23);
+        --blue: light-dark(#0969da, #4493f8);
+        --tint: light-dark(#e7f1fd, #13233a);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Inter,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: 96px;
+      }
+      main,
+      header {
+        max-width: 1240px;
+        margin: auto;
+        padding: 0 max(16px, 4vw);
+      }
+      header {
+        padding-top: clamp(32px, 6vw, 72px);
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 52px);
+        line-height: 1.05;
+        letter-spacing: -0.045em;
+        font-weight: 800;
+        margin: 0 0 14px;
+      }
+      header p {
+        max-width: 62ch;
+        color: var(--mut);
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(26px, 4vw, 36px);
+        letter-spacing: -0.04em;
+        font-weight: 800;
+        margin: 72px 0 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 40px 0 0;
+      }
+      legend {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        padding: 0;
+      }
+      fieldset > p {
+        color: var(--mut);
+        max-width: 68ch;
+        margin: 4px 0 16px;
+      }
+      .o {
+        display: grid;
+        gap: 16px;
+      }
+      .two {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      }
+      .three {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      }
+      label {
+        display: block;
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        cursor: pointer;
+        overflow: hidden;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      label:has(input:checked) {
+        border-color: var(--blue);
+        background: var(--tint);
+        box-shadow: 0 0 0 1px var(--blue);
+      }
+      label:has(input:focus-visible) {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      label img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-bottom: 1px solid var(--line);
+      }
+      .tall img {
+        height: 460px;
+        object-fit: contain;
+        background: #07090c;
+      }
+      label.later {
+        margin-top: 16px;
+      }
+      .later .t {
+        padding: 10px 16px;
+      }
+      .later b {
+        font-weight: 500;
+        color: var(--mut);
+      }
+      .r {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .r b {
+        font-weight: 600;
+      }
+      .r p {
+        margin: 2px 0 0;
+        color: var(--mut);
+        font-size: 15px;
+        max-width: 68ch;
+      }
+      .s {
+        display: flex;
+        gap: 8px;
+      }
+      .s label {
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        font-size: 15px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .s input {
+        margin: 0;
+      }
+      @media (max-width: 760px) {
+        .r {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .s {
+          flex-wrap: wrap;
+        }
+      }
+      .t {
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        gap: 4px 12px;
+        padding: 14px 16px;
+      }
+      input {
+        accent-color: var(--blue);
+        width: 18px;
+        height: 18px;
+        margin: 3px 0 0;
+      }
+      .t b {
+        font-weight: 600;
+      }
+      .t small {
+        font-size: 13px;
+        color: var(--blue);
+        font-weight: 500;
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .t span {
+        grid-column: 2;
+        color: var(--mut);
+        font-size: 15px;
+        white-space: pre-line;
+      }
+      textarea {
+        width: 100%;
+        min-height: 96px;
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      details {
+        margin-top: 8px;
+      }
+      summary {
+        width: fit-content;
+        padding: 10px 0;
+        color: var(--blue);
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .r details {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      footer {
+        position: fixed;
+        inset: auto 0 0;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+        padding: 12px max(16px, 4vw);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: flex-end;
+        z-index: 5;
+      }
+      footer p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--mut);
+      }
+      button {
+        font:
+          600 16px Inter,
+          system-ui,
+          sans-serif;
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        background: light-dark(#0969da, #1f6feb);
+        color: #fff;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      #out {
+        margin-top: 16px;
+        min-height: 220px;
+        font-size: 14px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title"></h1>
+      <p>
+        Suggestions are preselected. Change what you like, then copy your choices into the chat.
+      </p>
+    </header>
+    <main>
+      <section id="looks"><h2>How it looks</h2></section>
+      <section id="wording"><h2>What it says</h2></section>
+      <section id="fixes"><h2>What gets fixed</h2></section>
+      <fieldset>
+        <legend>Anything else</legend>
+        <p>Notes that aren't about one of the choices.</p>
+        <textarea id="notes" aria-label="Anything else"></textarea
+        ><textarea id="out" aria-label="Your choices as text" readonly hidden></textarea>
+      </fieldset>
+    </main>
+    <footer>
+      <p id="msg" role="status">Then paste it in the chat.</p>
+      <button id="copy" type="button">Copy my choices</button>
+    </footer>
+    <script>
+      {
+        // Replace the placeholders in these five. The rest works as it is.
+        const TITLE = "Page title";
+        // Where the browser remembers the answers. New for every page, but keep it when you update one.
+        const KEY = "omnivix-choices-placeholder";
+        // `image` is a file next to this page, like "hero-a.webp".
+        const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><path fill="#8b949e" d="M0 0h16v9H0z"/></svg>')}`;
+        // `pick` is the preselected option. Set `narrow` for dialogs, menus and other tall screenshots.
+        const LOOKS = [
+          {
+            id: "look-1",
+            title: "Question with screenshots",
+            why: "What's wrong today, and who notices a change.",
+            pick: 1,
+            options: [
+              { name: "As today", text: "What the site does now.", image: PLACEHOLDER },
+              { name: "Option", text: "What would change.", image: PLACEHOLDER },
+            ],
+          },
+        ];
+        const WORDING = [
+          {
+            id: "wording-1",
+            title: "Question about text",
+            why: "Where the text shows.",
+            pick: 0,
+            options: [
+              { name: "Keep today's", text: "The exact text today." },
+              { name: "Option", text: "The exact new text." },
+            ],
+          },
+        ];
+        const FIXES = [
+          { id: "fix-1", title: "Bug with one clear fix", why: "What happens today, and the fix." },
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const questions = [...LOOKS, ...WORDING];
+        const radio = (id, value, checked) =>
+          `<input type="radio" name="${id}" id="${id}-${value}" value="${value}"${checked ? " checked" : ""}>`;
+
+        const note = (id, title) =>
+          `<details><summary>Add a note</summary><textarea id="${id}-note" aria-label="Note on ${title}"></textarea></details>`;
+
+        document.title = $("title").textContent = TITLE;
+        const question = ({
+          id,
+          title,
+          why,
+          pick,
+          narrow,
+          options,
+        }) => `<fieldset><legend>${title}</legend><p>${why}</p>
+  <div class="o ${narrow || (options.length > 2 && !options[0].image) ? "three" : "two"}${narrow ? " tall" : ""}">${options
+    .map(
+      ({ name, text, image }, i) =>
+        `<label>${image ? `<img src="${image}" alt="${name}" loading="lazy">` : ""}<div class="t">${radio(id, i, i === pick)}<div><b>${name}</b>${i === pick ? "<small>Suggested</small>" : ""}</div><span>${text}</span></div></label>`,
+    )
+    .join("")}</div>
+  <label class="later"><div class="t">${radio(id, "later")}<b>Decide later</b></div></label>${note(id, title)}</fieldset>`;
+        const fix = ({
+          id,
+          title,
+          why,
+        }) => `<div class="r" role="radiogroup" aria-labelledby="${id}-h"><div><b id="${id}-h">${title}</b><p>${why}</p></div>
+  <div class="s">${[
+    ["fix", "Fix"],
+    ["leave", "Leave"],
+    ["later", "Decide later"],
+  ]
+    .map(([value, label]) => `<label>${radio(id, value, value === "fix")}${label}</label>`)
+    .join("")}</div>${note(id, title)}</div>`;
+        for (const [id, list, draw] of [
+          ["looks", LOOKS, question],
+          ["wording", WORDING, question],
+          ["fixes", FIXES, fix],
+        ]) {
+          if (list.length) $(id).insertAdjacentHTML("beforeend", list.map(draw).join(""));
+          else $(id).hidden = true;
+        }
+
+        const radios = [...document.querySelectorAll("main input")];
+        const notes = [...document.querySelectorAll("main textarea:not(#out)")];
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY));
+          saved?.on.forEach((id) => {
+            if ($(id)) $(id).checked = true;
+          });
+          for (const e of notes) {
+            e.value = saved?.notes[e.id] ?? "";
+            if (e.value && e.closest("details")) e.closest("details").open = true;
+          }
+        } catch {}
+        addEventListener("input", () => {
+          try {
+            localStorage.setItem(
+              KEY,
+              JSON.stringify({
+                on: radios.filter((e) => e.checked).map((e) => e.id),
+                notes: Object.fromEntries(notes.map((e) => [e.id, e.value])),
+              }),
+            );
+          } catch {}
+          $("out").hidden = true;
+          $("msg").textContent = "Then paste it in the chat.";
+        });
+
+        const withNote = (id, line) => {
+          const text = $(`${id}-note`).value.trim();
+          return text ? `${line}\n  Note: ${text}` : line;
+        };
+        const answer = (id) => document.querySelector(`[name="${id}"]:checked`).value;
+        function result() {
+          const chosen = questions
+            .filter(({ id }) => answer(id) !== "later")
+            .map(({ id, title, options }) =>
+              withNote(id, `- ${title}: ${options[answer(id)].name}`),
+            );
+          const fixes = (value) =>
+            FIXES.filter(({ id }) => answer(id) === value).map(({ id, title }) =>
+              withNote(id, `- ${title}`),
+            );
+          const later = [...questions, ...FIXES]
+            .filter(({ id }) => answer(id) === "later")
+            .map(({ id, title }) => withNote(id, `- ${title}`));
+          const general = $("notes").value.trim();
+          return [
+            ["", chosen],
+            ["Fix:", fixes("fix")],
+            ["Leave:", fixes("leave")],
+            ["Decide later:", later],
+            ["Anything else:", general ? [general] : []],
+          ]
+            .filter(([, lines]) => lines.length)
+            .reduce(
+              (text, [heading, lines]) =>
+                `${text}\n\n${heading ? `${heading}\n` : ""}${lines.join("\n")}`,
+              TITLE,
+            );
+        }
+        $("copy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(result());
+            $("msg").textContent = "Copied. Paste it in the chat.";
+          } catch {
+            $("out").value = result();
+            $("out").hidden = false;
+            $("out").select();
+            $("msg").textContent = "Copy the selected text instead.";
+          }
+        };
+      }
+    </script>
+  </body>
+</html>
