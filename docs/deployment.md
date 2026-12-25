@@ -14,7 +14,7 @@ The export works without its two secrets, because everything runs in one process
 
 ### Vercel
 
-**Production** is the live site, built from `main`. **Preview** deployments are built for all other branches and pull requests. Both use the same variables:
+**Production** is the live site, built from `main`. **Preview** deployments are built for all other branches and pull requests, except release-please's and Dependabot's GitHub Actions updates. Both use the same variables:
 
 - `GITHUB_TOKEN`
 - `EXPORT_TOKEN_SECRET`
