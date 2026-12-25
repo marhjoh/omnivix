@@ -282,57 +282,6 @@
   color: #fff;
 }
 
-.groupHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--divider-strong);
-  padding-bottom: 0.5rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.groupHeader::-webkit-details-marker {
-  display: none;
-}
-
-.groupHeader:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-.groupChevron {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  color: var(--muted);
-  transition: color var(--hover-fade) ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .groupChevron {
-    transition:
-      transform var(--slide),
-      color var(--hover-fade) ease;
-  }
-}
-
-.groupHeader:where(:hover) .groupChevron {
-  color: var(--text);
-}
-
-.group[open] > .groupHeader .groupChevron {
-  transform: rotate(180deg);
-}
-
-.groupTitle {
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--text);
-}
-
 /* Download split button: one blue pill with a thin light divider before the options toggle. 36px
    tall and round, like the other header buttons. */
 .split {
