@@ -67,8 +67,8 @@ export type SettingField<S = BannerSettings> = {
     maxLength?: number;
     /** Text fields only: turns typed text into a value the setting takes. */
     normalize?: (value: string) => string;
-    /** Keeps the field in the sidebar's Content group when its key has another group there. */
-    inContent?: boolean;
+    /** The sidebar group, when it isn't the key's usual one (settingGroups.ts). */
+    group?: string;
   };
 }[SettingFieldType];
 

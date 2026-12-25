@@ -22,6 +22,11 @@ describe("analyticsCsv", () => {
     expect(csv).toBe("day_utc,exports,quality:stars\r\n2026-11-04,1,10\r\n2026-11-05,0,\r\n");
   });
 
+  it("keeps a negative number as a number", () => {
+    const csv = analyticsCsv([{ day: "2026-11-05", counts: { "stars:new": -1 } }]);
+    expect(csv).toBe("day_utc,stars:new\r\n2026-11-05,-1\r\n");
+  });
+
   it("quotes commas and quotes, and keeps formulas from running", () => {
     const csv = analyticsCsv([
       { day: "2026-11-05", counts: { 'failures:message:Bad "x", y': 1, "=cmd": 1 } },

@@ -3,14 +3,8 @@ import { CREDIT_TEXT, type BannerCredit, type CreditContent } from "@/src/banner
 import { brandSrc, BRAND_LOGO_SIZE } from "@/src/lib/siteConfig";
 import { bannerUiChrome, type Theme } from "@/src/theme/theme";
 
-/**
- * The parts of the logo file the credit shows, in SVG units. Cropping skips the file's padding, so
- * the credit sits flush in its corner. The icon is the square at the start of the logo.
- */
-const LOGO_PARTS = {
-  logo: { left: 51, top: 51, width: 865, height: 171 },
-  icon: { left: 51, top: 51, width: 171, height: 171 },
-} as const;
+/** The parts of the logo file the credit shows. The icon is the square at its start. */
+const PART_WIDTH = { logo: BRAND_LOGO_SIZE.width, icon: BRAND_LOGO_SIZE.height } as const;
 
 /** The GitHub mark, from Simple Icons: https://simpleicons.org/?q=github */
 const GITHUB_PATH =
@@ -25,14 +19,13 @@ function LogoPart({
   height,
   uiTheme,
 }: {
-  part: keyof typeof LOGO_PARTS;
+  part: keyof typeof PART_WIDTH;
   height: number;
   uiTheme: Theme;
 }) {
-  const crop = LOGO_PARTS[part];
-  const scale = height / crop.height;
+  const scale = height / BRAND_LOGO_SIZE.height;
   return (
-    <span style={{ flex: "none", width: crop.width * scale, height, overflow: "hidden" }}>
+    <span style={{ flex: "none", width: PART_WIDTH[part] * scale, height, overflow: "hidden" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={brandSrc("logo", uiTheme)}
@@ -42,8 +35,6 @@ function LogoPart({
           width: BRAND_LOGO_SIZE.width * scale,
           maxWidth: "none",
           height: "auto",
-          marginLeft: -crop.left * scale,
-          marginTop: -crop.top * scale,
         }}
       />
     </span>

@@ -39,15 +39,13 @@ const LINK_ICONS: Record<IntroLinkKey, ReactNode> = {
 
 export function IntroBannerRenderer({ settings, data, uiTheme }: RendererProps<"intro">) {
   const chrome = bannerUiChrome(uiTheme);
-  const headline = settings.showHeadline ? settings.headline.trim() : "";
+  const headline = settings.headline.trim();
   const tagline = settings.tagline.trim();
-  const icons = settings.showIcons ? iconsInOrder(settings.icons, data.icons) : [];
-  const links = settings.showLinks
-    ? INTRO_LINKS.flatMap(({ key }) => {
-        const text = linkText(settings[key]);
-        return text ? [{ key, text }] : [];
-      })
-    : [];
+  const icons = iconsInOrder(settings.icons, data.icons);
+  const links = INTRO_LINKS.flatMap(({ key }) => {
+    const text = linkText(settings[key]);
+    return text ? [{ key, text }] : [];
+  });
 
   return (
     <FitContent {...contentFit(settings)} size={settings.contentSize}>

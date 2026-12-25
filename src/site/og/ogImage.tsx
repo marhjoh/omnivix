@@ -120,7 +120,7 @@ export async function renderSiteOgImage() {
             padding: "64px 0 136px 64px",
           }}
         >
-          <img alt="" src={logo} width={240} height={Math.round(240 * LOGO_RATIO)} />
+          <img alt="" src={logo} width={214} height={Math.round(214 * LOGO_RATIO)} />
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ fontSize: 54, fontWeight: 700, lineHeight: 1.1, letterSpacing: -1.5 }}>
               {SITE_TAGLINE}
@@ -144,7 +144,7 @@ export async function renderTemplateOgImage(templateId: TemplateId) {
   return toJpeg(
     new ImageResponse(
       <div style={{ ...frame, flexDirection: "column", padding: 48 }}>
-        <img alt="" src={logo} width={180} height={Math.round(180 * LOGO_RATIO)} />
+        <img alt="" src={logo} width={161} height={Math.round(161 * LOGO_RATIO)} />
         <div style={{ display: "flex", flexDirection: "column", marginTop: 36, gap: 8 }}>
           <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: -1.5 }}>{title}</div>
           <div style={{ fontSize: 30, color: DARK_PALETTE.muted }}>

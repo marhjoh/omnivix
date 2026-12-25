@@ -152,7 +152,14 @@ test("the intro banner shows a typed name and link without GitHub data", async (
   await expect(preview(page)).toContainText("Set your name");
   await expect(download(page)).toBeDisabled();
 
-  await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
+  // The preview's button opens the field's group when it's closed.
+  const name = page.getByLabel("Name", { exact: true });
+  await page.getByRole("heading", { name: "Intro", exact: true }).click();
+  await expect(name).toBeHidden();
+  await preview(page).getByRole("button", { name: "Set name" }).click();
+  await expect(name).toBeFocused();
+
+  await name.fill("Ada Lovelace");
   await page.getByLabel("Website", { exact: true }).fill("https://ada.dev/");
   await expect(preview(page).getByText("Ada Lovelace", { exact: true })).toBeVisible();
   await expect(preview(page).getByText("ada.dev", { exact: true })).toBeVisible();

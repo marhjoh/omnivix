@@ -30,11 +30,7 @@ function ChoiceTile({ label, hint }: { label: string; hint: string }) {
   );
 }
 
-/**
- * The Download button with its options panel, for the right side of the studio header. The panel
- * holds resolution, file type and the Copy, Embed and Share groups, so the header only needs one
- * button.
- */
+/** The Download button with its options panel. */
 export function ExportControls({
   onDownload,
   onCopy,
@@ -112,7 +108,7 @@ export function ExportControls({
           // aria-disabled instead of disabled, so the toggle keeps focus while the image is copied.
           aria-disabled={busy}
           aria-expanded={open}
-          aria-controls={open ? panelId : undefined}
+          aria-controls={panelId}
           aria-label={
             isCopying ? "Copying…" : `Export options: ${shownPixelRatio}×, ${fileTypeLabel}`
           }
@@ -123,74 +119,71 @@ export function ExportControls({
           <DropdownChevron open={open} busy={isCopying} />
         </button>
       </div>
-      {open && (
-        // A disclosure, not a dialog, so it doesn't trap focus. The toggle's aria-expanded and
-        // aria-controls point to it. Choices keep it open, and the actions close it.
-        <div
-          id={panelId}
-          role="group"
-          aria-label="Export options"
-          className={`popover ${controls.panel}`}
-        >
-          <div className="space-y-4">
-            {/* Resolution applies to Copy, Download and the image URL. Copy is always a PNG, and
-                a transparent one when Transparent is picked. */}
-            <TileGroup
-              label="Resolution"
-              columns={PIXEL_RATIOS.length}
-              tileClassName={controls.panelTile}
-              options={PIXEL_RATIOS.map((ratio) => ({
-                value: ratio,
-                label: `${ratio}×`,
-                // Thin spaces keep the largest size on one line in the narrow tile.
-                hint: `${bannerFormat.width * ratio}\u2009×\u2009${bannerFormat.height * ratio}`,
-                // YouTube and Reddit are 1× only.
-                disabled: !pixelRatiosOf(bannerFormat, shownFile).includes(ratio),
-              }))}
-              value={shownPixelRatio}
-              onChange={onPixelRatioChange}
-            >
-              {(option) => <ChoiceTile {...option} />}
-            </TileGroup>
-            <TileGroup
-              label="File type"
-              columns={DOWNLOAD_FILE_TYPES.length}
-              tileClassName={controls.panelTile}
-              options={DOWNLOAD_FILE_TYPES.map((option) => ({
-                value: option,
-                label: DOWNLOAD_FILE_TYPE_DETAILS[option].label,
-                hint: DOWNLOAD_FILE_TYPE_DETAILS[option].hint,
-                disabled: !canDownloadAs(bannerFormat, option, hasBackgroundImage),
-              }))}
-              value={shownFileType}
-              onChange={onFileTypeChange}
-            >
-              {(option) => <ChoiceTile {...option} />}
-            </TileGroup>
-          </div>
-          <div className={controls.panelActions}>
-            <PanelActionGroup title="Copy">
-              <PanelAction
-                Icon={Copy}
-                disabled={exportBlocked}
-                onClick={() => {
-                  close();
-                  onCopy();
-                }}
-              >
-                Image
-              </PanelAction>
-            </PanelActionGroup>
-            <EmbedLinks
-              {...banner}
-              fileType={shownFileType}
-              pixelRatio={shownPixelRatio}
-              disabled={exportBlocked}
-              onCopy={onCopyEmbed}
-            />
-          </div>
+      {/* Not a dialog, so it doesn't trap focus. Hidden instead of unmounted, so it can slide
+          closed. */}
+      <div
+        id={panelId}
+        hidden={!open}
+        role="group"
+        aria-label="Export options"
+        className={`popover ${controls.panel}`}
+      >
+        <div className="space-y-4">
+          <TileGroup
+            label="Resolution"
+            columns={PIXEL_RATIOS.length}
+            tileClassName={controls.panelTile}
+            options={PIXEL_RATIOS.map((ratio) => ({
+              value: ratio,
+              label: `${ratio}×`,
+              // Thin spaces keep the largest size on one line in the narrow tile.
+              hint: `${bannerFormat.width * ratio}\u2009×\u2009${bannerFormat.height * ratio}`,
+              // YouTube and Reddit are 1× only.
+              disabled: !pixelRatiosOf(bannerFormat, shownFile).includes(ratio),
+            }))}
+            value={shownPixelRatio}
+            onChange={onPixelRatioChange}
+          >
+            {(option) => <ChoiceTile {...option} />}
+          </TileGroup>
+          <TileGroup
+            label="File type"
+            columns={DOWNLOAD_FILE_TYPES.length}
+            tileClassName={controls.panelTile}
+            options={DOWNLOAD_FILE_TYPES.map((option) => ({
+              value: option,
+              label: DOWNLOAD_FILE_TYPE_DETAILS[option].label,
+              hint: DOWNLOAD_FILE_TYPE_DETAILS[option].hint,
+              disabled: !canDownloadAs(bannerFormat, option, hasBackgroundImage),
+            }))}
+            value={shownFileType}
+            onChange={onFileTypeChange}
+          >
+            {(option) => <ChoiceTile {...option} />}
+          </TileGroup>
         </div>
-      )}
+        <div className={controls.panelActions}>
+          <PanelActionGroup title="Copy">
+            <PanelAction
+              Icon={Copy}
+              disabled={exportBlocked}
+              onClick={() => {
+                close();
+                onCopy();
+              }}
+            >
+              Image
+            </PanelAction>
+          </PanelActionGroup>
+          <EmbedLinks
+            {...banner}
+            fileType={shownFileType}
+            pixelRatio={shownPixelRatio}
+            disabled={exportBlocked}
+            onCopy={onCopyEmbed}
+          />
+        </div>
+      </div>
     </div>
   );
 }

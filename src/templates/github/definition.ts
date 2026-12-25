@@ -38,7 +38,12 @@ export const githubDefinition: TemplateDefinition<TemplateSettings["github"]> = 
     ...profileFields,
     { key: "showMonthLabels", label: "Months", type: "toggle" },
     { key: "showDayLabels", label: "Weekdays", type: "toggle" },
-    { key: "showContributionCount", label: "Contributions", type: "toggle", inContent: true },
+    {
+      key: "showContributionCount",
+      label: "Contributions",
+      type: "toggle",
+      group: "Contributions",
+    },
     ...overlayFields,
   ],
   initialSettings: {

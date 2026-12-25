@@ -56,7 +56,7 @@ export function LandingFaq() {
               {FAQ.filter((item) => item.topic === topic).map(({ question, answer }) => (
                 <details
                   key={question}
-                  className={`group border-b border-divider-strong ${landingStyles.faqItem}`}
+                  className="sliding-details group border-b border-divider-strong"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 font-medium text-text focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden [&::-webkit-details-marker]:hidden">
                     {question}
@@ -65,9 +65,7 @@ export function LandingFaq() {
                       aria-hidden
                     />
                   </summary>
-                  <p
-                    className={`pb-4 text-sm leading-relaxed text-muted ${landingStyles.faqAnswer}`}
-                  >
+                  <p className="pb-4 text-sm leading-relaxed text-muted">
                     <AnswerText text={answer} />
                   </p>
                 </details>

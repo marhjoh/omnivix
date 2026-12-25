@@ -18,8 +18,8 @@ The source is $ARGUMENTS, or `ISSUE-PLAN.md` when nothing is given.
 - Take the ones that are small to build. List the bigger ones in your reply, not on the page.
 - Sort them:
   - **Looks:** a choice you have to see. Needs a screenshot of each option.
-  - **Wording:** show the exact text of each option.
-  - **Fixes:** bugs with one clear solution. The user only says fix, leave or later.
+  - **Wording:** the exact text of each option, with a picture of where it shows.
+  - **Fixes:** bugs with one clear solution. Show before and after. The user only says fix, leave or later.
 
 ## 2. Write the options
 
@@ -33,6 +33,7 @@ The source is $ARGUMENTS, or `ISSUE-PLAN.md` when nothing is given.
 - Run `pnpm build` and `pnpm start --port <free port>`, and load `playwright` and `sharp` like `/screenshots` does.
 - Apply each option to the real page with `page.evaluate`, or with a settings cookie or studio link. Don't draw mockups.
 - Use the same view and size for every option in a question. Save WebP files in a new temp folder, outside the repo.
+- For the admin page, run the app against a pretend store with example numbers, and say so on the page.
 - Look at every image. Stop the server when you're done.
 
 ## 4. Make the page

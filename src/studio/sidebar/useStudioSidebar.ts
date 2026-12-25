@@ -76,7 +76,12 @@ export function useStudioSidebar(initialCollapsed: boolean) {
     (key: string) => {
       animateSidebar(() => (isPhone ? setDrawerOpen(true) : setSidebarCollapsed(false)));
       // The panel shows after this render, so focus the field on the next frame.
-      requestAnimationFrame(() => document.getElementById(key)?.focus());
+      requestAnimationFrame(() => {
+        const field = document.getElementById(key);
+        const group = field?.closest("details");
+        if (group) group.open = true;
+        field?.focus();
+      });
     },
     [animateSidebar, isPhone],
   );

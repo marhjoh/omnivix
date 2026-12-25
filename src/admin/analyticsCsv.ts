@@ -11,18 +11,18 @@ export function analyticsCsv(days: DailyCounts[]): string {
   const cell = (counts: Record<string, number>, field: string) =>
     String(counts[field] ?? (isMeasurement(field) ? "" : 0));
   const rows = [
-    ["day_utc", ...fields],
+    ["day_utc", ...fields.map(columnName)],
     ...days.map(({ day, counts }) => [day, ...fields.map((field) => cell(counts, field))]),
   ];
-  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return rows.map((row) => row.join(",")).join("\r\n") + "\r\n";
 }
 
 /**
- * Quotes cells that need it. Failure messages and sources come from outside, so a leading `=`, `+`,
- * `-` or `@` gets a `'`, or spreadsheets would run it as a formula
+ * Quotes a column name that needs it. Failure messages and sources come from outside, so a leading
+ * `=`, `+`, `-` or `@` gets a `'`, or spreadsheets would run it as a formula
  * (https://owasp.org/www-community/attacks/CSV_Injection).
  */
-function csvCell(value: string): string {
+function columnName(value: string): string {
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }

@@ -33,6 +33,7 @@ export function exportFields(
     `${SERIES.fileType}:${transparent ? "transparent" : fileType}`,
     `${SERIES.uiTheme}:${uiTheme ?? DEFAULT_THEME}`,
     `${SERIES.background}:${backgroundKind(settings.backgroundImage)}`,
+    `${SERIES.credit}:${settings.creditStyle}`,
   ];
   // Only the templates with a contribution grid have grid colors.
   if ("gridColors" in settings) fields.push(`${SERIES.gridColors}:${settings.gridColors}`);

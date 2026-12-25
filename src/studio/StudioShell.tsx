@@ -152,7 +152,7 @@ export function StudioShell({
   // No quote marks to color.
   if ("quoteMarks" in settings && settings.quoteMarks === "none") disabledFields.add("markColor");
   // No icons to color.
-  if ("showIcons" in settings && !settings.showIcons) disabledFields.add("showIconColors");
+  if ("icons" in settings && !settings.icons) disabledFields.add("showIconColors");
   // No text to put the contributions behind.
   if ("gridText" in settings && !settings.gridText) disabledFields.add("showContributions");
   // The paste has no cost (`ccusage --no-cost`) or no agents (without `--by-agent`).

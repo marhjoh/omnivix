@@ -24,7 +24,7 @@ With [Claude Code](https://claude.com/claude-code), `/slim-review` and `/detox` 
    - `schema.ts`: its settings schema, checked by the export API and studio links. Add it to `src/templates/schemas.ts`, which gives its settings type as `TemplateSettings["<template-id>"]`.
    - `definition.ts`: its fields and defaults, typed as `TemplateDefinition<TemplateSettings["<template-id>"]>`. Add it to `src/templates/registry.ts`. Fields every banner shares are in `src/templates/sharedFields.ts`.
    - `Renderer.tsx`: takes `RendererProps<"<template-id>">`. Add it to `RENDERERS` in `src/templates/BannerRenderer.tsx`, the [shared renderer](docs/architecture.md#rendering) for preview and export.
-3. Put its fields in the sidebar by adding their keys to a group in `src/studio/sidebar/settingGroups.ts`. Fields without a group fall into "Content".
+3. Put its fields in the sidebar by adding their keys to a group in `src/studio/sidebar/settingGroups.ts`. A test fails for a field without a group.
 4. For the landing page, add a 2× export as `public/landing/<template-id>.webp`.
 5. For link previews, add a JPEG copy in `src/site/og/banners/`.
 

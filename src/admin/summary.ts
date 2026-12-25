@@ -3,7 +3,7 @@ import { DURATION_BUCKETS, SERIES } from "@/src/analytics/series";
 import { visitorsField, type DailyCounts } from "@/src/analytics/counters";
 
 /** Stars gained per day, worked out from the daily totals (see `withNewStars`). */
-const NEW_STARS_FIELD = "stars";
+export const NEW_STARS_FIELD = "stars:new";
 
 /** The tiles above the chart. Clicking one shows it in the chart. */
 export const METRICS = [

@@ -12,45 +12,38 @@ export function fieldLabel(field: SettingField): string {
   return LABELS[field.key] ?? field.label;
 }
 
-/** The group that also holds the app's light/dark setting (ControlSidebar). */
+/** Also holds the username, which isn't one of the template's fields. */
+export const PROFILE_GROUP = "Profile";
+
+/** Also holds the app's light/dark setting. */
 export const STYLE_GROUP = "Style";
 
-const GROUPS: Array<{ title: string; keys: string[] | null }> = [
-  // Only the AI usage and latest posts banners have these. They're at the top, like the GitHub
-  // banners' Profile.
+/** What the banner shows comes first, then how it looks, and last what lies on top of it. */
+const GROUPS: Array<{ title: string; keys: string[]; startsClosed?: boolean }> = [
+  { title: PROFILE_GROUP, keys: ["showAvatar", "showDisplayName"] },
   { title: "Usage", keys: ["usage"] },
   { title: "Feed", keys: ["feed", "postCount", "showDates"] },
-  { title: "Format", keys: ["format"] },
-  { title: STYLE_GROUP, keys: ["gridColors", "cellShape", "showIconColors", "backgroundImage"] },
+  { title: "Quote", keys: ["quote", "author", "authorPrefix"] },
+  { title: "Intro", keys: ["name", "headline", "tagline", "photoImage"] },
+  { title: "Links", keys: ["github", "linkedin", "x", "website", "email"] },
+  { title: "Icons", keys: ["icons", "iconsPerRow", "showNames"] },
+  { title: "Certifications", keys: ["certifications", "badgesPerRow", "showIssuer", "showYear"] },
   {
-    title: "Layout",
-    keys: ["alignment", "profilePosition", "contentSize", "authorSize"],
-  },
-  // Only the quote banner has these.
-  {
-    title: "Typography",
+    title: "Repositories",
     keys: [
-      "font",
-      "fontStyle",
-      "quoteColor",
-      "quoteMarks",
-      "markColor",
-      "authorPrefix",
-      "authorColor",
+      "repoSource",
+      "selectedRepos",
+      "repoCount",
+      "showDescription",
+      "showLanguage",
+      "showStars",
+      "showForks",
     ],
   },
-  // Only the certifications banner has these.
   {
-    title: "Certifications",
-    keys: ["certifications", "badgesPerRow", "showIssuer", "showYear"],
+    title: "Contributions",
+    keys: ["year", "gridText", "showMonthLabels", "showDayLabels", "showContributions"],
   },
-  // Only the intro banner has these.
-  { title: "Intro", keys: ["name", "headline", "tagline", "photoImage", "showHeadline"] },
-  {
-    title: "Links",
-    keys: ["github", "linkedin", "x", "website", "email", "showLinks"],
-  },
-  // Only the terminal banner has these.
   {
     title: "Terminal",
     keys: [
@@ -64,10 +57,6 @@ const GROUPS: Array<{ title: string; keys: string[] | null }> = [
       "showWindow",
     ],
   },
-  { title: "Repositories", keys: ["repoSource", "selectedRepos", "repoCount"] },
-  // Only the tech stack and intro banners have these.
-  { title: "Icons", keys: ["icons", "iconsPerRow", "showNames", "showIcons"] },
-  // Only the stats, terminal and AI usage banners have these.
   {
     title: "Stats",
     keys: [
@@ -90,27 +79,38 @@ const GROUPS: Array<{ title: string; keys: string[] | null }> = [
       "showAgents",
     ],
   },
-  // Everything else, in schema order. New settings land here until they get a group.
-  { title: "Content", keys: null },
-  { title: "Logo", keys: ["logoImage", "logoSize"] },
-  { title: "Credit", keys: ["creditStyle", "creditContent"] },
+  { title: "Format", keys: ["format"] },
+  { title: STYLE_GROUP, keys: ["gridColors", "cellShape", "showIconColors", "backgroundImage"] },
+  {
+    title: "Typography",
+    keys: ["font", "fontStyle", "quoteColor", "quoteMarks", "markColor", "authorColor"],
+    startsClosed: true,
+  },
+  {
+    title: "Layout",
+    keys: ["alignment", "profilePosition", "contentSize", "authorSize"],
+    startsClosed: true,
+  },
+  { title: "Logo", keys: ["logoImage", "logoSize"], startsClosed: true },
+  { title: "Credit", keys: ["creditStyle", "creditContent"], startsClosed: true },
 ];
 
 export interface SettingGroup {
   title: string;
   fields: SettingField[];
+  startsClosed: boolean;
 }
 
-/**
- * Groups a template's settings for the sidebar. The username has its own field and isn't included.
- * Empty groups are dropped, except Style, which always has the light/dark setting.
- */
+/** Groups a template's settings for the sidebar. A setting without a group isn't shown. */
 export function groupFields(fields: SettingField[]): SettingGroup[] {
-  const placed = new Set(GROUPS.flatMap((group) => group.keys ?? []));
-  return GROUPS.map(({ title, keys }) => ({
+  return GROUPS.map(({ title, keys, startsClosed = false }) => ({
     title,
-    fields: keys
-      ? keys.flatMap((key) => fields.filter((field) => field.key === key && !field.inContent))
-      : fields.filter((field) => field.inContent || !placed.has(field.key)),
-  })).filter((group) => group.fields.length > 0 || group.title === STYLE_GROUP);
+    startsClosed,
+    fields: [
+      ...keys.flatMap((key) => fields.filter((field) => field.key === key && !field.group)),
+      ...fields.filter((field) => field.group === title),
+    ],
+  })).filter(
+    ({ title, fields }) => fields.length > 0 || title === PROFILE_GROUP || title === STYLE_GROUP,
+  );
 }

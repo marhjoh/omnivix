@@ -73,7 +73,7 @@ describe("withNewStars", () => {
       { day: "2026-01-03", counts: { "quality:stars": 5 } },
       { day: "2026-01-04", counts: { "quality:stars": 4 } },
     ];
-    expect(withNewStars(dailyCounts).map(({ counts }) => counts.stars)).toEqual([
+    expect(withNewStars(dailyCounts).map(({ counts }) => counts["stars:new"])).toEqual([
       0,
       undefined,
       3,

@@ -24,8 +24,5 @@ export const introSchema = Schema.Struct({
   website: link,
   email: link,
   icons: text.check(iconSelection),
-  showHeadline: flag,
-  showLinks: flag,
-  showIcons: flag,
   showIconColors: flag,
 });

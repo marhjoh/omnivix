@@ -1,4 +1,7 @@
 import { contentBoxOf } from "@/src/banner/layout/fit";
+import { BANNER_CREDIT_ATTRIBUTE, BANNER_LOGO_ATTRIBUTE } from "@/src/banner/layout/placement";
+import { isDefaultCreditPosition } from "@/src/banner/overlays/credit";
+import { isDefaultLogoPosition } from "@/src/banner/overlays/logo";
 import { samePosition, type Position } from "@/src/banner/layout/position";
 import type { BaseSettings } from "@/src/templates/sharedSchemas";
 
@@ -27,7 +30,22 @@ export function contentPositionFromSettings(settings: BaseSettings): Position {
 }
 
 export function contentFit(settings: BaseSettings) {
-  return { box: contentBoxOf(settings.format), position: contentPositionFromSettings(settings) };
+  return {
+    box: contentBoxOf(settings.format),
+    position: contentPositionFromSettings(settings),
+    avoid: overlaysToAvoid(settings),
+  };
+}
+
+/** Only while everything is at its default place. What someone drags stays where they put it. */
+function overlaysToAvoid(settings: BaseSettings): string[] {
+  if (!isDefaultContentPosition(settings)) return [];
+  return [
+    ...(settings.logoImage && isDefaultLogoPosition(settings) ? [BANNER_LOGO_ATTRIBUTE] : []),
+    ...(settings.creditStyle !== "none" && isDefaultCreditPosition(settings)
+      ? [BANNER_CREDIT_ATTRIBUTE]
+      : []),
+  ];
 }
 
 /** The alignment at this x, or undefined when a free drag left the content between them. */

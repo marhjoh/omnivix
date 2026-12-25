@@ -32,17 +32,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  max-width: 72rem;
+  /* The content's 72rem, plus the padding. The last link has 9px of its own around its icon. */
+  max-width: 74rem;
   height: 100%;
   margin-inline: auto;
-  padding: 0 1rem;
+  padding: 0 calc(1rem - 9px) 0 1rem;
 }
 
 .siteHeader[data-scrolled="true"] .navBar {
   top: 0.625rem;
   height: 3.25rem;
   max-width: min(42rem, calc(100% - 1.5rem));
-  padding: 0 0.5rem 0 1rem;
+  padding: 0 0.5rem 0 1.4rem;
 }
 
 /* The pill's frosted glass. It takes its shape from .navBar and only fades, because animating a
@@ -76,10 +77,6 @@ html[data-theme="light"] .navGlass {
 @media (min-width: 640px) {
   .siteHeader {
     height: 3.75rem;
-  }
-
-  .navBar {
-    padding: 0 1.5rem;
   }
 }
 

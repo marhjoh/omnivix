@@ -86,10 +86,15 @@ function UsageForm({ command, onSubmit, onCancel, onError }: { command: string }
         spellCheck={false}
         placeholder="Paste the output here"
         aria-label="ccusage output"
-        className="field-input mb-6 block resize-y font-mono text-xs"
+        className="field-input mb-3 block resize-y font-mono text-xs"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
       />
+
+      <p className="mb-6 text-center text-xs text-muted">
+        <strong className="font-semibold text-text">Tip:</strong> some tools delete their logs after
+        30 days. Raise the limit in their settings to fill a whole year.
+      </p>
 
       <SourceDialogActions submitLabel="Set usage" disabled={!draft.trim()} onCancel={onCancel} />
     </form>
