@@ -7,7 +7,13 @@ import { studioPath } from "@/src/settings/links";
 /** Two years and a bit, so the dashboard can compare a year with the one before. */
 export const KEEP_SECONDS = 800 * 24 * 60 * 60;
 
+/** The line coverage of all of `src/`, in percent. */
 export const COVERAGE_FIELD = "quality:coverage";
+
+/** The line coverage of one folder in `src/`. */
+export function coverageField(folder: string): string {
+  return `${COVERAGE_FIELD}:${folder}`;
+}
 
 /** A measurement, which a day may not have, unlike a counter that's 0. */
 export function isMeasurement(field: string): boolean {

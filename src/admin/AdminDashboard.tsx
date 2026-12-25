@@ -23,48 +23,38 @@ export function AdminDashboard({
   period,
   metric,
   dailyCounts,
-  environment,
 }: {
   period: AdminPeriod;
   metric: Metric;
   /** Twice the period: the one before it comes first. */
   dailyCounts: DailyCounts[] | null;
-  environment: string;
 }) {
   return (
-    <main className="flex-1 bg-bg px-4 pt-12 pb-20 text-text sm:pt-16">
+    <main className="flex-1 bg-bg px-4 pt-8 pb-20 text-text sm:pt-10">
       <div className="mx-auto max-w-6xl">
-        <h1 className="gradient-text text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
-          Analytics.
-        </h1>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border border-border bg-surface p-4">
-          <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
-            <div>
-              <dt className="text-xs text-muted">Environment</dt>
-              <dd className="mt-0.5 font-medium capitalize">{environment}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Trends compare with</dt>
-              <dd className="mt-0.5 font-medium">{period} days before, without today</dd>
-            </div>
-          </dl>
-          <div className="flex flex-wrap gap-2">
-            <nav aria-label="Period" className="flex flex-wrap gap-2">
+        <div className={styles.toolbar}>
+          <h1 className="gradient-text text-4xl font-extrabold tracking-[-0.05em]">Analytics.</h1>
+          <div className={styles.controls}>
+            <nav aria-label="Period" className={styles.periods}>
               {ADMIN_PERIODS.map((days) => (
                 <Link
                   key={days}
                   href={adminHref(days, metric)}
                   aria-current={days === period ? "page" : undefined}
-                  className={`btn-secondary ${styles.selected}`}
+                  className={`${styles.period} ${styles.selected}`}
                 >
                   {days} days
                 </Link>
               ))}
             </nav>
             {dailyCounts && (
-              <a href={`/admin/analytics.csv?days=${period}`} download className="btn-secondary">
+              <a
+                href={`/admin/analytics.csv?days=${period}`}
+                download
+                aria-label="Download CSV"
+                className="btn-secondary size-9.5 p-0"
+              >
                 <Download size={16} aria-hidden />
-                CSV
               </a>
             )}
           </div>
@@ -101,30 +91,31 @@ function Analytics({
 
   return (
     <>
-      <nav aria-label="Chart" className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <nav aria-label="Chart" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {METRICS.map((tile) => (
           <Link
             key={tile.id}
             href={adminHref(period, tile)}
             scroll={false}
             aria-current={tile.id === metric.id ? "page" : undefined}
-            className={`${styles.tile} ${styles.selected} rounded-xl p-4`}
+            // On phones the trend sits beside the number, since the label needs the whole width.
+            className={`${styles.tile} ${styles.selected} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1 rounded-xl p-3 sm:p-4`}
           >
-            <span className="block text-sm text-muted">{tile.label}</span>
-            <span className="mt-1 flex items-center justify-between gap-2">
-              <span className="text-3xl font-semibold tabular-nums">
-                {formatCount(tile.count(totals))}
-              </span>
+            <span className="col-span-2 text-sm text-muted sm:col-span-1">{tile.label}</span>
+            <span className="col-start-2 row-start-2 sm:row-start-1">
               <Trend
                 change={changeOf(tile.count(fullDays), tile.count(fullDaysBefore))}
                 lowerIsBetter={"lowerIsBetter" in tile}
               />
             </span>
+            <span className="col-start-1 row-start-2 text-3xl font-semibold tabular-nums sm:col-span-2">
+              {formatCount(tile.count(totals))}
+            </span>
           </Link>
         ))}
       </nav>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
         <MetricChart label={metric.label} points={points} daysPerPoint={daysPerPoint} />
       </Card>
 

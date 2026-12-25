@@ -16,11 +16,11 @@ export function ExportTime({ totals }: { totals: Totals }) {
     <Card title="Export time">
       {total ? (
         <>
-          <dl className="flex gap-8">
+          <dl className="space-y-2 text-sm">
             <Figure label="Median" seconds={durationPercentile(totals, 0.5)} />
             <Figure label="95th percentile" seconds={durationPercentile(totals, 0.95)} />
           </dl>
-          <ol className="mt-5 flex h-28 border-b border-divider-strong">
+          <ol className="mt-5 flex min-h-28 flex-1 border-b border-divider-strong">
             {buckets.map(({ from, bound, count }, index) => (
               <li
                 key={bound}
@@ -68,9 +68,9 @@ export function ExportTime({ totals }: { totals: Totals }) {
 /** Only the time bucket is stored, not the exact time. */
 function Figure({ label, seconds }: { label: string; seconds: number | null }) {
   return (
-    <div>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold">≤ {seconds} s</dd>
+    <div className="flex justify-between gap-3">
+      <dt>{label}</dt>
+      <dd className="tabular-nums">≤ {seconds} s</dd>
     </div>
   );
 }

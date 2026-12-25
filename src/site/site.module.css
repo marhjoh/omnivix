@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 3.5rem;
+  height: var(--site-header-height);
 }
 
 /* The bar's background. It fades out when the pill appears. On the way back it waits until the
@@ -72,12 +72,6 @@ html[data-theme="light"] .navGlass {
   box-shadow:
     0 12px 32px -16px rgba(31, 35, 40, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-@media (min-width: 640px) {
-  .siteHeader {
-    height: 3.75rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

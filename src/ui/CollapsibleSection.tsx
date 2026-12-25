@@ -20,7 +20,7 @@ export function CollapsibleSection({
     <section aria-labelledby={titleId} className={className}>
       <details className={`sliding-details ${styles.details}`} open={!startsClosed}>
         <summary className={styles.header}>
-          <h2 id={titleId} className={`gradient-text ${titleClassName}`}>
+          <h2 id={titleId} className={titleClassName}>
             {title}
           </h2>
           <ChevronDown className={styles.chevron} aria-hidden />
