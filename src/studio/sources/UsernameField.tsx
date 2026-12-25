@@ -28,9 +28,8 @@ export function UsernameField({
             @{username}
           </span>
         ) : (
-          // Muted, like an empty field's placeholder.
           <span id={valueId} className="min-w-0 flex-1 truncate text-muted">
-            Choose username
+            Set username
           </span>
         )}
       </button>

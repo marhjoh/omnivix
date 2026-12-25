@@ -15,21 +15,17 @@ interface FeedFormProps {
   currentFeed: string;
   onSubmit: (feed: string) => void;
   onCancel: () => void;
-  /** Shows a link it can't use in a toast. */
   onError: (message: string) => void;
 }
 
-/**
- * Asks for a feed link, like UsernameDialog asks for a username. A profile link on dev.to, Medium,
- * Hashnode or Substack is saved as its feed link.
- */
+/** A profile link on dev.to, Medium, Hashnode or Substack is saved as its feed link. */
 export function FeedDialog({ open, ...form }: { open: boolean } & FeedFormProps) {
   return (
     <SourceDialog
       open={open}
       onCancel={form.onCancel}
       titleId="feed-dialog-title"
-      title="Add your feed"
+      title="Set your feed"
       description={
         <p className="text-sm text-balance text-muted">
           We&apos;ll show the newest posts from your{" "}
@@ -42,7 +38,6 @@ export function FeedDialog({ open, ...form }: { open: boolean } & FeedFormProps)
   );
 }
 
-/** Mounts each time the dialog opens, so the field starts from the current feed. */
 function FeedForm({ currentFeed, onSubmit, onCancel, onError }: FeedFormProps) {
   const [draft, setDraft] = useState(() => withoutScheme(currentFeed));
 
@@ -75,7 +70,7 @@ function FeedForm({ currentFeed, onSubmit, onCancel, onError }: FeedFormProps) {
         Substack profile link works too.
       </p>
 
-      <SourceDialogActions submitLabel="Use feed" disabled={!draft.trim()} onCancel={onCancel} />
+      <SourceDialogActions submitLabel="Set feed" disabled={!draft.trim()} onCancel={onCancel} />
     </form>
   );
 }

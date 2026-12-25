@@ -76,7 +76,7 @@ export function PreviewArtboard({
   transparent: boolean;
   onRetry: () => void;
   onChangeUsername: () => void;
-  /** Opens the settings with the cursor in this setting's field. */
+  /** Opens the setting's dialog, or puts the cursor in its field in the sidebar. */
   onEditSetting: (key: string) => void;
   /** Set when the banner has a background that can be moved. */
   backgroundAdjust?: {

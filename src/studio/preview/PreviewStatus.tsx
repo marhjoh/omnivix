@@ -21,7 +21,7 @@ export function PreviewStatus({
   loadingMessage: string;
   onRetry: () => void;
   onChangeUsername: () => void;
-  /** Opens the settings with the cursor in this setting's field. */
+  /** Opens the setting's dialog, or puts the cursor in its field in the sidebar. */
   onEditSetting: (key: string) => void;
 }) {
   const retryReached = useTimeReached(problem?.retryAt);
@@ -53,9 +53,9 @@ export function PreviewStatus({
           action === "retry"
             ? { label: "Try again", onClick: onRetry, disabled: !retryReached }
             : action === "change-username"
-              ? { label: "Change username", onClick: onChangeUsername }
+              ? { label: "Set username", onClick: onChangeUsername }
               : action === "change-feed"
-                ? { label: "Change feed", onClick: () => onEditSetting("feed") }
+                ? { label: "Set feed", onClick: () => onEditSetting("feed") }
                 : undefined
         }
       />
