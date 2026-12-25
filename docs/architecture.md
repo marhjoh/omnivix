@@ -72,7 +72,7 @@ Everything the visitor chooses is kept in cookies, so the server renders it on t
 No API gives a person's coding agent usage, so the AI usage banner reads the output of [ccusage](https://github.com/ryoppippi/ccusage), which the visitor runs on their own machine and pastes into the studio.
 
 - **Read in the browser:** `ccusage.ts` checks the JSON by hand, because `effect` stays out of the browser. The paste goes in a dialog (`UsageDialog.tsx`), and one it can't read is reported in a toast.
-- **Only what the banner draws is kept:** the last 365 days as one level (0–4) per day, the totals and the model and agent shares. `aiUsage.ts` writes them as one short `usage` setting of about 600 characters, so it fits the settings cookie, a studio link and the export token. The JSON itself is never saved or sent.
+- **Only what the banner draws is kept:** the last 365 days as one level (0-4) per day, the totals and the model and agent shares. `aiUsage.ts` writes them as one short `usage` setting of about 600 characters, so it fits the settings cookie, a studio link and the export token. The JSON itself is never saved or sent.
 
 ## Feeds
 

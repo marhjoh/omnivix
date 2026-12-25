@@ -1,7 +1,6 @@
 import { Card, Empty } from "@/src/admin/charts/Card";
 import { formatCount, formatShare } from "@/src/admin/charts/format";
 import type { LabeledCount } from "@/src/admin/summary";
-import { extraRow } from "@/src/ui/extraRow";
 import { ShowAllRows } from "@/src/ui/ShowAllRows";
 
 /** `color` replaces the bar's blue, and `icon` is an emoji before the label. */
@@ -29,37 +28,38 @@ export function BarList({
   return (
     <Card title={title}>
       {rows.length ? (
-        <ShowAllRows count={rows.length} shown={rowsShown}>
-          <ul className="space-y-2">
-            {rows.map(({ label, count, icon, color }, index) => (
-              <li
-                key={label}
-                {...extraRow(index, rowsShown)}
-                className={`grid items-center gap-3 ${showShares ? "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_2.5rem_auto]" : "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_auto]"}`}
-              >
-                <span className="text-sm wrap-break-word">
-                  {icon && (
-                    <span className="mr-1.5" aria-hidden>
-                      {icon}
+        <ShowAllRows rows={rows} shown={rowsShown}>
+          {(part, isRest) => (
+            <ul className={`space-y-2 ${isRest ? "pt-2" : ""}`}>
+              {part.map(({ label, count, icon, color }) => (
+                <li
+                  key={label}
+                  className={`grid items-center gap-3 ${showShares ? "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_2.5rem_auto]" : "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_auto]"}`}
+                >
+                  <span className="text-sm wrap-break-word">
+                    {icon && (
+                      <span className="mr-1.5" aria-hidden>
+                        {icon}
+                      </span>
+                    )}
+                    {label}
+                  </span>
+                  <span className="h-2 rounded-r-sm bg-surface-2">
+                    <span
+                      className="block h-full rounded-r-sm bg-accent"
+                      style={{ width: `${(count / max) * 100}%`, background: color }}
+                    />
+                  </span>
+                  {showShares && (
+                    <span className="text-right text-sm text-muted tabular-nums">
+                      {formatShare(count, total)}
                     </span>
                   )}
-                  {label}
-                </span>
-                <span className="h-2 rounded-r-sm bg-surface-2">
-                  <span
-                    className="block h-full rounded-r-sm bg-accent"
-                    style={{ width: `${(count / max) * 100}%`, background: color }}
-                  />
-                </span>
-                {showShares && (
-                  <span className="text-right text-sm text-muted tabular-nums">
-                    {formatShare(count, total)}
-                  </span>
-                )}
-                <span className="min-w-10 text-right text-sm tabular-nums">{format(count)}</span>
-              </li>
-            ))}
-          </ul>
+                  <span className="min-w-10 text-right text-sm tabular-nums">{format(count)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </ShowAllRows>
       ) : (
         <Empty />

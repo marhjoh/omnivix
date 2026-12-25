@@ -164,17 +164,22 @@
   fill: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
-/* Tinted with its own text color, so it follows .good, .bad and the muted "no change". */
-.trend {
+/* Tinted with its own text color, like .good, .bad or muted. */
+.pill {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 2px;
-  padding: 2px 8px 2px 5px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: color-mix(in oklab, currentColor 13%, transparent);
   font-size: 0.75rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1rem;
+}
+
+/* Less room before an icon, which has air of its own. */
+.pill:has(> svg) {
+  padding-left: 5px;
 }

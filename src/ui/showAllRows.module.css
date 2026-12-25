@@ -1,29 +1,33 @@
-.rows[data-all="false"] [data-extra-row] {
-  display: none;
+/* A summary comes first in its details. This one is placed below the rows, in room kept for it. */
+.rest {
+  position: relative;
+  padding-bottom: 2.625rem;
 }
 
 .button {
-  margin-top: 0.75rem;
-  padding: 0.25rem 0.625rem 0.25rem 0.75rem;
+  position: absolute;
+  bottom: 0;
+  left: 0;
   gap: 0.25rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.75rem;
+  list-style: none;
 }
 
-.rows[data-all="true"] .button svg {
+.button::-webkit-details-marker {
+  display: none;
+}
+
+.rest[open] .whenClosed,
+.rest:not([open]) .whenOpen {
+  display: none;
+}
+
+.rest[open] .button svg {
   transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .button svg {
     transition: transform var(--slide);
-  }
-
-  .rows[data-all="true"] [data-extra-row] {
-    animation: showRow var(--slide);
-  }
-}
-
-@keyframes showRow {
-  from {
-    opacity: 0;
   }
 }

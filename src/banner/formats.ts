@@ -111,7 +111,7 @@ export const BANNER_FORMATS: Record<BannerFormatId, BannerFormat> = {
   // Reddit keeps the whole upload and each screen crops it (3000 × 1000 test uploads, #111).
   // Desktop shows it as a 316 × 97 card in the sidebar. That's a 10:3 crop whose rows Reddit picks
   // from the content (about the middle 900), minus about 35 px on each side. The iPhone app shows
-  // the middle half, x 750–2250, with its buttons down to y 381, the avatar over x 870–1164 from
+  // the middle half, x 750-2250, with its buttons down to y 381, the avatar over x 870-1164 from
   // y 437, and a fade from y 750 that's still readable to y 850. The safe area is right of the
   // avatar and between the buttons and the fade.
   reddit: {
