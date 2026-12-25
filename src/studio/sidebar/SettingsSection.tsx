@@ -15,14 +15,14 @@ export function SettingsSection({
 }) {
   return (
     <section aria-labelledby={`settings-${title}`}>
-      <details className={controls.group} open={!startsClosed}>
+      <details className={`sliding-details ${controls.group}`} open={!startsClosed}>
         <summary className={controls.groupHeader}>
           <h2 id={`settings-${title}`} className={`gradient-text ${controls.groupTitle}`}>
             {title}
           </h2>
           <ChevronDown className={controls.groupChevron} aria-hidden />
         </summary>
-        <div className="space-y-4">{children}</div>
+        <div className="space-y-4 pt-4">{children}</div>
       </details>
     </section>
   );

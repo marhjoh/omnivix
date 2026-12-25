@@ -282,7 +282,6 @@
   color: #fff;
 }
 
-/* Section titles in the sidebar, with a rule below. */
 .groupHeader {
   display: flex;
   align-items: center;
@@ -303,18 +302,20 @@
   border-radius: 2px;
 }
 
-.group[open] > .groupHeader {
-  margin-bottom: 1rem;
-}
-
 .groupChevron {
   flex: none;
   width: 1rem;
   height: 1rem;
   color: var(--muted);
-  transition:
-    transform var(--hover-fade) ease,
-    color var(--hover-fade) ease;
+  transition: color var(--hover-fade) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .groupChevron {
+    transition:
+      transform var(--slide),
+      color var(--hover-fade) ease;
+  }
 }
 
 .groupHeader:where(:hover) .groupChevron {
@@ -488,17 +489,47 @@
   }
 }
 
+/* Without interpolate-size it only fades. */
 @media (prefers-reduced-motion: no-preference) {
   .panel {
-    transform-origin: top right;
-    animation: panelIn 0.14s ease-out;
+    transition:
+      block-size var(--slide),
+      opacity 0.3s ease,
+      translate var(--slide),
+      overflow 0s 0.35s allow-discrete,
+      display 0.35s allow-discrete;
   }
-}
 
-@keyframes panelIn {
-  from {
+  .panel[hidden] {
+    overflow: hidden;
     opacity: 0;
-    transform: translateY(-0.25rem) scale(0.98);
+    translate: 0 -0.375rem;
+    pointer-events: none;
+    transition-delay: 0s;
+  }
+
+  @starting-style {
+    .panel:not([hidden]) {
+      overflow: hidden;
+      opacity: 0;
+      translate: 0 -0.375rem;
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .panel {
+      interpolate-size: allow-keywords;
+    }
+
+    .panel[hidden] {
+      block-size: 0;
+    }
+
+    @starting-style {
+      .panel:not([hidden]) {
+        block-size: 0;
+      }
+    }
   }
 }
 
