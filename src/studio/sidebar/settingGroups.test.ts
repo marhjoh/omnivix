@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getTemplates } from "@/src/templates/registry";
-import type { SettingField } from "@/src/templates/types";
-import { groupFields, STYLE_GROUP } from "./settingGroups";
+import { groupFields, PROFILE_GROUP, STYLE_GROUP } from "./settingGroups";
 
 const outline = (id: string) => {
   const template = getTemplates().find(({ meta }) => meta.id === id)!;
@@ -11,28 +10,26 @@ const outline = (id: string) => {
 describe("groupFields", () => {
   it("groups the GitHub banner's settings", () => {
     expect(outline("github")).toEqual([
+      ["Profile", ["showAvatar", "showDisplayName"]],
+      ["Contributions", ["year", "showMonthLabels", "showDayLabels", "showContributionCount"]],
       ["Format", ["format"]],
       ["Style", ["gridColors", "cellShape", "backgroundImage"]],
       ["Layout", ["alignment", "profilePosition", "contentSize"]],
-      [
-        "Content",
-        [
-          "year",
-          "showAvatar",
-          "showDisplayName",
-          "showMonthLabels",
-          "showDayLabels",
-          "showContributionCount",
-        ],
-      ],
       ["Logo", ["logoImage", "logoSize"]],
       ["Credit", ["creditStyle", "creditContent"]],
     ]);
   });
 
-  it("keeps the Style group without any of its settings, for the light/dark setting", () => {
-    const schema: SettingField[] = [{ key: "year", label: "Year", type: "select" }];
-    expect(groupFields(schema).map((g) => g.title)).toEqual([STYLE_GROUP, "Content"]);
+  it("keeps the groups that hold more than the template's settings", () => {
+    expect(groupFields([]).map((g) => g.title)).toEqual([PROFILE_GROUP, STYLE_GROUP]);
+  });
+
+  it("puts what the banner shows first, and the logo and credit last", () => {
+    for (const { meta, schema } of getTemplates()) {
+      const titles = groupFields(schema).map((g) => g.title);
+      expect(titles.indexOf("Format"), meta.id).toBeGreaterThan(1);
+      expect(titles.slice(-2), meta.id).toEqual(["Logo", "Credit"]);
+    }
   });
 
   it("keeps every setting, once", () => {

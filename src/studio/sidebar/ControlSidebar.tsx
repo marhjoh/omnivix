@@ -37,7 +37,12 @@ import {
 } from "@/src/banner/layout/contentPosition";
 import { isDefaultCreditPosition } from "@/src/banner/overlays/credit";
 import { fieldValue } from "@/src/studio/fields/fieldValue";
-import { fieldLabel, groupFields, STYLE_GROUP } from "@/src/studio/sidebar/settingGroups";
+import {
+  fieldLabel,
+  groupFields,
+  PROFILE_GROUP,
+  STYLE_GROUP,
+} from "@/src/studio/sidebar/settingGroups";
 import { UsernameField } from "@/src/studio/sources/UsernameField";
 import { useTheme } from "@/src/theme/ThemeProvider";
 import { bannerUiChrome, type Theme } from "@/src/theme/theme";
@@ -359,15 +364,12 @@ export function ControlSidebar({
 
   return (
     <div className="space-y-8">
-      {profile && (
-        <SettingsSection title="Profile">
-          <UsernameField {...profile} />
-        </SettingsSection>
-      )}
       {groupFields(schema).map((group) => {
+        if (group.title === PROFILE_GROUP && !profile) return null;
         const toggles = group.fields.filter((field) => field.type === "toggle");
         return (
-          <SettingsSection key={group.title} title={group.title}>
+          <SettingsSection key={group.title} title={group.title} startsClosed={group.startsClosed}>
+            {group.title === PROFILE_GROUP && profile && <UsernameField {...profile} />}
             {group.title === STYLE_GROUP && <AppearancePicker />}
             {group.fields.filter((field) => field.type !== "toggle").map(renderField)}
             {toggles.length > 0 && (
