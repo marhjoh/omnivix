@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.0](https://github.com/marhjoh/omnivix/compare/v2.2.0...v2.3.0) (2026-12-25)
+
+
+### Features
+
+* give light banners light contribution colors ([ee33c3d](https://github.com/marhjoh/omnivix/commit/ee33c3d51c3ade0ee36b3f4eb0f6bd889d802fba))
+* open the banner full screen with a tap on phones ([ee33c3d](https://github.com/marhjoh/omnivix/commit/ee33c3d51c3ade0ee36b3f4eb0f6bd889d802fba))
+
+
+### Bug Fixes
+
+* close dialogs with Android's back button and keep the page behind them inert ([ee33c3d](https://github.com/marhjoh/omnivix/commit/ee33c3d51c3ade0ee36b3f4eb0f6bd889d802fba))
+* start with the settings closed on a phone held sideways ([ee33c3d](https://github.com/marhjoh/omnivix/commit/ee33c3d51c3ade0ee36b3f4eb0f6bd889d802fba))
+
 ## [2.2.0](https://github.com/marhjoh/omnivix/compare/v2.1.0...v2.2.0) (2026-12-25)
 
 
