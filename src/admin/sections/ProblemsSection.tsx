@@ -27,7 +27,6 @@ function kindAndDetail(message: string): [kind: string | null, detail: string] {
 
 function FailureMessages({ rows }: { rows: [string, number][] }) {
   if (!rows.length) return <Empty />;
-  const max = rows[0][1];
   return (
     <ShowAllRows rows={rows}>
       {(part) => (
@@ -35,25 +34,16 @@ function FailureMessages({ rows }: { rows: [string, number][] }) {
           {part.map(([message, count]) => {
             const [kind, detail] = kindAndDetail(message);
             return (
+              // On phones the detail wraps to a line of its own.
               <li
                 key={message}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-divider py-2 sm:grid-cols-[auto_minmax(0,1fr)_6rem_auto]"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider py-2"
               >
-                {kind && (
-                  <span className={`${styles.pill} justify-self-start px-2 text-muted`}>
-                    {kind}
-                  </span>
-                )}
-                <span className="col-span-2 row-start-2 font-mono text-xs wrap-anywhere sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                {kind && <span className={`${styles.pill} text-muted`}>{kind}</span>}
+                <span className="order-last w-full font-mono text-xs wrap-anywhere sm:order-none sm:w-auto sm:flex-1">
                   {detail}
                 </span>
-                <span className="hidden h-2 rounded-r-sm bg-surface-2 sm:block" aria-hidden>
-                  <span
-                    className="block h-full rounded-r-sm bg-accent"
-                    style={{ width: `${(count / max) * 100}%` }}
-                  />
-                </span>
-                <span className="col-start-2 row-start-1 min-w-10 text-right tabular-nums sm:col-start-4">
+                <span className="ml-auto min-w-10 text-right tabular-nums">
                   {formatCount(count)}
                 </span>
               </li>
