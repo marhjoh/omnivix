@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.1](https://github.com/marhjoh/omnivix/compare/v2.4.0...v2.4.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* show the kind of error as a label in the failure messages ([63d97cf](https://github.com/marhjoh/omnivix/commit/63d97cf7e60782f5318feb84bcb5b2993494b5db))
+* slide "Show all" open and shut like the other sections ([63d97cf](https://github.com/marhjoh/omnivix/commit/63d97cf7e60782f5318feb84bcb5b2993494b5db))
+* write number ranges with a plain hyphen ([63d97cf](https://github.com/marhjoh/omnivix/commit/63d97cf7e60782f5318feb84bcb5b2993494b5db))
+
 ## [2.4.0](https://github.com/marhjoh/omnivix/compare/v2.3.0...v2.4.0) (2026-12-25)
 
 
