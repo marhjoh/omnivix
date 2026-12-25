@@ -222,6 +222,26 @@
         border-radius: 12px;
         padding: 12px 14px;
       }
+      .ba {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      }
+      figure {
+        margin: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      figcaption {
+        margin-bottom: 6px;
+        color: var(--mut);
+        font-size: 14px;
+      }
       details {
         margin-top: 8px;
       }
@@ -339,7 +359,13 @@
           },
         ];
         const FIXES = [
-          { id: "fix-1", title: "Bug with one clear fix", why: "What happens today, and the fix." },
+          {
+            id: "fix-1",
+            title: "Bug with one clear fix",
+            why: "What happens today, and the fix.",
+            before: PLACEHOLDER,
+            after: PLACEHOLDER,
+          },
         ];
 
         const $ = (id) => document.getElementById(id);
@@ -370,6 +396,8 @@
           id,
           title,
           why,
+          before,
+          after,
         }) => `<div class="r" role="radiogroup" aria-labelledby="${id}-h"><div><b id="${id}-h">${title}</b><p>${why}</p></div>
   <div class="s">${[
     ["fix", "Fix"],
@@ -377,6 +405,15 @@
     ["later", "Decide later"],
   ]
     .map(([value, label]) => `<label>${radio(id, value, value === "fix")}${label}</label>`)
+    .join("")}</div>
+  <div class="ba">${[
+    ["Today", before],
+    ["Fixed", after],
+  ]
+    .map(
+      ([label, image]) =>
+        `<figure><figcaption>${label}</figcaption><img src="${image}" alt="${title}: ${label}" loading="lazy"></figure>`,
+    )
     .join("")}</div>${note(id, title)}</div>`;
         for (const [id, list, draw] of [
           ["looks", LOOKS, question],
