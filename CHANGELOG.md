@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/marhjoh/omnivix/compare/v2.0.2...v2.0.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* start the intro banner empty and fix small things in the studio ([#338](https://github.com/marhjoh/omnivix/issues/338)) ([2f8dfb5](https://github.com/marhjoh/omnivix/commit/2f8dfb5e368f8ad9e96e44d208a45b1cfc173e73))
+
 ## [2.0.2](https://github.com/marhjoh/omnivix/compare/v2.0.1...v2.0.2) (2026-12-25)
 
 
