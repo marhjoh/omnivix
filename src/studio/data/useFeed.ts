@@ -5,10 +5,6 @@ import { LIMIT_TITLES, TRY_AGAIN_SOON, tryAgainAt } from "@/src/api/limitMessage
 import type { PreviewProblem } from "@/src/studio/preview/types";
 import { initialData, useApiQuery } from "@/src/studio/data/useApiQuery";
 
-/**
- * Why the feed didn't load. A feed the server can't read gets its reason and a "Change feed"
- * button. A limit or a network problem gets "Try again".
- */
 function feedProblem(
   error: string | null,
   status: number | null,

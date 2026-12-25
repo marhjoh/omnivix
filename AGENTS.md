@@ -51,7 +51,7 @@ The studio preview and the export render the same `BannerRenderer`. `POST /api/e
 
 ## Conventions
 
-- Derive values during render. Don't copy props into state with `useEffect` + `setState`, and don't call `setState` synchronously in an effect (see `src/ui/useDelayedFlag.ts`). Data from our API routes goes through TanStack Query (`src/studio/data/useApiQuery.ts`)..
+- Derive values during render. Don't copy props into state with `useEffect` + `setState`, and don't call `setState` synchronously in an effect (see `src/ui/useDelayedFlag.ts`). Data from our API routes goes through TanStack Query (`src/studio/data/useApiQuery.ts`).
 - When a feature is removed or changed, remove it completely: no migration or fallback code for old cookies, links or API values.
 - `@sparticuz/chromium` must match the Chromium major that `playwright` targets (`playwright-core/browsers.json`); upgrade both in one PR. Files the export loads at runtime need an `outputFileTracingIncludes` entry in `next.config.ts`.
 - New template: follow the steps in [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-template).
@@ -77,6 +77,8 @@ The server runs on Effect 4: the export API (`src/export/`), the GitHub client a
 ### Writing
 
 Use one word per concept, from the [names in docs/architecture.md](docs/architecture.md#names): settings, not state; dialog, not modal; format for a banner's shape and file type for PNG or JPEG.
+
+In titles and buttons, "Set" is for a single value, also when it replaces one (Set username), and "Add" is for an item in a list (Add icons).
 
 American English everywhere: code, comments, UI copy, docs, commits and PRs (customize, color, center, behavior, canceled).
 

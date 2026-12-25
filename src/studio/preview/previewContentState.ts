@@ -8,7 +8,7 @@ import type { PreviewContentState } from "./types";
 export function previewContentState(params: {
   /** The setting the banner waits for: the username, or a required field such as the quote. */
   missingSetting: string | undefined;
-  /** Loading the GitHub data failed (`useGithubBannerData`'s problem). */
+  /** The GitHub data, the icons or the feed couldn't load. */
   hasProblem: boolean;
   dataReady: boolean;
 }): PreviewContentState {
@@ -39,19 +39,13 @@ export function previewLoadingMessage(
   return `Loading ${names}…`;
 }
 
-/**
- * Copy for an empty preview. GitHub banners wait for a username, the quote banner for its quote,
- * the tech stack banner for its icons, the intro banner for a name, the certifications banner for a
- * named certification and the AI usage banner for pasted ccusage output. The action opens the
- * username or usage dialog, or puts the cursor in that setting's field.
- */
 export function previewEmptyCopy(missingSetting: string) {
   switch (missingSetting) {
     case "username":
       return {
-        title: "Choose a GitHub username",
+        title: "Set your GitHub username",
         hint: "Enter a username to load this banner's data.",
-        actionLabel: "Choose username",
+        actionLabel: "Set username",
       };
     case "icons":
       return {
@@ -67,27 +61,27 @@ export function previewEmptyCopy(missingSetting: string) {
       };
     case "feed":
       return {
-        title: "Add your feed",
+        title: "Set your feed",
         hint: "Add an RSS or Atom link to show your latest posts.",
-        actionLabel: "Add feed",
+        actionLabel: "Set feed",
       };
     case "usage":
       return {
-        title: "Add your AI usage",
+        title: "Set your AI usage",
         hint: "Paste the output of ccusage to see it here.",
-        actionLabel: "Add usage",
+        actionLabel: "Set usage",
       };
     case "name":
       return {
-        title: "Add your name",
+        title: "Set your name",
         hint: "Enter your name in the sidebar to see it here.",
-        actionLabel: "Add name",
+        actionLabel: "Set name",
       };
     default:
       return {
-        title: "Add your quote",
+        title: "Set your quote",
         hint: "Enter quote text in the sidebar to see it here.",
-        actionLabel: "Add quote",
+        actionLabel: "Set quote",
       };
   }
 }

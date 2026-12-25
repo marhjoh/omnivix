@@ -34,9 +34,8 @@ export function FeedField({
             {shortLink(value)}
           </span>
         ) : (
-          // Muted, like an empty field's placeholder.
           <span id={valueId} className="min-w-0 flex-1 truncate text-muted">
-            Add feed
+            Set feed
           </span>
         )}
       </button>

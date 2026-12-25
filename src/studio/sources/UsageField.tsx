@@ -32,9 +32,8 @@ export function UsageField({
             {formatDayRange(firstActiveDay(usage), usage.end)}
           </span>
         ) : (
-          // Muted, like an empty field's placeholder.
           <span id={valueId} className="min-w-0 flex-1 truncate text-muted">
-            Add usage
+            Set usage
           </span>
         )}
       </button>

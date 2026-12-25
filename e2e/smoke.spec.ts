@@ -118,11 +118,11 @@ test("the latest posts banner asks for a feed and shows its posts", async ({ pag
     });
   });
   await page.goto("/studio/latest-posts");
-  const dialog = page.getByRole("dialog", { name: "Add your feed" });
+  const dialog = page.getByRole("dialog", { name: "Set your feed" });
   await expect(dialog).toBeVisible();
 
   await dialog.getByLabel("Feed link", { exact: true }).fill("dev.to/ada");
-  await dialog.getByRole("button", { name: "Use feed" }).click();
+  await dialog.getByRole("button", { name: "Set feed" }).click();
   await expect(dialog).toBeHidden();
   await expect(preview(page).getByText("Shipping a banner generator")).toBeVisible();
   await expect(preview(page).getByText("Nov 2, 2026")).toBeVisible();
@@ -136,12 +136,12 @@ test("the latest posts banner explains a feed it can't read", async ({ page }) =
     route.fulfill({ status: 422, json: { error: "That feed has no posts yet." } }),
   );
   await page.goto("/studio/latest-posts");
-  const dialog = page.getByRole("dialog", { name: "Add your feed" });
+  const dialog = page.getByRole("dialog", { name: "Set your feed" });
   await dialog.getByLabel("Feed link", { exact: true }).fill("example.com/feed.xml");
-  await dialog.getByRole("button", { name: "Use feed" }).click();
+  await dialog.getByRole("button", { name: "Set feed" }).click();
 
   await expect(preview(page)).toContainText("That feed has no posts yet");
-  await preview(page).getByRole("button", { name: "Change feed" }).click();
+  await preview(page).getByRole("button", { name: "Set feed" }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel("Feed link", { exact: true })).toHaveValue("example.com/feed.xml");
 });
@@ -162,20 +162,20 @@ test("the intro banner shows a typed name and link without GitHub data", async (
 test("the AI usage banner reads ccusage output pasted in its dialog", async ({ page }) => {
   const errors = pageErrors(page);
   await page.goto("/studio/ai-usage");
-  const dialog = page.getByRole("dialog", { name: "Add your AI usage" });
+  const dialog = page.getByRole("dialog", { name: "Set your AI usage" });
   const field = dialog.getByLabel("ccusage output");
   await expect(field).toBeFocused();
 
-  await expect(dialog.getByRole("button", { name: "Use usage" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Set usage" })).toBeDisabled();
   await field.fill("not ccusage");
-  await dialog.getByRole("button", { name: "Use usage" }).click();
+  await dialog.getByRole("button", { name: "Set usage" }).click();
   await expect(page.getByText("This isn't JSON.")).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(preview(page)).toContainText("Add your AI usage");
+  await expect(preview(page)).toContainText("Set your AI usage");
   await expect(download(page)).toBeDisabled();
 
   await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Add usage", exact: true }).click();
+  await page.getByRole("button", { name: "Set usage", exact: true }).click();
   // It opens fresh, without the paste that failed.
   await expect(field).toHaveValue("");
   await expect(field).toBeFocused();
@@ -191,7 +191,7 @@ test("the AI usage banner reads ccusage output pasted in its dialog", async ({ p
       ],
     }),
   );
-  await dialog.getByRole("button", { name: "Use usage" }).click();
+  await dialog.getByRole("button", { name: "Set usage" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText("This isn't JSON.")).toBeHidden();
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
@@ -328,7 +328,7 @@ test.describe("GitHub banners", () => {
     await fakeGithub(page, () => "not-found");
     await page.goto("/studio/github");
     await expect(preview(page)).toContainText(`No GitHub user named @${USERNAME}`);
-    await expect(page.getByRole("button", { name: "Change username" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Set username" })).toBeVisible();
     await expect(download(page)).toBeDisabled();
   });
 

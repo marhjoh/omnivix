@@ -8,7 +8,6 @@ import { SourceDialog, SourceDialogActions } from "@/src/studio/sources/SourceDi
 
 const TITLE_ID = "username-dialog-title";
 
-/** The tip's links: secondary buttons, with the studio's faint blue hover. */
 const externalActionClass = "btn-secondary h-9 px-3 py-0";
 
 interface UsernameFormProps {
@@ -24,7 +23,7 @@ export function UsernameDialog({ open, ...form }: { open: boolean } & UsernameFo
       open={open}
       onCancel={form.onCancel}
       titleId={TITLE_ID}
-      title="What's your GitHub username?"
+      title="Set your GitHub username"
       description={
         <p className="text-sm text-muted">
           We&apos;ll use your <strong className="text-text">public data</strong> to personalize your
@@ -37,7 +36,6 @@ export function UsernameDialog({ open, ...form }: { open: boolean } & UsernameFo
   );
 }
 
-/** Mounts each time the dialog opens, so the field starts from the current username. */
 function UsernameForm({ currentUsername, onSubmit, onCancel }: UsernameFormProps) {
   const [value, setValue] = useState(currentUsername);
 
@@ -92,7 +90,7 @@ function UsernameForm({ currentUsername, onSubmit, onCancel }: UsernameFormProps
       </div>
 
       <SourceDialogActions
-        submitLabel="Use username"
+        submitLabel="Set username"
         disabled={!value.trim()}
         onCancel={onCancel}
       />

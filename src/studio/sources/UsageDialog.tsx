@@ -9,21 +9,22 @@ import { SourceDialog, SourceDialogActions } from "@/src/studio/sources/SourceDi
 interface UsageFormProps {
   onSubmit: (usage: string) => void;
   onCancel: () => void;
-  /** Shows a paste it can't read in a toast. */
   onError: (message: string) => void;
 }
 
-/**
- * Asks for pasted ccusage output, like UsernameDialog asks for a username. Only the `usage` setting
- * it makes is kept, not the JSON.
- */
+/** Only the `usage` setting made from the paste is kept, not the JSON. */
 export function UsageDialog({ open, ...form }: { open: boolean } & UsageFormProps) {
   return (
     <SourceDialog
       open={open}
       onCancel={form.onCancel}
       titleId="usage-dialog-title"
-      title="Add your AI usage"
+      title="Set your AI usage"
+      description={
+        <p className="text-sm text-muted">
+          Run this in your <strong className="text-text">terminal</strong>, then paste the output.
+        </p>
+      }
     >
       <UsageForm {...form} />
     </SourceDialog>
@@ -86,7 +87,7 @@ function UsageForm({ onSubmit, onCancel, onError }: UsageFormProps) {
         onChange={(e) => setDraft(e.target.value)}
       />
 
-      <SourceDialogActions submitLabel="Use usage" disabled={!draft.trim()} onCancel={onCancel} />
+      <SourceDialogActions submitLabel="Set usage" disabled={!draft.trim()} onCancel={onCancel} />
     </form>
   );
 }

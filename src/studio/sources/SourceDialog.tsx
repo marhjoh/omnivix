@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { ThemedIcon } from "@/src/theme/ThemedBrand";
 import { Dialog } from "@/src/ui/overlays/Dialog";
 
-/** A dialog that asks for something a banner waits for, under the brand icon. */
 export function SourceDialog({
   open,
   onCancel,
@@ -18,14 +17,14 @@ export function SourceDialog({
   /** The title's id, so a field can use the title as its name. */
   titleId: string;
   title: string;
-  description?: ReactNode;
+  description: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Dialog open={open} onCancel={onCancel} labelledBy={titleId}>
       <div className="mb-6 text-center">
         <ThemedIcon className="mx-auto mb-4 h-10 w-10" size={40} />
-        <h2 id={titleId} className={description ? "mb-1 text-lg font-bold" : "text-lg font-bold"}>
+        <h2 id={titleId} className="mb-1 text-lg font-bold">
           {title}
         </h2>
         {description}
