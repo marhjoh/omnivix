@@ -26,7 +26,7 @@ export function GithubBannerRenderer({ settings, data, uiTheme }: RendererProps<
         {data.contributions ? (
           <ContributionGrid
             contributions={data.contributions}
-            {...contributionGridStyle(settings)}
+            {...contributionGridStyle(settings, uiTheme)}
             cellSize={GRID.cell}
             gap={GRID.gap}
             showMonthLabels={settings.showMonthLabels}

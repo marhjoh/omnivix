@@ -16,13 +16,17 @@ export const DARK_PALETTE = {
   accent: "#2f81f7",
 } as const;
 
-/** Banner colors that follow the app's light or dark theme. Grid colors are a separate setting. */
+/**
+ * Banner colors that follow the app's light or dark theme. Grid colors are a separate setting, with
+ * a light and a dark version of each.
+ */
 export type BannerUiChrome = {
   baseBg: string;
   text: string;
   textMuted: string;
   gridOverlayBg: string;
   gridOverlayBorder: string;
+  gridCellOutline: string;
   /** The repos banner's cards. */
   cardBg: string;
   cardBorder: string;
@@ -44,6 +48,7 @@ export function bannerUiChrome(t: Theme): BannerUiChrome {
       textMuted: LIGHT_TEXT_MUTED,
       gridOverlayBg: "rgba(246, 248, 250, 0.94)",
       gridOverlayBorder: "rgba(31, 35, 40, 0.12)",
+      gridCellOutline: "rgba(31, 35, 40, 0.06)",
       cardBg: "rgba(255, 255, 255, 0.94)",
       cardBorder: "rgba(31, 35, 40, 0.12)",
       cardText: LIGHT_TEXT,
@@ -58,6 +63,7 @@ export function bannerUiChrome(t: Theme): BannerUiChrome {
     textMuted: "rgba(255,255,255,0.58)",
     gridOverlayBg: "rgba(13, 17, 23, 0.82)",
     gridOverlayBorder: "rgba(255, 255, 255, 0.1)",
+    gridCellOutline: "rgba(255, 255, 255, 0.14)",
     cardBg: "rgba(21, 28, 40, 0.82)",
     cardBorder: "rgba(255, 255, 255, 0.12)",
     // A little brighter than the banner text, since the cards have their own dark fill.

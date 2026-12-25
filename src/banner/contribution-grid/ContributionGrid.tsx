@@ -2,12 +2,17 @@ import { useMemo } from "react";
 import type { ContributionDay, Contributions } from "@/src/github/types";
 import { buildCalendarLayout, DAY_LABEL_ROWS } from "@/src/banner/contribution-grid/calendarLayout";
 import type { ContributionCellShape } from "@/src/banner/contribution-grid/cellShape";
-import { gridColorsById, type GridColorPreset } from "@/src/banner/contribution-grid/gridColors";
+import { gridColorsById, type GridLevels } from "@/src/banner/contribution-grid/gridColors";
 import type { GridStyleSettings } from "@/src/templates/sharedSchemas";
+import { bannerUiChrome, type Theme } from "@/src/theme/theme";
 import { gridTextCells } from "@/src/banner/contribution-grid/gridText";
 
-export function contributionGridStyle(settings: GridStyleSettings) {
-  return { colors: gridColorsById(settings.gridColors), cellShape: settings.cellShape };
+export function contributionGridStyle(settings: GridStyleSettings, uiTheme: Theme) {
+  return {
+    levels: gridColorsById(settings.gridColors).gridLevels[uiTheme],
+    outline: bannerUiChrome(uiTheme).gridCellOutline,
+    cellShape: settings.cellShape,
+  };
 }
 
 /**
@@ -33,7 +38,8 @@ const CELL_RADIUS: Record<ContributionCellShape, number> = {
 
 interface ContributionGridProps {
   contributions: Contributions;
-  colors: GridColorPreset;
+  levels: GridLevels;
+  outline: string;
   cellShape: ContributionCellShape;
   cellSize: number;
   gap: number;
@@ -56,7 +62,8 @@ interface ContributionGridProps {
 
 export function ContributionGrid({
   contributions,
-  colors,
+  levels,
+  outline,
   cellShape,
   cellSize,
   gap,
@@ -155,8 +162,8 @@ export function ContributionGrid({
               width={cellSize}
               height={cellSize}
               rx={radius}
-              fill={colors.gridLevels[shownLevel]}
-              stroke={fill ? undefined : "rgba(255,255,255,0.14)"}
+              fill={levels[shownLevel]}
+              stroke={fill ? undefined : outline}
               strokeWidth={fill ? 0 : 0.6}
               opacity={isOutOfRange ? 0.3 : 1}
             />

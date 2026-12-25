@@ -59,7 +59,7 @@
 }
 
 /* Phone breakpoint. Keep in sync with PHONE_QUERY (src/studio/studioLayout.ts). */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-height: 501px) {
   .content[data-sidebar-collapsed="true"] .sidebar {
     width: 0;
     border-right-width: 0;
@@ -71,7 +71,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 500px) {
   .sidebar {
     position: fixed;
     top: var(--topbar-height);
@@ -198,12 +198,12 @@
 }
 
 /* Loading/empty/error copy needs more room than a scaled-down LinkedIn banner on phones. */
-:global(.omnivix-artboard:not([data-state="ready"])) {
+:global(.omnivix-artboard[data-state]:not([data-state="ready"])) {
   min-height: min(220px, 100%);
 }
 
 /* With the sidebar open on desktop, center toasts on the preview instead of the whole window. */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-height: 501px) {
   .shell:has(.content[data-sidebar-collapsed="false"]) .toast {
     left: var(--sidebar-width);
   }

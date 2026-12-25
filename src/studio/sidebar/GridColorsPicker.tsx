@@ -2,16 +2,19 @@
 
 import { TileGroup } from "@/src/studio/fields/TileGroup";
 import { GRID_COLOR_PRESETS } from "@/src/banner/contribution-grid/gridColors";
+import type { Theme } from "@/src/theme/theme";
 import controls from "@/src/studio/controls.module.css";
 
 export function GridColorsPicker({
   label,
   value,
   onChange,
+  uiTheme,
 }: {
   label: string;
   value: string;
   onChange: (id: string) => void;
+  uiTheme: Theme;
 }) {
   return (
     <TileGroup
@@ -25,7 +28,7 @@ export function GridColorsPicker({
       {(preset) => (
         <>
           <span className={controls.colorStrip} aria-hidden>
-            {preset.gridLevels.slice(1).map((color) => (
+            {preset.gridLevels[uiTheme].slice(1).map((color) => (
               <span key={color} style={{ backgroundColor: color }} />
             ))}
           </span>

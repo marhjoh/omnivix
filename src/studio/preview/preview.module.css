@@ -2,6 +2,7 @@
    scaling in CSS, so it's right before the page's JavaScript runs. */
 .stage {
   container-type: size;
+  position: relative;
   flex: 1;
   width: 100%;
   display: flex;
@@ -15,6 +16,16 @@
   top: 0;
   left: 0;
   transform-origin: top left;
+}
+
+/* Just below the banner's right corner. PreviewArtboard sets `top` to the banner's bottom edge. */
+.fullScreenButton {
+  position: absolute;
+  right: 0;
+  margin-top: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
 
 /* Shown instead of the banner (PreviewStatus). Fills the preview card and centers the state. It's
