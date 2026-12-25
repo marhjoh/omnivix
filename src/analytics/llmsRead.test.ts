@@ -19,7 +19,7 @@ function read(userAgent?: string) {
 afterEach(() => countEvent.mockReset());
 
 describe("countLlmsRead", () => {
-  it("names a known agent, even inside a browser's User-Agent", () => {
+  it("names an agent inside a browser's User-Agent", () => {
     expect(
       read(
         "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
@@ -28,6 +28,19 @@ describe("countLlmsRead", () => {
     expect(read("Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)")).toContain(
       "llms:reader:ChatGPT-User",
     );
+  });
+
+  it('names an agent without "compatible" in front', () => {
+    expect(
+      read(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+      ),
+    ).toEqual(["llms:reader:Applebot"]);
+    expect(
+      read(
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36",
+      ),
+    ).toEqual(["llms:reader:HeadlessChrome"]);
   });
 
   it("counts a browser as Browser", () => {

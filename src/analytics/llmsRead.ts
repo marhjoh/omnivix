@@ -4,42 +4,21 @@ import { countEvent } from "@/src/analytics/counters";
 import { SERIES } from "@/src/analytics/series";
 
 /**
- * Crawlers and assistants that name themselves in the User-Agent. Several also send a browser's
- * User-Agent around their name, so they're checked before the browser.
+ * Crawlers and assistants often send a browser's User-Agent with their own name in it, like
+ * `Mozilla/5.0 (compatible; AhrefsBot/7.0)`.
  */
-const KNOWN_READERS = [
-  "ChatGPT-User",
-  "GPTBot",
-  "OAI-SearchBot",
-  "Claude-User",
-  "Claude-SearchBot",
-  "ClaudeBot",
-  "Perplexity-User",
-  "PerplexityBot",
-  "MistralAI-User",
-  "DuckAssistBot",
-  "Googlebot",
-  "bingbot",
-  "Applebot",
-  "Amazonbot",
-  "meta-externalagent",
-  "Bytespider",
-  "CCBot",
-];
+const AGENT_NAME = /(?<=compatible; )[\w.-]+|[\w.-]*bot\b|HeadlessChrome/i;
 
-/** Unknown names come from the User-Agent, which anyone can set. */
+/** Anyone can set the User-Agent, so a name can be any length. */
 const MAX_NAME_LENGTH = 30;
 
 export function countLlmsRead(request: NextRequest): void {
   countEvent([`${SERIES.llmsReader}:${readerOf(request)}`]);
 }
 
-/** A known agent, "Browser", or the User-Agent's first word, like "curl" or "node". */
+/** The agent's own name, "Browser", or the User-Agent's first word, like "curl" or "node". */
 function readerOf(request: NextRequest): string {
   const { ua, browser } = userAgent(request);
-  const lower = ua.toLowerCase();
-  const known = KNOWN_READERS.find((name) => lower.includes(name.toLowerCase()));
-  if (known) return known;
-  if (browser.name) return "Browser";
-  return /^[\w.-]+/.exec(ua)?.[0].slice(0, MAX_NAME_LENGTH) || "unknown";
+  const name = AGENT_NAME.exec(ua)?.[0] ?? (browser.name ? "Browser" : /^[\w.-]+/.exec(ua)?.[0]);
+  return name?.slice(0, MAX_NAME_LENGTH) || "unknown";
 }

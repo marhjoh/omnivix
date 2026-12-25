@@ -24,6 +24,7 @@ describe("exportFields", () => {
       "exports:format:png",
       "exports:ui-theme:light",
       "exports:background:seoul",
+      "exports:credit:none",
       "exports:grid-colors:sunset",
     ]);
   });

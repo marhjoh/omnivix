@@ -42,6 +42,7 @@ const LABELS: Record<string, (value: string) => string> = {
   [SERIES.fileType]: (value) =>
     ({ png: "PNG", jpeg: "JPEG", transparent: "Transparent PNG" })[value] ?? value,
   [SERIES.uiTheme]: capitalized,
+  [SERIES.credit]: capitalized,
   [SERIES.gridColors]: (value) =>
     GRID_COLOR_PRESETS.find((preset) => preset.id === value)?.label ?? value,
   [SERIES.background]: (value) =>

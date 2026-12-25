@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUp, Download } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, TrendingDown, TrendingUp } from "lucide-react";
 import { breakdown, SERIES } from "@/src/analytics/series";
 import { sumCounts, visitorsField, type DailyCounts } from "@/src/analytics/counters";
 import { ADMIN_PERIODS, type AdminPeriod } from "@/src/admin/period";
@@ -10,6 +10,7 @@ import {
   durationPercentile,
   measurementRange,
   METRICS,
+  NEW_STARS_FIELD,
   type Change,
   type Metric,
 } from "@/src/admin/summary";
@@ -23,9 +24,6 @@ import {
 import { valueLabel } from "@/src/admin/labels";
 import { MetricChart } from "@/src/admin/MetricChart";
 import styles from "@/src/admin/admin.module.css";
-
-/** Long lists show their top rows. The CSV has them all. */
-const TOP_ROWS = 10;
 
 function adminHref(period: AdminPeriod, metric: Metric) {
   return `/admin?days=${period}&metric=${metric.id}`;
@@ -55,7 +53,10 @@ export function AdminDashboard({
             <h1 className="gradient-text text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
               Analytics.
             </h1>
-            <p className="mt-2 text-sm text-muted">Data from the {environment} environment.</p>
+            <p className="mt-2 text-sm text-muted">
+              Data from the {environment} environment. Trends compare with the {period} days before,
+              without today.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <nav aria-label="Period" className="flex flex-wrap gap-2">
@@ -103,8 +104,11 @@ function Analytics({
   const previous = dailyCounts.slice(0, -period);
   const current = dailyCounts.slice(-period);
   const totals = sumCounts(current);
-  const before = sumCounts(previous);
+  // Today is only partly over, so the trend leaves out the last day of both periods.
+  const fullDays = sumCounts(current.slice(0, -1));
+  const fullDaysBefore = sumCounts(previous.slice(0, -1));
   const { points, daysPerPoint } = chartPoints(current, previous, metric.field);
+  const coverage = measurementRange(current, COVERAGE_FIELD);
 
   return (
     <>
@@ -121,13 +125,14 @@ function Analytics({
             className={`${styles.tile} ${styles.selected} rounded-xl p-4`}
           >
             <span className="block text-sm text-muted">{tile.label}</span>
-            <span className="mt-1 block text-3xl font-semibold tabular-nums">
-              {formatCount(totals[tile.field] ?? 0)}
+            <span className="mt-1 flex items-center justify-between gap-2">
+              <span className="text-3xl font-semibold tabular-nums">
+                {formatCount(totals[tile.field] ?? 0)}
+              </span>
+              <Trend
+                change={changeOf(fullDays[tile.field] ?? 0, fullDaysBefore[tile.field] ?? 0)}
+              />
             </span>
-            <ChangeLine
-              change={changeOf(totals[tile.field] ?? 0, before[tile.field] ?? 0)}
-              period={period}
-            />
           </Link>
         ))}
       </nav>
@@ -157,6 +162,7 @@ function Analytics({
         <Breakdown title="Templates" totals={totals} series={SERIES.template} />
         <Breakdown title="Formats" totals={totals} series={SERIES.format} />
         <Breakdown title="Backgrounds" totals={totals} series={SERIES.background} />
+        <Breakdown title="Credit" totals={totals} series={SERIES.credit} />
         <Breakdown title="Grid colors" totals={totals} series={SERIES.gridColors} />
         <Breakdown title="App theme" totals={totals} series={SERIES.uiTheme} />
         <Breakdown title="File types" totals={totals} series={SERIES.fileType} />
@@ -180,14 +186,15 @@ function Analytics({
         <div className="grid grid-cols-2 content-start gap-3">
           <MeasurementTile
             label="GitHub stars"
-            values={measurements(current, STARS_FIELD)}
-            change={(gained) => `${formatCount(gained)} in this period`}
+            value={measurementRange(current, STARS_FIELD)?.last.value}
+            change={totals[NEW_STARS_FIELD] ?? 0}
             format={formatCount}
           />
           <MeasurementTile
             label="Test coverage"
-            values={measurements(current, COVERAGE_FIELD)}
-            change={(points) => `${points} points in this period`}
+            value={coverage?.last.value}
+            change={coverage ? coverage.last.value - coverage.first.value : 0}
+            unit="points"
             format={(percent) => `${percent}%`}
           />
         </div>
@@ -197,23 +204,18 @@ function Analytics({
   );
 }
 
-function ChangeLine({
-  change: { difference, percent },
-  period,
-}: {
-  change: Change;
-  period: AdminPeriod;
-}) {
-  const before = period === 365 ? "the year before" : `the ${period} days before`;
-  if (!difference) {
-    return <span className="mt-1 block text-xs text-muted">Same as {before}</span>;
-  }
+/** Nothing when it's the same as in the period before. */
+function Trend({ change: { difference, percent } }: { change: Change }) {
+  if (!difference) return null;
+  const Icon = difference > 0 ? TrendingUp : TrendingDown;
   // A change under 0.5% rounds to 0%, so the difference says more.
   const amount = percent ? `${Math.abs(percent)}%` : formatCount(Math.abs(difference));
   return (
-    <ArrowLine up={difference > 0}>
-      {amount} vs. {before}
-    </ArrowLine>
+    <span className="flex items-center gap-1 text-sm text-muted tabular-nums">
+      <Icon size={16} aria-hidden />
+      <span className="sr-only">{difference > 0 ? "Up" : "Down"}</span>
+      {amount}
+    </span>
   );
 }
 
@@ -294,8 +296,7 @@ function Breakdown({
   totals: Record<string, number>;
   series: string;
 }) {
-  const all = breakdown(totals, series);
-  const rows = all.slice(0, TOP_ROWS);
+  const rows = breakdown(totals, series);
   const max = Math.max(0, ...rows.map(([, count]) => count));
   return (
     <Card title={title}>
@@ -307,9 +308,6 @@ function Breakdown({
         </ul>
       ) : (
         <Empty />
-      )}
-      {all.length > rows.length && (
-        <p className="mt-3 text-xs text-muted">{all.length - rows.length} more in the CSV</p>
       )}
     </Card>
   );
@@ -385,37 +383,34 @@ function FailureMessages({ rows }: { rows: [string, number][] }) {
   );
 }
 
-/** A measurement's values in the period, oldest first, skipping days without one. */
-function measurements(days: DailyCounts[], field: string): number[] {
-  return days.flatMap(({ counts }) => (field in counts ? [counts[field]] : []));
-}
-
 /** Like the tiles above the chart, for a value that's measured instead of counted. */
 function MeasurementTile({
   label,
-  values,
+  value,
   change,
+  unit,
   format,
 }: {
   label: string;
-  values: number[];
-  /** The text after the arrow, for the change since the period's first value. */
-  change: (amount: number) => string;
+  value: number | undefined;
+  change: number;
+  /** What the change is counted in, when it isn't the same as the value. */
+  unit?: string;
   format: (value: number) => string;
 }) {
-  const first = values[0];
-  const last = values.at(-1);
-  const difference = last === undefined ? 0 : Math.round((last - first) * 10) / 10;
+  const amount = Math.round(Math.abs(change) * 10) / 10;
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <span className="block text-sm text-muted">{label}</span>
-      {last === undefined ? (
+      {value === undefined ? (
         <span className="mt-1 block text-xs text-muted">Not measured in this period</span>
       ) : (
         <>
-          <span className="mt-1 block text-3xl font-semibold tabular-nums">{format(last)}</span>
-          {difference ? (
-            <ArrowLine up={difference > 0}>{change(Math.abs(difference))}</ArrowLine>
+          <span className="mt-1 block text-3xl font-semibold tabular-nums">{format(value)}</span>
+          {amount ? (
+            <ArrowLine up={change > 0}>
+              {formatCount(amount)} {unit} in this period
+            </ArrowLine>
           ) : (
             <span className="mt-1 block text-xs text-muted">No change in this period</span>
           )}

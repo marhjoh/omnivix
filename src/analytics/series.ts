@@ -20,6 +20,7 @@ export const SERIES = {
   uiTheme: "exports:ui-theme",
   gridColors: "exports:grid-colors",
   background: "exports:background",
+  credit: "exports:credit",
   duration: "exports:seconds",
   limits: "limits",
   failures: "failures",
