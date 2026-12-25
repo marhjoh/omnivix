@@ -1,6 +1,8 @@
 import { ThemedIcon } from "@/src/theme/ThemedBrand";
 import styles from "./preview.module.css";
 
+export const PREVIEW_ACTION_ID = "preview-action";
+
 /** Holds the button row's space when there's no button, so every state is the same height. */
 function PreviewActionSpace() {
   return (
@@ -31,6 +33,7 @@ export function PreviewMessage({
       {action ? (
         <button
           type="button"
+          id={PREVIEW_ACTION_ID}
           className={`btn-secondary ${styles.action}`}
           onClick={action.onClick}
           disabled={action.disabled}
@@ -44,7 +47,6 @@ export function PreviewMessage({
   );
 }
 
-/** In place of the banner while its data loads: the logo pulsing, and what's loading. */
 export function PreviewLoading({ message }: { message: string }) {
   return (
     <div className={styles.stateInner} role="status" aria-live="polite">

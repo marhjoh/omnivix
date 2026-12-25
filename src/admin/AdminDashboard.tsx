@@ -35,7 +35,6 @@ function formatCount(count: number): string {
   return count.toLocaleString("en-US");
 }
 
-/** Visits, exports and problems for the chosen period, each compared with the period before. */
 export function AdminDashboard({
   period,
   metric,
@@ -143,7 +142,7 @@ function Analytics({
       </div>
 
       <Section title="Visits">
-        <Breakdown title="Pages" totals={totals} series={SERIES.page} />
+        <Breakdown title="Entry pages" totals={totals} series={SERIES.page} />
         <Breakdown title="Sources" totals={totals} series={SERIES.referrer} />
         <Breakdown title="Countries" totals={totals} series={SERIES.country} />
         <Breakdown title="Devices" totals={totals} series={SERIES.device} />
@@ -258,7 +257,6 @@ function Card({
   );
 }
 
-/** A row with a bar behind its share of the largest row. */
 function BarRow({
   label,
   count,

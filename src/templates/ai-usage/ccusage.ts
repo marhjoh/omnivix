@@ -14,7 +14,19 @@ import {
 // accepts the ones in https://github.com/ryoppippi/ccusage/blob/main/docs/guide/json-output.md.
 
 /** `-y` stops npx from asking to install ccusage, which would land in the copied output. */
-export const CCUSAGE_COMMAND = "npx -y ccusage@latest daily --json --by-agent";
+const CCUSAGE_COMMAND = "npx -y ccusage@latest daily --json --by-agent";
+
+export function ccusageCommand(userAgent: string): { command: string; copiesOutput: boolean } {
+  const copyTool = userAgent.includes("Macintosh")
+    ? "pbcopy"
+    : userAgent.includes("Windows")
+      ? "clip"
+      : null;
+  return {
+    command: copyTool ? `${CCUSAGE_COMMAND} | ${copyTool}` : CCUSAGE_COMMAND,
+    copiesOutput: copyTool !== null,
+  };
+}
 
 const NOT_DAILY = "Paste the output of ccusage daily --json --by-agent.";
 

@@ -31,6 +31,7 @@ export function useDropdown(triggerId: string) {
     const selected =
       options.find((el) => el.getAttribute("aria-selected") === "true") ?? options[0];
     selected?.focus();
+    document.getElementById(listId)?.scrollIntoView({ block: "nearest" });
   }, [open, listId]);
 
   useDismiss({

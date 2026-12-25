@@ -138,18 +138,21 @@ describe("applySavedSettings and the template schemas", () => {
   ];
 
   for (const { meta, schema, initialSettings } of getTemplates()) {
-    // A banner can start without the input it waits for, such as the AI usage banner's paste.
-    const defaults: Readonly<Record<string, unknown>> = initialSettings;
-    const waiting = schema
-      .filter((field) => field.required && defaults[field.key] === "")
-      .map((field) => ({ path: `settings.${field.key}`, message: "Required" }));
-
     it.each(BAD_VALUES)(
       `gives ${meta.id} settings its schema takes, when %j was saved`,
       (value) => {
         const keys = [...Object.keys(initialSettings), ...OPTIONAL_KEYS];
         const saved = Object.fromEntries(keys.map((key) => [key, value]));
-        const settings = applySavedSettings(initialSettings, meta.id, saved, "octocat");
+        const settings: Readonly<Record<string, unknown>> = applySavedSettings(
+          initialSettings,
+          meta.id,
+          saved,
+          "octocat",
+        );
+        // A banner can wait for its input, such as the AI usage banner's paste.
+        const waiting = schema
+          .filter((field) => field.required && settings[field.key] === "")
+          .map((field) => ({ path: `settings.${field.key}`, message: "Required" }));
         const result = checkTemplateSettings(meta.id, settings);
         expect(result.ok ? [] : result.issues).toEqual(waiting);
       },

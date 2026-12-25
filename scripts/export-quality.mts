@@ -17,7 +17,7 @@ import { TEMPLATE_IDS, type TemplateId } from "@/src/templates/types";
 import { FIT_STATUS_ATTRIBUTE } from "@/src/banner/layout/fit";
 import { BANNER_ROOT_CLASS } from "@/src/banner/layout/placement";
 import { studioPath } from "@/src/settings/links";
-import { BASE_URL, DESKTOP_VIEWPORT, kb, USERNAME } from "./shared.mjs";
+import { BASE_URL, DEMO_SETTINGS, DESKTOP_VIEWPORT, kb, USERNAME } from "./shared.mjs";
 
 const LABEL = process.argv[2] ?? "latest";
 const OUT_DIR = join(tmpdir(), "omnivix-export-quality", LABEL);
@@ -135,7 +135,11 @@ async function measureExports(): Promise<string[]> {
             format: formatId,
             pixelRatio,
             fileType,
-            settings: { username: USERNAME, backgroundImage: presetSrcById(BACKGROUND) },
+            settings: {
+              username: USERNAME,
+              backgroundImage: presetSrcById(BACKGROUND),
+              ...DEMO_SETTINGS[templateId],
+            },
           });
           if (fileType === "jpeg") jpegMs = performance.now() - started;
           await writeFile(
@@ -202,7 +206,7 @@ await mkdir(join(OUT_DIR, "crops"), { recursive: true });
 const report = [
   `# Export quality: ${LABEL}`,
   "",
-  `${USERNAME}, ${BACKGROUND} background, default settings. Crops show the block where the JPEG differs most from the PNG, PNG left.`,
+  `${USERNAME}, ${BACKGROUND} background, default or demo settings. Crops show the block where the JPEG differs most from the PNG, PNG left.`,
   "",
   ...(await measureExports()),
   "",

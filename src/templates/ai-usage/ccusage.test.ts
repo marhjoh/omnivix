@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { USAGE_DAYS } from "./aiUsage";
-import { agentName, modelName, readCcusage } from "./ccusage";
+import { agentName, ccusageCommand, modelName, readCcusage } from "./ccusage";
 
 function breakdown(modelName: string, inputTokens: number, outputTokens: number) {
   return { modelName, inputTokens, outputTokens, cacheCreationTokens: 0, cacheReadTokens: 0 };
@@ -127,6 +127,20 @@ describe("readCcusage", () => {
     const result = readCcusage(text);
     expect(result.ok).toBe(false);
     expect(!result.ok && result.message).toContain(message);
+  });
+});
+
+describe("ccusageCommand", () => {
+  it.each([
+    ["Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", / \| pbcopy$/, true],
+    ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", / \| clip$/, true],
+    ["Linux", "Mozilla/5.0 (X11; Linux x86_64)", /--by-agent$/, false],
+    ["the server", "", /--by-agent$/, false],
+  ])("copies the output when %s can", (_, userAgent, command, copiesOutput) => {
+    expect(ccusageCommand(userAgent)).toEqual({
+      command: expect.stringMatching(command),
+      copiesOutput,
+    });
   });
 });
 

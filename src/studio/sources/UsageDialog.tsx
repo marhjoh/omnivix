@@ -3,8 +3,9 @@
 import { Fragment, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { encodeAiUsage } from "@/src/templates/ai-usage/aiUsage";
-import { CCUSAGE_COMMAND, readCcusage } from "@/src/templates/ai-usage/ccusage";
+import { ccusageCommand, readCcusage } from "@/src/templates/ai-usage/ccusage";
 import { SourceDialog, SourceDialogActions } from "@/src/studio/sources/SourceDialog";
+import { useInBrowser } from "@/src/ui/useInBrowser";
 
 interface UsageFormProps {
   onSubmit: (usage: string) => void;
@@ -14,6 +15,8 @@ interface UsageFormProps {
 
 /** Only the `usage` setting made from the paste is kept, not the JSON. */
 export function UsageDialog({ open, ...form }: { open: boolean } & UsageFormProps) {
+  const inBrowser = useInBrowser();
+  const { command, copiesOutput } = ccusageCommand(inBrowser ? navigator.userAgent : "");
   return (
     <SourceDialog
       open={open}
@@ -22,23 +25,24 @@ export function UsageDialog({ open, ...form }: { open: boolean } & UsageFormProp
       title="Set your AI usage"
       description={
         <p className="text-sm text-muted">
-          Run this in your <strong className="text-text">terminal</strong>, then paste the output.
+          Run this in your <strong className="text-text">terminal</strong>, then paste{" "}
+          {copiesOutput ? "here" : "the output"}.
         </p>
       }
     >
-      <UsageForm {...form} />
+      <UsageForm command={command} {...form} />
     </SourceDialog>
   );
 }
 
 /** Mounts each time the dialog opens, so the field starts empty. */
-function UsageForm({ onSubmit, onCancel, onError }: UsageFormProps) {
+function UsageForm({ command, onSubmit, onCancel, onError }: { command: string } & UsageFormProps) {
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
 
   function copyCommand() {
     // The command stays on screen to select by hand if the clipboard is blocked.
-    navigator.clipboard.writeText(CCUSAGE_COMMAND).then(
+    navigator.clipboard.writeText(command).then(
       () => setCopied(true),
       () => {},
     );
@@ -56,8 +60,8 @@ function UsageForm({ onSubmit, onCancel, onError }: UsageFormProps) {
       <div className="mb-3 flex items-center gap-2 rounded-lg border border-border px-3 py-2">
         <code className="min-w-0 flex-1 text-xs">
           {/* Wraps only between words, not at the dashes in --by-agent. */}
-          {CCUSAGE_COMMAND.split(" ").map((word, i) => (
-            <Fragment key={word}>
+          {command.split(" ").map((word, i) => (
+            <Fragment key={i}>
               {i > 0 && " "}
               <span className="whitespace-nowrap">{word}</span>
             </Fragment>
