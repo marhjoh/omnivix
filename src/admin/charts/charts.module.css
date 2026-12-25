@@ -164,8 +164,8 @@
   fill: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
-/* Tinted with its own text color, so it follows .good, .bad and the muted "no change". */
-.trend {
+/* Tinted with its own text color, like .good, .bad or muted. */
+.pill {
   display: inline-flex;
   flex: none;
   align-items: center;

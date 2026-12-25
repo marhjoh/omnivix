@@ -22,7 +22,7 @@ export function Trend({
     ? `${Math.abs(percent)}%`
     : [formatCount(Math.abs(difference)), unit].filter(Boolean).join(" ");
   return (
-    <span className={`${styles.trend} ${tone}`}>
+    <span className={`${styles.pill} ${tone}`}>
       <Icon size={14} aria-hidden />
       <span className="sr-only">{difference ? (up ? "Up" : "Down") : "No change"}</span>
       {amount}
