@@ -1,3 +1,78 @@
+/* The title and the period stay under the site header while the page scrolls. On phones only the
+   period does, since the two don't fit one row there. */
+.toolbar,
+.controls {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 40;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--divider-strong);
+  background: var(--bg);
+  /* Covers what scrolls behind the site header's pill. */
+  box-shadow: 0 calc(-1 * var(--site-header-height)) 0 var(--bg);
+}
+
+.toolbar {
+  display: contents;
+}
+
+/* Above the backing of the controls below it. */
+.toolbar > h1 {
+  position: relative;
+  z-index: 41;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .controls {
+    position: static;
+    padding-block: 0;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+}
+
+.periods {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.period {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  transition-property: var(--fade-colors);
+  transition-duration: var(--hover-fade);
+}
+
+.period:where(:hover:not([aria-current="page"])) {
+  background: var(--surface-2);
+}
+
+.period:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* The selected period and metric, like the studio's selected tiles (src/studio/controls.module.css). */
 .selected[aria-current="page"] {
   border-color: color-mix(in oklab, var(--accent-hover) 70%, transparent);

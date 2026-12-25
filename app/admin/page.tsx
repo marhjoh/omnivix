@@ -23,7 +23,6 @@ export default async function AdminPage({
         period={period}
         metric={metricById(query.metric)}
         dailyCounts={dailyCounts && withNewStars(dailyCounts)}
-        environment={process.env.VERCEL_ENV || "development"}
       />
     </SiteShell>
   );

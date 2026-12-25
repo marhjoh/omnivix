@@ -2,16 +2,26 @@ import type { ReactNode } from "react";
 
 export function Card({
   title,
+  aside,
   className = "",
   children,
 }: {
   title?: string;
+  /** Sits at the right of the title, like a trend. */
+  aside?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-surface p-5 ${className}`}>
-      {title && <h3 className="mb-4 text-base font-semibold">{title}</h3>}
+    <section
+      className={`flex flex-col rounded-xl border border-border bg-surface p-4 ${className}`}
+    >
+      {title && (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="text-base font-semibold">{title}</h3>
+          {aside}
+        </div>
+      )}
       {children}
     </section>
   );

@@ -371,7 +371,7 @@ export function ControlSidebar({
           <CollapsibleSection
             key={group.title}
             title={group.title}
-            titleClassName="text-lg font-bold tracking-tight text-text"
+            titleClassName="gradient-text text-lg font-bold tracking-tight text-text"
             startsClosed={group.startsClosed}
           >
             <div className="space-y-4 pt-4">

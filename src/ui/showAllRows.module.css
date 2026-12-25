@@ -1,0 +1,29 @@
+.rows[data-all="false"] [data-extra-row] {
+  display: none;
+}
+
+.button {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.75rem;
+  gap: 0.25rem;
+}
+
+.rows[data-all="true"] .button svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button svg {
+    transition: transform var(--slide);
+  }
+
+  .rows[data-all="true"] [data-extra-row] {
+    animation: showRow var(--slide);
+  }
+}
+
+@keyframes showRow {
+  from {
+    opacity: 0;
+  }
+}

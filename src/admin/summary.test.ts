@@ -8,6 +8,7 @@ import {
   metricById,
   templateUse,
   withNewStars,
+  latestMeasurements,
 } from "./summary";
 
 const days = (counts: number[]) =>
@@ -129,5 +130,23 @@ describe("measurements", () => {
       { day: "2026-01-04", value: 41 },
     ]);
     expect(measurements(dailyCounts, "quality:lighthouse:landing:seo")).toEqual([]);
+  });
+});
+
+describe("latestMeasurements", () => {
+  it("takes the latest day with the series, lowest first", () => {
+    const dailyCounts: DailyCounts[] = [
+      { day: "2026-01-01", counts: { "quality:coverage:studio": 2, "quality:coverage:ui": 9 } },
+      {
+        day: "2026-01-02",
+        counts: { "quality:coverage:studio": 4, "quality:coverage:server": 98 },
+      },
+      { day: "2026-01-03", counts: { "quality:coverage": 43 } },
+    ];
+    expect(latestMeasurements(dailyCounts, "quality:coverage")).toEqual([
+      { label: "studio", count: 4 },
+      { label: "server", count: 98 },
+    ]);
+    expect(latestMeasurements(dailyCounts, "quality:stars")).toEqual([]);
   });
 });

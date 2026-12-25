@@ -57,6 +57,7 @@ html[data-theme="light"] {
   --disabled-text: color-mix(in oklab, var(--muted) 60%, var(--bg));
   /* How long a control's colors fade on hover, focus, selection and disable. Each rule lists the
      colors it fades in `transition-property`. --fade-colors has all of them. */
+  --site-header-height: 3.5rem;
   --hover-fade: 0.15s;
   --fade-colors: background-color, border-color, box-shadow, color;
   --slide: 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -96,6 +97,12 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --site-header-height: 3.75rem;
+  }
 }
 
 @layer components {

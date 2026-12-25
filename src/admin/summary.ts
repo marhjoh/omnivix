@@ -107,10 +107,18 @@ export function durationPercentile(totals: Totals, share: number): number | null
   return DURATION_BUCKETS.find((_, index) => (seen += counts[index]) >= share * total)!;
 }
 
-export function rowsOf(totals: Totals, series: string): LabeledCount[] {
+/** A bar list's row. `color` replaces the bar's blue, and `icon` is an emoji before the label. */
+export type Row = LabeledCount & { icon?: string; color?: string };
+
+export function rowsOf(
+  totals: Totals,
+  series: string,
+  extras?: (value: string) => Pick<Row, "icon" | "color">,
+): Row[] {
   return breakdown(totals, series).map(([value, count]) => ({
     label: valueLabel(series, value),
     count,
+    ...extras?.(value),
   }));
 }
 
@@ -145,6 +153,14 @@ export function withNewStars(days: DailyCounts[]): DailyCounts[] {
 }
 
 export type Measurement = { day: string; value: number };
+
+/** The values of a measured series on the latest day that has them, lowest first. */
+export function latestMeasurements(days: DailyCounts[], series: string): Row[] {
+  const rows = days
+    .map(({ counts }) => breakdown(counts, series))
+    .findLast((values) => values.length);
+  return (rows ?? []).map(([label, count]) => ({ label, count })).sort((a, b) => a.count - b.count);
+}
 
 export function measurements(days: DailyCounts[], field: string): Measurement[] {
   return days

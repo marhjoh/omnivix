@@ -1,27 +1,28 @@
 import type { ReactNode } from "react";
 import { CollapsibleSection } from "@/src/ui/CollapsibleSection";
 
+const COLUMNS = { 2: "md:grid-cols-2", 3: "md:grid-cols-2 lg:grid-cols-3" };
+
 export function Section({
   title,
+  columns,
   startsClosed,
   children,
 }: {
   title: string;
+  /** Pick the one that fills every row with the section's cards. */
+  columns: keyof typeof COLUMNS;
   startsClosed?: boolean;
   children: ReactNode;
 }) {
   return (
     <CollapsibleSection
-      title={`${title}.`}
-      titleClassName="text-3xl font-extrabold tracking-[-0.04em]"
+      title={title}
+      titleClassName="text-xl font-semibold tracking-[-0.02em]"
       startsClosed={startsClosed}
-      className="mt-10"
+      className="mt-8"
     >
-      <div className="grid gap-6 pt-6 md:grid-cols-2">{children}</div>
+      <div className={`grid gap-4 pt-5 ${COLUMNS[columns]}`}>{children}</div>
     </CollapsibleSection>
   );
-}
-
-export function Stack({ children }: { children: ReactNode }) {
-  return <div className="grid min-w-0 content-start gap-6">{children}</div>;
 }

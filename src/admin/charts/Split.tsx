@@ -21,21 +21,24 @@ export function Split({
   return (
     <Card title={title}>
       {total ? (
-        <div className="flex items-center gap-6">
+        <div className="flex flex-1 items-center gap-5">
           <Ring
-            className="size-24"
+            className="size-18"
             parts={shown.map(({ count, color }) => ({
               percent: (count / total) * 100,
               className: color,
             }))}
           />
-          <ul className="flex-1 space-y-2 text-sm">
+          {/* The share and the count line up with the bar lists' columns. */}
+          <ul className="grid flex-1 grid-cols-[auto_minmax(0,1fr)_2.5rem_auto] items-center gap-x-3 gap-y-2 text-sm">
             {shown.map(({ label, count, color }) => (
-              <li key={label} className="flex items-center gap-2.5">
+              <li key={label} className="contents">
                 <span className={`${styles.swatch} ${color}`} aria-hidden />
-                <span className="flex-1">{label}</span>
-                <span className="text-muted tabular-nums">{formatShare(count, total)}</span>
-                <span className="min-w-12 text-right tabular-nums">{formatCount(count)}</span>
+                <span>{label}</span>
+                <span className="text-right text-muted tabular-nums">
+                  {formatShare(count, total)}
+                </span>
+                <span className="min-w-10 text-right tabular-nums">{formatCount(count)}</span>
               </li>
             ))}
           </ul>

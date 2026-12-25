@@ -4,18 +4,21 @@ import { valueLabel } from "@/src/admin/labels";
 import { templateUse, type Totals } from "@/src/admin/summary";
 import { SERIES } from "@/src/analytics/series";
 
+// On phones each name gets its own line above its bars, so the bars keep their width.
+const ROW = "grid grid-cols-[minmax(0,1fr)_5rem_5.5rem] items-center sm:table-row";
+
 export function TemplateUse({ totals }: { totals: Totals }) {
   const rows = templateUse(totals);
   const max = Math.max(...rows.flatMap(({ opened, exported }) => [opened, exported]));
   const width = (count: number) => ({ width: `${(count / max) * 100}%` });
   return (
-    <Card title="Templates">
+    <Card title="Templates" className="md:col-span-2">
       {rows.length ? (
-        <table className="w-full text-sm">
-          <thead className="text-muted">
-            <tr>
+        <table className="block w-full text-sm sm:table">
+          <thead className="block text-muted sm:table-header-group">
+            <tr className={ROW}>
               <th className="sr-only">Template</th>
-              <td className="w-2/5" />
+              <td className="sm:w-1/2" />
               <th className="pb-2 pl-3 text-right font-normal whitespace-nowrap">
                 <Swatch className="bg-muted/60" /> Opened
               </th>
@@ -24,10 +27,10 @@ export function TemplateUse({ totals }: { totals: Totals }) {
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block sm:table-row-group">
             {rows.map(({ id, opened, exported }) => (
-              <tr key={id}>
-                <th className="py-1.5 pr-3 text-left font-normal">
+              <tr key={id} className={ROW}>
+                <th className="col-span-3 pt-2.5 pb-1 text-left font-normal sm:py-1.5 sm:pr-3">
                   {valueLabel(SERIES.template, id)}
                 </th>
                 <td>

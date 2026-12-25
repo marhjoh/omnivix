@@ -1,10 +1,11 @@
 import { AreaChart } from "@/src/admin/charts/AreaChart";
+import { BarList } from "@/src/admin/charts/BarList";
 import { Card, NotMeasured } from "@/src/admin/charts/Card";
 import { formatCount } from "@/src/admin/charts/format";
 import { Ring } from "@/src/admin/charts/Ring";
 import { Trend } from "@/src/admin/charts/Trend";
-import { Section, Stack } from "@/src/admin/sections/Section";
-import { measurements } from "@/src/admin/summary";
+import { Section } from "@/src/admin/sections/Section";
+import { latestMeasurements, measurements, type Measurement } from "@/src/admin/summary";
 import styles from "@/src/admin/charts/charts.module.css";
 import type { DailyCounts } from "@/src/analytics/counters";
 import {
@@ -15,53 +16,72 @@ import {
   STARS_FIELD,
 } from "@/src/analytics/quality";
 
+const percent = (value: number) => `${Math.round(value * 10) / 10}%`;
+
 export function ProjectSection({ days }: { days: DailyCounts[] }) {
   return (
-    <Section title="Project" startsClosed>
-      <Stack>
-        <Stars days={days} />
-        <Coverage days={days} />
-      </Stack>
+    <Section title="Project" columns={2} startsClosed>
+      {/* The New stars tile already shows the change. */}
+      <OverTime title="GitHub stars" points={measurements(days, STARS_FIELD)} />
+      <OverTime
+        title="Test coverage"
+        points={measurements(days, COVERAGE_FIELD)}
+        format={percent}
+        changeUnit="pts"
+      />
       <Lighthouse days={days} />
+      {/* Least covered first, to show where the tests are missing. */}
+      <BarList
+        title="Test coverage by folder"
+        rows={latestMeasurements(days, COVERAGE_FIELD)}
+        max={100}
+        format={percent}
+        rowsShown={7}
+        empty={<NotMeasured />}
+      />
     </Section>
   );
 }
 
-function Stars({ days }: { days: DailyCounts[] }) {
-  const points = measurements(days, STARS_FIELD);
-  return (
-    <Card title="GitHub stars">
-      {points.length ? (
-        <div className="space-y-3">
-          <p className="text-3xl font-semibold">{formatCount(points.at(-1)!.value)}</p>
-          {points.length > 1 && <AreaChart points={points} />}
-        </div>
-      ) : (
-        <NotMeasured />
-      )}
-    </Card>
-  );
-}
-
-function Coverage({ days }: { days: DailyCounts[] }) {
-  const points = measurements(days, COVERAGE_FIELD);
+/** A measurement's latest value and its curve. */
+function OverTime({
+  title,
+  points,
+  format = formatCount,
+  changeUnit,
+}: {
+  title: string;
+  points: Measurement[];
+  format?: (value: number) => string;
+  /** Shows the change over the period beside the title, in this unit. */
+  changeUnit?: string;
+}) {
   const latest = points.at(-1)?.value;
   return (
-    <Card title="Test coverage">
-      {latest === undefined ? (
-        <NotMeasured />
-      ) : (
-        <div className="flex items-center gap-6">
-          <Ring className="size-24" parts={[{ percent: latest, className: styles.color1 }]}>
-            <span className="text-lg font-semibold">{latest}%</span>
-          </Ring>
+    <Card
+      title={title}
+      aside={
+        changeUnit !== undefined &&
+        latest !== undefined && (
           <Trend
             change={{
               difference: Math.round((latest - points[0].value) * 10) / 10,
               percent: null,
             }}
+            unit={changeUnit}
           />
-        </div>
+        )
+      }
+    >
+      {latest === undefined ? (
+        <NotMeasured />
+      ) : (
+        <>
+          <p className="text-3xl font-semibold tabular-nums">{format(latest)}</p>
+          {points.length > 1 && (
+            <AreaChart points={points} format={format} className="mt-3 min-h-24 flex-1" />
+          )}
+        </>
       )}
     </Card>
   );
@@ -96,12 +116,12 @@ function Lighthouse({ days }: { days: DailyCounts[] }) {
     }))
     .filter(({ scores }) => scores.length);
   return (
-    <Card title="Lighthouse on a phone">
+    <Card title="Lighthouse (Phone)">
       {pages.length ? (
         <div className="space-y-6">
           {pages.map(({ page, scores }) => (
             <div key={page}>
-              <h4 className="mb-3 text-sm text-muted">{PAGE_LABELS[page]}</h4>
+              <h4 className="mb-3 text-sm font-medium">{PAGE_LABELS[page]}</h4>
               <ul className="grid grid-cols-4 gap-2">
                 {scores.map(({ category, score }) => (
                   <li key={category} className="flex flex-col items-center gap-2 text-center">
