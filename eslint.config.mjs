@@ -48,7 +48,7 @@ const SRC_IMPORTS = {
     "settings",
     "export/request.ts",
   ],
-  admin: ["lib", "server", "banner", "templates", "analytics", "api/apiError.ts"],
+  admin: ["lib", "ui", "server", "banner", "templates", "analytics", "api/apiError.ts"],
   landing: ["lib", "ui", "icons", "images", "github", "banner", "templates", "settings"],
   "error-pages": ["lib", "ui", "banner", "site"],
 };

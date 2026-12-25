@@ -1,36 +1,22 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { ArrowDown, ArrowUp, Download, TrendingDown, TrendingUp } from "lucide-react";
-import { breakdown, SERIES } from "@/src/analytics/series";
-import { sumCounts, visitorsField, type DailyCounts } from "@/src/analytics/counters";
+import { Download } from "lucide-react";
+import { sumCounts, type DailyCounts } from "@/src/analytics/counters";
 import { ADMIN_PERIODS, type AdminPeriod } from "@/src/admin/period";
-import {
-  changeOf,
-  chartPoints,
-  durationPercentile,
-  measurementRange,
-  METRICS,
-  NEW_STARS_FIELD,
-  type Change,
-  type Metric,
-} from "@/src/admin/summary";
-import {
-  COVERAGE_FIELD,
-  STARS_FIELD,
-  LIGHTHOUSE_CATEGORIES,
-  LIGHTHOUSE_PAGES,
-  lighthouseField,
-} from "@/src/analytics/quality";
-import { valueLabel } from "@/src/admin/labels";
-import { MetricChart } from "@/src/admin/MetricChart";
+import { changeOf, chartPoints, METRICS, type Metric } from "@/src/admin/summary";
+import { Card } from "@/src/admin/charts/Card";
+import { formatCount } from "@/src/admin/charts/format";
+import { MetricChart } from "@/src/admin/charts/MetricChart";
+import { Trend } from "@/src/admin/charts/Trend";
+import { AgentsSection } from "@/src/admin/sections/AgentsSection";
+import { DesignSection } from "@/src/admin/sections/DesignSection";
+import { ExportsSection } from "@/src/admin/sections/ExportsSection";
+import { ProblemsSection } from "@/src/admin/sections/ProblemsSection";
+import { ProjectSection } from "@/src/admin/sections/ProjectSection";
+import { VisitsSection } from "@/src/admin/sections/VisitsSection";
 import styles from "@/src/admin/admin.module.css";
 
 function adminHref(period: AdminPeriod, metric: Metric) {
   return `/admin?days=${period}&metric=${metric.id}`;
-}
-
-function formatCount(count: number): string {
-  return count.toLocaleString("en-US");
 }
 
 export function AdminDashboard({
@@ -48,16 +34,20 @@ export function AdminDashboard({
   return (
     <main className="flex-1 bg-bg px-4 pt-12 pb-20 text-text sm:pt-16">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 className="gradient-text text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
-              Analytics.
-            </h1>
-            <p className="mt-2 text-sm text-muted">
-              Data from the {environment} environment. Trends compare with the {period} days before,
-              without today.
-            </p>
-          </div>
+        <h1 className="gradient-text text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
+          Analytics.
+        </h1>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border border-border bg-surface p-4">
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt className="text-xs text-muted">Environment</dt>
+              <dd className="mt-0.5 font-medium capitalize">{environment}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Trends compare with</dt>
+              <dd className="mt-0.5 font-medium">{period} days before, without today</dd>
+            </div>
+          </dl>
           <div className="flex flex-wrap gap-2">
             <nav aria-label="Period" className="flex flex-wrap gap-2">
               {ADMIN_PERIODS.map((days) => (
@@ -78,7 +68,7 @@ export function AdminDashboard({
               </a>
             )}
           </div>
-        </header>
+        </div>
         {dailyCounts ? (
           <Analytics period={period} metric={metric} dailyCounts={dailyCounts} />
         ) : (
@@ -107,15 +97,11 @@ function Analytics({
   // Today is only partly over, so the trend leaves out the last day of both periods.
   const fullDays = sumCounts(current.slice(0, -1));
   const fullDaysBefore = sumCounts(previous.slice(0, -1));
-  const { points, daysPerPoint } = chartPoints(current, previous, metric.field);
-  const coverage = measurementRange(current, COVERAGE_FIELD);
+  const { points, daysPerPoint } = chartPoints(current, previous, metric.count);
 
   return (
     <>
-      <nav
-        aria-label="Chart"
-        className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
-      >
+      <nav aria-label="Chart" className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {METRICS.map((tile) => (
           <Link
             key={tile.id}
@@ -127,10 +113,11 @@ function Analytics({
             <span className="block text-sm text-muted">{tile.label}</span>
             <span className="mt-1 flex items-center justify-between gap-2">
               <span className="text-3xl font-semibold tabular-nums">
-                {formatCount(totals[tile.field] ?? 0)}
+                {formatCount(tile.count(totals))}
               </span>
               <Trend
-                change={changeOf(fullDays[tile.field] ?? 0, fullDaysBefore[tile.field] ?? 0)}
+                change={changeOf(tile.count(fullDays), tile.count(fullDaysBefore))}
+                lowerIsBetter={"lowerIsBetter" in tile}
               />
             </span>
           </Link>
@@ -141,334 +128,12 @@ function Analytics({
         <MetricChart label={metric.label} points={points} daysPerPoint={daysPerPoint} />
       </Card>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <Funnel totals={totals} />
-        <ExportTime totals={totals} />
-      </div>
-
-      <Section title="Visits">
-        <Breakdown title="Entry pages" totals={totals} series={SERIES.page} />
-        <Breakdown title="Sources" totals={totals} series={SERIES.referrer} />
-        <Breakdown title="Countries" totals={totals} series={SERIES.country} />
-        <Breakdown title="Devices" totals={totals} series={SERIES.device} />
-        <Breakdown title="Browsers" totals={totals} series={SERIES.browser} />
-      </Section>
-
-      <Section
-        title="Exports"
-        note="Image URLs only count fresh renders, not copies the CDN served."
-      >
-        <Breakdown title="Export method" totals={totals} series={SERIES.source} />
-        <Breakdown title="Templates" totals={totals} series={SERIES.template} />
-        <Breakdown title="Formats" totals={totals} series={SERIES.format} />
-        <Breakdown title="Backgrounds" totals={totals} series={SERIES.background} />
-        <Breakdown title="Credit" totals={totals} series={SERIES.credit} />
-        <Breakdown title="Grid colors" totals={totals} series={SERIES.gridColors} />
-        <Breakdown title="App theme" totals={totals} series={SERIES.uiTheme} />
-        <Breakdown title="File types" totals={totals} series={SERIES.fileType} />
-      </Section>
-
-      <Section
-        title="AI agents"
-        note="Requests for llms.txt, by who sent them. Page views leave bots out."
-      >
-        <Breakdown title="llms.txt readers" totals={totals} series={SERIES.llmsReader} />
-      </Section>
-
-      <Section title="Problems">
-        <Breakdown title="Limit hits" totals={totals} series={SERIES.limits} />
-        <Card title="Failure messages">
-          <FailureMessages rows={breakdown(totals, SERIES.failureMessage)} />
-        </Card>
-      </Section>
-
-      <Section title="Project">
-        <div className="grid grid-cols-2 content-start gap-3">
-          <MeasurementTile
-            label="GitHub stars"
-            value={measurementRange(current, STARS_FIELD)?.last.value}
-            change={totals[NEW_STARS_FIELD] ?? 0}
-            format={formatCount}
-          />
-          <MeasurementTile
-            label="Test coverage"
-            value={coverage?.last.value}
-            change={coverage ? coverage.last.value - coverage.first.value : 0}
-            unit="points"
-            format={(percent) => `${percent}%`}
-          />
-        </div>
-        <Lighthouse current={current} />
-      </Section>
+      <VisitsSection totals={totals} />
+      <ExportsSection totals={totals} />
+      <DesignSection totals={totals} />
+      <ProblemsSection totals={totals} />
+      <AgentsSection totals={totals} />
+      <ProjectSection days={current} />
     </>
-  );
-}
-
-/** Nothing when it's the same as in the period before. */
-function Trend({ change: { difference, percent } }: { change: Change }) {
-  if (!difference) return null;
-  const Icon = difference > 0 ? TrendingUp : TrendingDown;
-  // A change under 0.5% rounds to 0%, so the difference says more.
-  const amount = percent ? `${Math.abs(percent)}%` : formatCount(Math.abs(difference));
-  return (
-    <span className="flex items-center gap-1 text-sm text-muted tabular-nums">
-      <Icon size={16} aria-hidden />
-      <span className="sr-only">{difference > 0 ? "Up" : "Down"}</span>
-      {amount}
-    </span>
-  );
-}
-
-function ArrowLine({ up, children }: { up: boolean; children: ReactNode }) {
-  const Arrow = up ? ArrowUp : ArrowDown;
-  return (
-    <span className="mt-1 flex items-start gap-1 text-xs text-muted">
-      <Arrow size={12} className="mt-0.5 shrink-0" aria-hidden />
-      <span>
-        <span className="sr-only">{up ? "Up " : "Down "}</span>
-        {children}
-      </span>
-    </span>
-  );
-}
-
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <section className="mt-14">
-      <h2 className="gradient-text text-3xl font-extrabold tracking-[-0.04em]">{title}.</h2>
-      {note && <p className="mt-1 text-sm text-muted">{note}</p>}
-      <div className="mt-5 grid gap-6 md:grid-cols-2">{children}</div>
-    </section>
-  );
-}
-
-function Card({
-  title,
-  className = "",
-  children,
-}: {
-  title?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`rounded-xl border border-border bg-surface p-5 ${className}`}>
-      {title && <h3 className="mb-4 text-base font-semibold">{title}</h3>}
-      {children}
-    </section>
-  );
-}
-
-function BarRow({
-  label,
-  count,
-  max,
-  note,
-}: {
-  label: string;
-  count: number;
-  max: number;
-  note?: string;
-}) {
-  return (
-    <li className="grid grid-cols-[minmax(0,2fr)_minmax(3rem,3fr)_auto] items-center gap-3">
-      <span className="text-sm wrap-break-word">{label}</span>
-      <span className="h-2 rounded-r-sm bg-surface-2">
-        <span
-          className="block h-full rounded-r-sm bg-accent"
-          style={{ width: `${max ? (count / max) * 100 : 0}%` }}
-        />
-      </span>
-      <span className="text-right text-sm tabular-nums">
-        {formatCount(count)}
-        {note && <span className="ml-1.5 text-xs text-muted">{note}</span>}
-      </span>
-    </li>
-  );
-}
-
-function Breakdown({
-  title,
-  totals,
-  series,
-}: {
-  title: string;
-  totals: Record<string, number>;
-  series: string;
-}) {
-  const rows = breakdown(totals, series);
-  const max = Math.max(0, ...rows.map(([, count]) => count));
-  return (
-    <Card title={title}>
-      {rows.length ? (
-        <ul className="space-y-2">
-          {rows.map(([value, count]) => (
-            <BarRow key={value} label={valueLabel(series, value)} count={count} max={max} />
-          ))}
-        </ul>
-      ) : (
-        <Empty />
-      )}
-    </Card>
-  );
-}
-
-function Empty() {
-  return <p className="text-sm text-muted">None in this period.</p>;
-}
-
-function Funnel({ totals }: { totals: Record<string, number> }) {
-  const steps = [
-    { label: "Visited", count: totals[visitorsField("site")] ?? 0 },
-    { label: "Opened the studio", count: totals[visitorsField("studio")] ?? 0 },
-    { label: "Downloaded or copied", count: totals[visitorsField("export")] ?? 0 },
-  ];
-  const visitors = steps[0].count;
-  return (
-    <Card title="From visit to export">
-      {visitors ? (
-        <ul className="space-y-2">
-          {steps.map(({ label, count }) => (
-            <BarRow
-              key={label}
-              label={label}
-              count={count}
-              max={visitors}
-              note={`${Math.round((count / visitors) * 100)}%`}
-            />
-          ))}
-        </ul>
-      ) : (
-        <Empty />
-      )}
-    </Card>
-  );
-}
-
-function ExportTime({ totals }: { totals: Record<string, number> }) {
-  const median = durationPercentile(totals, 0.5);
-  return (
-    <Card title="Export time">
-      {median === null ? (
-        <Empty />
-      ) : (
-        <p className="text-sm">
-          Half take <strong className="tabular-nums">{median} s</strong> or less, and 95% take{" "}
-          <strong className="tabular-nums">{durationPercentile(totals, 0.95)} s</strong> or less.
-        </p>
-      )}
-    </Card>
-  );
-}
-
-function FailureMessages({ rows }: { rows: [string, number][] }) {
-  if (!rows.length) return <Empty />;
-  return (
-    <table className="w-full text-left text-sm">
-      <thead className="text-muted">
-        <tr>
-          <th className="pb-2 font-normal">Message</th>
-          <th className="pb-2 text-right font-normal">Count</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([message, count]) => (
-          <tr key={message} className="border-t border-divider">
-            <td className="py-2 pr-4 font-mono text-xs wrap-anywhere">{message}</td>
-            <td className="py-2 text-right tabular-nums">{formatCount(count)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** Like the tiles above the chart, for a value that's measured instead of counted. */
-function MeasurementTile({
-  label,
-  value,
-  change,
-  unit,
-  format,
-}: {
-  label: string;
-  value: number | undefined;
-  change: number;
-  /** What the change is counted in, when it isn't the same as the value. */
-  unit?: string;
-  format: (value: number) => string;
-}) {
-  const amount = Math.round(Math.abs(change) * 10) / 10;
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <span className="block text-sm text-muted">{label}</span>
-      {value === undefined ? (
-        <span className="mt-1 block text-xs text-muted">Not measured in this period</span>
-      ) : (
-        <>
-          <span className="mt-1 block text-3xl font-semibold tabular-nums">{format(value)}</span>
-          {amount ? (
-            <ArrowLine up={change > 0}>
-              {formatCount(amount)} {unit} in this period
-            </ArrowLine>
-          ) : (
-            <span className="mt-1 block text-xs text-muted">No change in this period</span>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-const PAGE_LABELS: Record<keyof typeof LIGHTHOUSE_PAGES, string> = {
-  landing: "Landing page",
-  studio: "Studio",
-};
-
-const CATEGORY_LABELS: Record<(typeof LIGHTHOUSE_CATEGORIES)[number], string> = {
-  performance: "Performance",
-  accessibility: "Accessibility",
-  "best-practices": "Best practices",
-  seo: "SEO",
-};
-
-function Lighthouse({ current }: { current: DailyCounts[] }) {
-  const pages = Object.keys(LIGHTHOUSE_PAGES) as (keyof typeof LIGHTHOUSE_PAGES)[];
-  const latest = (page: string, category: string) =>
-    measurementRange(current, lighthouseField(page, category))?.last;
-  const measured = pages.flatMap((page) =>
-    LIGHTHOUSE_CATEGORIES.map((category) => latest(page, category)),
-  );
-  return (
-    <Card title="Lighthouse on a phone">
-      {measured.some(Boolean) ? (
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted">
-            <tr>
-              <th className="pb-2 font-normal">Score</th>
-              {pages.map((page) => (
-                <th key={page} className="pb-2 text-right font-normal">
-                  {PAGE_LABELS[page]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {LIGHTHOUSE_CATEGORIES.map((category) => (
-              <tr key={category} className="border-t border-divider">
-                <td className="py-2">{CATEGORY_LABELS[category]}</td>
-                {pages.map((page) => (
-                  <td key={page} className="py-2 text-right tabular-nums">
-                    {latest(page, category)?.value ?? "–"}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="text-sm text-muted">Not measured in this period.</p>
-      )}
-    </Card>
   );
 }

@@ -9,7 +9,7 @@ import { DAY_MS } from "@/src/lib/time";
  * Unique visitors are counted per day for each step: anyone on the site, those who opened the
  * studio, and those who downloaded or copied a banner. `readCounts` adds them as `visitors:<step>`.
  */
-const VISITOR_STEPS = ["site", "studio", "export"] as const;
+export const VISITOR_STEPS = ["site", "studio", "export"] as const;
 
 export type VisitorStep = (typeof VISITOR_STEPS)[number];
 
@@ -47,7 +47,10 @@ export function visitorId(request: Request): string {
  * toward today's unique visitors for the given steps. Without a store nothing is counted, and a
  * failing store is only logged.
  */
-export function countEvent(fields: string[], visitor?: { id: string; steps: VisitorStep[] }): void {
+export function countEvent(
+  fields: string[],
+  visitor?: { id: string; steps: readonly VisitorStep[] },
+): void {
   const redis = redisFromEnv();
   if (!redis) return;
   after(async () => {

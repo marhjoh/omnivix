@@ -9,12 +9,11 @@ import { FILE_TYPE_DETAILS } from "@/src/images/fileTypes";
 import { ExportTimedOut } from "@/src/export/errors";
 import { getFeed } from "@/src/feeds/client";
 import type { TimedLimit } from "@/src/api/apiError";
-import { errorResponse, tooManyRequests } from "@/src/api/errorResponses";
+import { errorResponse, githubUserNotFound, tooManyRequests } from "@/src/api/errorResponses";
 import { githubErrorResponses } from "@/src/github/githubRoute";
-import { countLimitHit } from "@/src/analytics/series";
 import { usernameOf } from "@/src/templates/githubSettings";
-import { countEvent, visitorId } from "@/src/analytics/counters";
-import { failureFields } from "@/src/analytics/series";
+import { countEvent, visitorId, VISITOR_STEPS } from "@/src/analytics/counters";
+import { countLimitHit, countRefused, failureFields } from "@/src/analytics/series";
 import { exportFields, type ExportSource } from "@/src/export/exportFields";
 
 /** The token holds all the settings, and proxies refuse very long URLs. */
@@ -67,11 +66,13 @@ export async function renderBanner(
     headers: Record<string, string>;
   },
 ): Promise<Response> {
+  const username = usernameOf(banner.settings);
   const planned = withImagePaths(banner);
   if (
     renderUrl(request, planned.templateId, createExportToken(planned)).length >
     MAX_RENDER_URL_LENGTH
   ) {
+    countRefused("too-long");
     return errorResponse("Banner settings are too long to export. Shorten the text.", 413);
   }
   const resetAt = await limitedUntil();
@@ -96,11 +97,12 @@ export async function renderBanner(
         images,
       });
       const seconds = (performance.now() - startedAt) / 1000;
-      // Image URLs come through GitHub's image proxy, not from a visitor.
-      countEvent(
-        exportFields(source, payload, seconds),
-        source === "download" ? { id: visitorId(request), steps: ["export"] } : undefined,
-      );
+      // Counts the earlier steps again, since the studio may have been opened the day before.
+      const visitor =
+        source === "download" || source === "copy"
+          ? { id: visitorId(request), steps: VISITOR_STEPS }
+          : undefined;
+      countEvent(exportFields(source, payload, seconds), visitor);
       return new NextResponse(new Uint8Array(image), {
         headers: { "Content-Type": FILE_TYPE_DETAILS[payload.fileType].contentType, ...headers },
       });
@@ -110,10 +112,20 @@ export async function renderBanner(
         orElse: () => Effect.fail(new ExportTimedOut()),
       }),
       Effect.catchTags({
-        UnusableImage: ({ message }) => Effect.succeed(errorResponse(message, 400)),
-        FeedUnreadable: ({ message }) => Effect.succeed(errorResponse(message, 422)),
+        UnusableImage: ({ message }) => {
+          countRefused("image");
+          return Effect.succeed(errorResponse(message, 400));
+        },
+        FeedUnreadable: ({ message }) => {
+          countRefused("feed");
+          return Effect.succeed(errorResponse(message, 422));
+        },
         // The render page loads the GitHub data and reports these problems.
-        ...githubErrorResponses(usernameOf(banner.settings), countLimitHit),
+        ...githubErrorResponses(username, countLimitHit),
+        GithubUserNotFound: () => {
+          countRefused("github-user");
+          return Effect.succeed(githubUserNotFound(username));
+        },
       }),
       Effect.catchCause((cause) =>
         Effect.sync(() => {

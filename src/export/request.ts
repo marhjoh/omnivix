@@ -3,6 +3,11 @@ import type { Theme } from "@/src/theme/theme";
 import type { FileType, PixelRatio } from "@/src/images/fileTypes";
 import type { BannerSettings, TemplateId } from "@/src/templates/types";
 
+/** Lets the analytics tell the studio's copies from its downloads. */
+export const EXPORT_KIND_HEADER = "x-omnivix-export";
+
+export type ExportKind = "download" | "copy";
+
 /**
  * The export API's request body. The studio sends the same shape (src/studio/export/useBannerExport.ts).
  */

@@ -2,19 +2,17 @@ import { useTransition } from "react";
 import { FILE_TYPE_DETAILS } from "@/src/images/fileTypes";
 import { BANNER_FORMATS, fileTypesOf, pixelRatioFor } from "@/src/banner/formats";
 import { DOWNLOAD_FILE_TYPE_DETAILS, type DownloadFileType } from "@/src/banner/downloadFileTypes";
-import type { ExportRequest } from "@/src/export/request";
+import { EXPORT_KIND_HEADER, type ExportKind, type ExportRequest } from "@/src/export/request";
 import { EXPORT_LIMIT_MESSAGE, limitMessage } from "@/src/api/limitMessages";
 import { readApiError } from "@/src/api/apiError";
 
-export type ExportKind = "download" | "copy";
-
 /** Exports the banner. Thrown errors have a message that can be shown to the user as is. */
-async function exportBanner(request: ExportRequest): Promise<Blob> {
+async function exportBanner(request: ExportRequest, kind: ExportKind): Promise<Blob> {
   let response: Response;
   try {
     response = await fetch("/api/export", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", [EXPORT_KIND_HEADER]: kind },
       body: JSON.stringify(request),
     });
   } catch {
@@ -66,7 +64,7 @@ export function useBannerExport({
     const { extension } = FILE_TYPE_DETAILS[DOWNLOAD_FILE_TYPE_DETAILS[fileType].file];
     startDownload(async () => {
       try {
-        const blob = await exportBanner(requestAs(fileType));
+        const blob = await exportBanner(requestAs(fileType), "download");
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
@@ -99,7 +97,10 @@ export function useBannerExport({
     // that resolves when the export is done. The action runs synchronously up to its first await,
     // which keeps the write inside the click.
     startCopy(async () => {
-      const png = exportBanner(requestAs(fileType === "transparent" ? "transparent" : "png"));
+      const png = exportBanner(
+        requestAs(fileType === "transparent" ? "transparent" : "png"),
+        "copy",
+      );
       try {
         await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
         showSuccess("Banner copied to the clipboard.");

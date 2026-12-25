@@ -27,7 +27,7 @@ import { ResetButton } from "@/src/studio/fields/ResetButton";
 import { AppearancePicker } from "@/src/studio/sidebar/AppearancePicker";
 import { GridColorsPicker } from "@/src/studio/sidebar/GridColorsPicker";
 import { PlatformPicker } from "@/src/studio/sidebar/PlatformPicker";
-import { SettingsSection } from "@/src/studio/sidebar/SettingsSection";
+import { CollapsibleSection } from "@/src/ui/CollapsibleSection";
 import { ShowList } from "@/src/studio/sidebar/ShowList";
 import type { BannerBackground } from "@/src/banner/background";
 import {
@@ -368,19 +368,26 @@ export function ControlSidebar({
         if (group.title === PROFILE_GROUP && !profile) return null;
         const toggles = group.fields.filter((field) => field.type === "toggle");
         return (
-          <SettingsSection key={group.title} title={group.title} startsClosed={group.startsClosed}>
-            {group.title === PROFILE_GROUP && profile && <UsernameField {...profile} />}
-            {group.title === STYLE_GROUP && <AppearancePicker />}
-            {group.fields.filter((field) => field.type !== "toggle").map(renderField)}
-            {toggles.length > 0 && (
-              <ShowList
-                fields={toggles}
-                settings={settings}
-                disabledFields={disabledFields}
-                onChange={onChange}
-              />
-            )}
-          </SettingsSection>
+          <CollapsibleSection
+            key={group.title}
+            title={group.title}
+            titleClassName="text-lg font-bold tracking-tight text-text"
+            startsClosed={group.startsClosed}
+          >
+            <div className="space-y-4 pt-4">
+              {group.title === PROFILE_GROUP && profile && <UsernameField {...profile} />}
+              {group.title === STYLE_GROUP && <AppearancePicker />}
+              {group.fields.filter((field) => field.type !== "toggle").map(renderField)}
+              {toggles.length > 0 && (
+                <ShowList
+                  fields={toggles}
+                  settings={settings}
+                  disabledFields={disabledFields}
+                  onChange={onChange}
+                />
+              )}
+            </div>
+          </CollapsibleSection>
         );
       })}
     </div>
