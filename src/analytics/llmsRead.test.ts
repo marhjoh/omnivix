@@ -43,6 +43,18 @@ describe("countLlmsRead", () => {
     ).toEqual(["llms:reader:HeadlessChrome"]);
   });
 
+  it("names an agent that looks like a browser by the site it signs with", () => {
+    countLlmsRead(
+      new NextRequest("https://omnivix.app/llms.txt", {
+        headers: {
+          "user-agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
+          "signature-agent": '"https://chatgpt.com"',
+        },
+      }),
+    );
+    expect(countEvent).toHaveBeenCalledWith(["llms:reader:chatgpt.com"]);
+  });
+
   it("counts a browser as Browser", () => {
     expect(
       read(

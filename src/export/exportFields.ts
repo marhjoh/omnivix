@@ -5,8 +5,11 @@ import { isDataUrl, isHttpsUrl } from "@/src/images/imageSource";
 import { DEFAULT_THEME } from "@/src/theme/theme";
 import { DURATION_BUCKETS, SERIES } from "@/src/analytics/series";
 
-/** Download and copy use the export API. Image URLs only count renders the CDN didn't serve. */
-export type ExportSource = "download" | "image-url";
+/**
+ * Download and copy are the studio's buttons, and "api" is any other caller of the export API.
+ * Image URLs only count renders the CDN didn't serve.
+ */
+export type ExportSource = "download" | "copy" | "api" | "image-url";
 
 function durationBucket(seconds: number): number {
   return DURATION_BUCKETS.find((bound) => seconds <= bound) ?? DURATION_BUCKETS.at(-1)!;
@@ -30,11 +33,14 @@ export function exportFields(
     `${SERIES.source}:${source}`,
     `${SERIES.template}:${templateId}`,
     `${SERIES.format}:${format}`,
-    `${SERIES.fileType}:${transparent ? "transparent" : fileType}`,
     `${SERIES.uiTheme}:${uiTheme ?? DEFAULT_THEME}`,
     `${SERIES.background}:${backgroundKind(settings.backgroundImage)}`,
     `${SERIES.credit}:${settings.creditStyle}`,
   ];
+  // A copy is always a PNG, so it says nothing about which file type people pick.
+  if (source !== "copy") {
+    fields.push(`${SERIES.fileType}:${transparent ? "transparent" : fileType}`);
+  }
   // Only the templates with a contribution grid have grid colors.
   if ("gridColors" in settings) fields.push(`${SERIES.gridColors}:${settings.gridColors}`);
   return fields;

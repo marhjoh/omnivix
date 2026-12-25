@@ -16,7 +16,7 @@ import { useDisclosure } from "@/src/ui/overlays/useDisclosure";
 import { TileGroup } from "@/src/studio/fields/TileGroup";
 import { EmbedLinks } from "@/src/studio/export/EmbedLinks";
 import { PanelAction, PanelActionGroup } from "@/src/studio/export/PanelAction";
-import type { ExportKind } from "@/src/studio/export/useBannerExport";
+import type { ExportKind } from "@/src/export/request";
 import type { BannerSettings, TemplateId } from "@/src/templates/types";
 import type { Theme } from "@/src/theme/theme";
 import controls from "@/src/studio/controls.module.css";

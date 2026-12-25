@@ -52,6 +52,7 @@ describe("countPageView", () => {
         "views:country:NO",
         "views:device:mobile",
         "views:browser:Mobile Safari",
+        "opened:github",
       ],
       { id: expect.any(String), steps: ["site", "studio"] },
     );
@@ -83,6 +84,30 @@ describe("countPageView", () => {
     expect(countEvent.mock.calls[0][1].steps).toEqual(["site", "studio"]);
   });
 
+  it("counts a template switch in the studio as opened, not as a page view", () => {
+    countPageView(
+      visit("https://omnivix.app/studio/quote", inApp("https://omnivix.app/studio/github")),
+    );
+    expect(countEvent.mock.calls).toEqual([[["opened:quote"]]]);
+  });
+
+  it.each([
+    ["Googlebot", { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" }],
+    ["chatgpt.com", { "signature-agent": '"https://chatgpt.com"' }],
+  ])("counts a page opened by %s as an agent only", (name, headers) => {
+    countPageView(visit("https://omnivix.app/", headers));
+    expect(countEvent.mock.calls).toEqual([[[`agents:${name}`]]]);
+  });
+
+  it("counts a client without a browser's headers as an agent", () => {
+    countPageView(
+      new NextRequest("https://omnivix.app/studio/quote", {
+        headers: { "user-agent": "Claude-User (claude-code/2.1; +https://support.anthropic.com/)" },
+      }),
+    );
+    expect(countEvent.mock.calls).toEqual([[["agents:Claude-User"]]]);
+  });
+
   it("gives a visitor the same id all day without storing the IP", () => {
     countPageView(visit("https://omnivix.app/"));
     countPageView(visit("https://omnivix.app/studio/quote"));
@@ -95,8 +120,8 @@ describe("countPageView", () => {
 
   it.each([
     [
-      "a template switch in the studio",
-      visit("https://omnivix.app/studio/quote", inApp("https://omnivix.app/studio/github")),
+      "a refresh of the same template",
+      visit("https://omnivix.app/studio/quote", inApp("https://omnivix.app/studio/quote")),
     ],
     [
       "the landing page opened inside the app",
@@ -109,8 +134,9 @@ describe("countPageView", () => {
       visit("https://omnivix.app/", { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" }),
     ],
     [
-      "a bot",
-      visit("https://omnivix.app/", {
+      "a bot's background request",
+      visit("https://omnivix.app/studio/quote", {
+        ...inApp("https://omnivix.app/"),
         "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)",
       }),
     ],
@@ -123,10 +149,6 @@ describe("countPageView", () => {
     [
       "a Lighthouse run",
       visit("https://omnivix.app/", { "user-agent": `${BROWSER} Chrome-Lighthouse` }),
-    ],
-    [
-      "an AI agent that signs its requests",
-      visit("https://omnivix.app/", { "signature-agent": '"https://chatgpt.com"' }),
     ],
   ])("skips %s", (_, request) => {
     countPageView(request);

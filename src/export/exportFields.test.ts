@@ -21,10 +21,10 @@ describe("exportFields", () => {
       "exports:source:download",
       "exports:template:contribution",
       "exports:size:wide",
-      "exports:format:png",
       "exports:ui-theme:light",
       "exports:background:seoul",
       "exports:credit:none",
+      "exports:format:png",
       "exports:grid-colors:sunset",
     ]);
   });
@@ -43,6 +43,12 @@ describe("exportFields", () => {
     expect(fields).toContain("exports:ui-theme:dark");
     expect(fields).toContain("exports:seconds:45");
     expect(fields.some((field) => field.startsWith("exports:grid-colors"))).toBe(false);
+  });
+
+  it("leaves a copy out of the file types", () => {
+    const fields = exportFields("copy", banner, 7);
+    expect(fields).toContain("exports:source:copy");
+    expect(fields.some((field) => field.startsWith("exports:format"))).toBe(false);
   });
 
   it("counts a transparent PNG as its own file type", () => {

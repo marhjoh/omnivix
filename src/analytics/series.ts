@@ -12,6 +12,7 @@ export const SERIES = {
   country: "views:country",
   device: "views:device",
   browser: "views:browser",
+  opened: "opened",
   exports: "exports",
   source: "exports:source",
   template: "exports:template",
@@ -25,7 +26,9 @@ export const SERIES = {
   limits: "limits",
   failures: "failures",
   failureMessage: "failures:message",
+  refused: "refused",
   llmsReader: "llms:reader",
+  agentVisit: "agents",
 } as const;
 
 const MAX_MESSAGE_LENGTH = 120;
@@ -43,6 +46,13 @@ function limitFields(limit: TimedLimit): string[] {
 /** Counts a 429 for the admin dashboard, by the limit that was hit. */
 export function countLimitHit(limit: TimedLimit): void {
   countEvent(limitFields(limit));
+}
+
+/** Limits are counted on their own (`countLimitHit`). */
+export type RefusalReason = "invalid" | "image" | "github-user" | "feed" | "too-long";
+
+export function countRefused(reason: RefusalReason): void {
+  countEvent([`${SERIES.refused}:${reason}`]);
 }
 
 export function failureFields(message: string): string[] {

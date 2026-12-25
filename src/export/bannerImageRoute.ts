@@ -7,6 +7,7 @@ import { PIXEL_RATIOS, IMAGE_URL_PIXEL_RATIO } from "@/src/images/fileTypes";
 import { parseLinkSettings } from "@/src/settings/parseLinkSettings";
 import { bannerImageLimit } from "@/src/server/requestLimits";
 import { errorResponse } from "@/src/api/errorResponses";
+import { countRefused } from "@/src/analytics/series";
 import { usernameOf } from "@/src/templates/githubSettings";
 import { isOneOf } from "@/src/lib/isOneOf";
 import { BANNER_FORMATS, pixelRatioFor, type BannerFormatId } from "@/src/banner/formats";
@@ -68,6 +69,7 @@ async function bannerImage(request: NextRequest, file: string): Promise<Response
         : undefined,
   });
   if (!parsed.ok) {
+    countRefused("invalid");
     return errorResponse("Couldn't make this banner. Check the settings in the URL.", 400, {
       issues: parsed.issues,
     });

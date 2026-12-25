@@ -2,6 +2,7 @@ import "server-only";
 import { userAgent, type NextRequest } from "next/server";
 import { TEMPLATE_IDS } from "@/src/templates/types";
 import { isOneOf } from "@/src/lib/isOneOf";
+import { agentName, BROWSER } from "@/src/analytics/agentName";
 import { countEvent, visitorId } from "@/src/analytics/counters";
 import { SERIES } from "@/src/analytics/series";
 
@@ -16,15 +17,28 @@ const MAX_SOURCE_LENGTH = 60;
 const MAX_NAME_LENGTH = 30;
 
 /**
- * Counts a visit to the landing page or a studio page, without cookies. Full page loads count, and so
- * does opening a template from the landing page. Switching templates in the studio doesn't.
+ * Counts page loads and templates opened from the landing page as page views, without cookies.
+ * Switching templates in the studio only counts as opening the template.
  */
 export function countPageView(request: NextRequest): void {
-  const page = pageOf(request.nextUrl.pathname);
-  if (!page || isAutomated(request)) return;
-  const openedInApp = page !== "/" && isFromLandingPage(request);
+  const { pathname } = request.nextUrl;
+  const page = pageOf(pathname);
+  if (!page || isTestBrowser(request)) return;
+  if (isAgent(request)) {
+    // Crawlers that run scripts also fetch pages in the background.
+    if (request.headers.get("sec-fetch-dest") === "empty") return;
+    countEvent([`${SERIES.agentVisit}:${agentName(request)}`]);
+    return;
+  }
+  const from = previousPath(request);
+  const openedInApp = page !== "/" && from !== null && from !== pathname;
   if (!isPageLoad(request) && !openedInApp) return;
-  countEvent(pageViewFields(request, page), {
+  const opened = page === "/" ? [] : [`${SERIES.opened}:${page.replace("/studio/", "")}`];
+  if (openedInApp && from !== "/") {
+    countEvent(opened);
+    return;
+  }
+  countEvent([...pageViewFields(request, page), ...opened], {
     id: visitorId(request),
     steps: page === "/" ? ["site"] : ["site", "studio"],
   });
@@ -36,14 +50,21 @@ function pageOf(path: string): string | null {
   return isOneOf(TEMPLATE_IDS, templateId) ? `/studio/${templateId}` : null;
 }
 
+/** Headless browsers, like Vercel's deployment screenshots, and Lighthouse runs. */
+function isTestBrowser(request: NextRequest): boolean {
+  return /Headless|Lighthouse/.test(userAgent(request).ua);
+}
+
 /**
- * Bots, headless browsers like Vercel's deployment screenshots, Lighthouse runs, and AI agents that
- * sign their requests (https://datatracker.ietf.org/doc/draft-meunier-web-bot-auth-architecture/).
+ * Known bots, AI agents that sign their requests
+ * (https://datatracker.ietf.org/doc/draft-meunier-web-bot-auth-architecture/), and other clients
+ * that don't send a browser's headers.
  */
-function isAutomated(request: NextRequest): boolean {
-  const agent = userAgent(request);
+function isAgent(request: NextRequest): boolean {
   return (
-    agent.isBot || /Headless|Lighthouse/.test(agent.ua) || request.headers.has("signature-agent")
+    userAgent(request).isBot ||
+    request.headers.has("signature-agent") ||
+    (!request.headers.has("sec-fetch-dest") && agentName(request) !== BROWSER)
   );
 }
 
@@ -55,10 +76,13 @@ function isPageLoad(request: NextRequest): boolean {
   );
 }
 
-/** Next hides its own headers from the proxy, so the referrer tells this from a template switch. */
-function isFromLandingPage(request: NextRequest): boolean {
-  const referrer = URL.parse(request.headers.get("referer") ?? "");
-  return request.headers.get("sec-fetch-site") === "same-origin" && referrer?.pathname === "/";
+/**
+ * The page a link inside the app was clicked on, or null for a page load. Next hides its own
+ * headers from the proxy, so the referrer has to tell.
+ */
+function previousPath(request: NextRequest): string | null {
+  if (isPageLoad(request) || request.headers.get("sec-fetch-site") !== "same-origin") return null;
+  return URL.parse(request.headers.get("referer") ?? "")?.pathname ?? null;
 }
 
 function pageViewFields(request: NextRequest, page: string): string[] {
