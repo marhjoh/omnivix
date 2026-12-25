@@ -36,7 +36,7 @@ export function ExportTime({ totals }: { totals: Totals }) {
                   className={`${styles.tooltip} ${index < buckets.length / 2 ? "left-full" : "right-full"}`}
                 >
                   <span className="block font-medium text-text">
-                    {from}–{bound} s
+                    {from}-{bound} s
                   </span>
                   <span className="block">
                     {formatCount(count)}{" "}

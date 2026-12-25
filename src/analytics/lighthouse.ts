@@ -4,7 +4,7 @@ import { LIGHTHOUSE_CATEGORIES, LIGHTHOUSE_PAGES, lighthouseField } from "@/src/
 
 const ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 
-/** PageSpeed Insights often takes 20–40 s for a page. */
+/** PageSpeed Insights often takes 20-40 s for a page. */
 const REQUEST_TIMEOUT = "120 seconds";
 
 class PageSpeedFailed extends Schema.TaggedError<PageSpeedFailed>()("PageSpeedFailed", {

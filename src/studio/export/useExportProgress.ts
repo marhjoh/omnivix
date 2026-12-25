@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { PENDING_DELAY_MS, PENDING_MIN_SHOW_MS } from "@/src/ui/useDelayedFlag";
 
 /**
- * Status text while an export runs, and when each step starts. Exports take about 6–10 s on a warm
+ * Status text while an export runs, and when each step starts. Exports take about 6-10 s on a warm
  * server and about 14 s on a cold start. The first step's delay, like the studio's loading screen,
  * keeps fast exports from flashing it.
  */

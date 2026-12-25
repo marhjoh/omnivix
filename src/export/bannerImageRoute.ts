@@ -16,7 +16,7 @@ import { THEMES } from "@/src/theme/theme";
 
 /**
  * Cached for a day. After that the CDN serves the old image while it renders a new one in the
- * background. GitHub's image proxy gives up long before a 6–14 s render finishes.
+ * background. GitHub's image proxy gives up long before a 6-14 s render finishes.
  */
 const IMAGE_CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
 

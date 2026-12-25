@@ -175,7 +175,7 @@ function shares(totals: Map<string, number>): UsageShare[] {
     .filter(({ percent }) => percent > 0);
 }
 
-/** Levels 1–4 split the days with usage into quarters, like GitHub's contribution levels. */
+/** Levels 1-4 split the days with usage into quarters, like GitHub's contribution levels. */
 function levels(tokensByDay: number[]): string {
   const active = tokensByDay.filter((tokens) => tokens > 0).sort((a, b) => a - b);
   const quartiles = [0.25, 0.5, 0.75].map((q) => active[Math.floor((active.length - 1) * q)]);

@@ -4,7 +4,7 @@ import { bannerUiChrome } from "@/src/theme/theme";
 import type { RendererProps } from "@/src/templates/types";
 import { reposShown } from "@/src/templates/repos/repoSelection";
 
-/** Columns per repository count (1–6), so 4 repositories make a 2×2 grid rather than 3 + 1. */
+/** Columns per repository count (1-6), so 4 repositories make a 2×2 grid rather than 3 + 1. */
 const COLUMNS_BY_COUNT = [1, 2, 3, 2, 3, 3];
 
 const REPO_GRID_GAP_PX = 10;

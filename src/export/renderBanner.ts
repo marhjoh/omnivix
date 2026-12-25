@@ -20,7 +20,7 @@ import { exportFields, type ExportSource } from "@/src/export/exportFields";
 const MAX_RENDER_URL_LENGTH = 7500;
 
 /**
- * A render normally takes 6–14 s on Vercel. After this deadline it's stopped and Chromium is
+ * A render normally takes 6-14 s on Vercel. After this deadline it's stopped and Chromium is
  * closed, instead of running until Vercel ends the function.
  */
 const EXPORT_DEADLINE = "45 seconds";

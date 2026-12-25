@@ -34,7 +34,7 @@ describe("gridTextCells", () => {
     const rows = cells.map(([, row]) => row);
     expect(Math.min(...rows)).toBe(1);
     expect(Math.max(...rows)).toBe(5);
-    // 3 columns centered in columns 1–51.
+    // 3 columns centered in columns 1-51.
     expect([Math.min(...cols), Math.max(...cols)]).toEqual([25, 27]);
   });
 

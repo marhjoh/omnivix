@@ -34,7 +34,7 @@ export const SERIES = {
 const MAX_MESSAGE_LENGTH = 120;
 
 /**
- * Upper bounds of the export time buckets, in seconds. A render normally takes 6–14 s on Vercel and
+ * Upper bounds of the export time buckets, in seconds. A render normally takes 6-14 s on Vercel and
  * stops at 45 s.
  */
 export const DURATION_BUCKETS = [2, 4, 6, 8, 10, 12, 15, 20, 30, 45] as const;
