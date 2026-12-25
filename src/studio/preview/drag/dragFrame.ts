@@ -13,6 +13,13 @@ export const DRAG_FRAME_CLASS =
 /** An item snaps to a guide within this many screen pixels. */
 export const SNAP_DISTANCE = 6;
 
+const TAP_DISTANCE = 4;
+
+/** `x` and `y` are how far a press has moved, in screen pixels. A shorter move is a tap. */
+export function isDrag(x: number, y: number): boolean {
+  return Math.hypot(x, y) >= TAP_DISTANCE;
+}
+
 /** Space between an item and its dashed frame, in screen pixels. */
 const FRAME_GAP = 4;
 

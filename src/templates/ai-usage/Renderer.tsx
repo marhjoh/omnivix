@@ -79,7 +79,7 @@ export function AiUsageBannerRenderer({ settings, uiTheme }: RendererProps<"ai-u
   if (!usage || !calendar) return null;
 
   const streaks = contributionStreaks(calendar);
-  const gridStyle = contributionGridStyle(settings);
+  const gridStyle = contributionGridStyle(settings, uiTheme);
   const active = activeDays(usage);
   const tiles = (
     [
@@ -129,7 +129,7 @@ export function AiUsageBannerRenderer({ settings, uiTheme }: RendererProps<"ai-u
   ).flatMap(([shown, tile]) => (shown ? [tile] : []));
 
   // The grid's brand color leads the bars, so they match it.
-  const brand = gridStyle.colors.gridLevels[3];
+  const brand = gridStyle.levels[3];
   const models = settings.showModels ? withColors(usage.models, brand) : [];
   const agents = settings.showAgents ? withColors(usage.agents, brand) : [];
   const card: CSSProperties = { ...cardStyle(chrome), padding: SIZING.cardPadding };

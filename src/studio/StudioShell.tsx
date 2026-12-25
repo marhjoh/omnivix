@@ -316,7 +316,7 @@ export function StudioShell({
       {/* After the dialogs, so a toast shows above them. */}
       <Toast toast={toast} onDismiss={dismissToast} className={styles.toast} />
 
-      {/* Unreachable while a dialog is open. */}
+      {/* `inert` is for the server render, before `useDialog` can run. */}
       <header className={styles.topbar} inert={openDialog !== null}>
         <TopBar
           templateId={templateId}

@@ -80,7 +80,7 @@ function textProps(field: FieldOfType<"select">, { settings, onChange }: FieldCo
 
 /** Selects that need more than their schema gives, so they're rendered by key, not type. */
 const BY_KEY: Partial<Record<string, FieldRenderer<"select">>> = {
-  gridColors: (field, ctx) => <GridColorsPicker {...textProps(field, ctx)} />,
+  gridColors: (field, ctx) => <GridColorsPicker {...textProps(field, ctx)} uiTheme={ctx.uiTheme} />,
   year: (field, ctx) => (
     <Select
       {...textProps(field, ctx)}

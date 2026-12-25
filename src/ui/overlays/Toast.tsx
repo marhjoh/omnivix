@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
+import { ABOVE_DIALOGS } from "@/src/ui/overlays/useDialog";
 
 const TOAST_DURATION_MS = 6000;
 
@@ -56,6 +57,7 @@ export function Toast({
 
   return (
     <div
+      {...ABOVE_DIALOGS}
       className={`pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-50 flex justify-center px-4 ${className}`}
     >
       <AnimatePresence>

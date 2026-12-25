@@ -16,7 +16,7 @@ export type ErrorCode = keyof typeof CODE_GRID_COLORS;
 export const ERROR_CODES = Object.keys(CODE_GRID_COLORS) as ErrorCode[];
 
 export function codeColor(code: ErrorCode): string {
-  return gridColorsById(CODE_GRID_COLORS[code]).gridLevels[4];
+  return gridColorsById(CODE_GRID_COLORS[code]).gridLevels.dark[4];
 }
 
 /** One column per week: two blank columns on each side, one between glyphs. */

@@ -245,6 +245,65 @@ test("an unknown template answers 404 in the studio and as an image URL", async 
   expect((await request.get("/banner/no-such-template.png")).status()).toBe(404);
 });
 
+test("a tap opens the banner full screen on a phone, and a drag doesn't", async ({ browser }) => {
+  const context = await browser.newContext(devices["Pixel 7"]);
+  const page = await context.newPage();
+  await page.goto("/studio/quote");
+  const fullScreen = page.getByRole("dialog", { name: "Full screen preview" });
+  const button = page.getByRole("button", { name: "Open full screen" });
+  await expect(button).toBeVisible();
+
+  const box = (await preview(page).boundingBox())!;
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // Playwright has no touch drag, so this sends the touches through Chromium.
+  const touches = await context.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) =>
+    touches.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x === undefined ? [] : [{ x, y: center.y }],
+    });
+  await touch("touchStart", center.x);
+  await touch("touchMove", center.x + 20);
+  await touch("touchMove", center.x + 40);
+  await touch("touchEnd");
+  await expect(fullScreen).toBeHidden();
+
+  await page.touchscreen.tap(center.x, center.y);
+  await expect(fullScreen).toBeVisible();
+  await fullScreen.getByRole("button", { name: "Close" }).tap();
+  await expect(fullScreen).toBeHidden();
+
+  await button.tap();
+  await expect(fullScreen).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(fullScreen).toBeHidden();
+  await expect(button).toBeFocused();
+  await context.close();
+});
+
+test("the settings start closed on a phone held sideways", async ({ browser }) => {
+  const context = await browser.newContext(devices["Pixel 7 landscape"]);
+  const page = await context.newPage();
+  await page.goto("/studio/quote");
+  await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  // No room under the banner, so the button is only there for screen readers.
+  await expect(page.getByRole("button", { name: "Open full screen" })).not.toBeInViewport();
+  await page.getByRole("button", { name: "Show settings" }).tap();
+  await expect(page.getByRole("button", { name: "Hide settings" })).toBeVisible();
+  await context.close();
+});
+
+test("a small window on a computer offers no full screen", async ({ page }) => {
+  // As short as a zoomed-in browser.
+  await page.setViewportSize({ width: 960, height: 450 });
+  await page.goto("/studio/quote");
+  await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  await expect(page.getByRole("button", { name: "Hide settings" })).toBeVisible();
+  await page.setViewportSize({ width: 700, height: 600 });
+  await expect(page.getByRole("button", { name: "Show settings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open full screen" })).toHaveCount(0);
+});
+
 test("picking Transparent shows the preview over a checkerboard", async ({ page }) => {
   await page.goto("/studio/quote");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");

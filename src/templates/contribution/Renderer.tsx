@@ -30,8 +30,12 @@ function fillTextColumns(formatId: BannerFormatId): number {
   return columns - 2;
 }
 
-export function ContributionBannerRenderer({ settings, data }: RendererProps<"contribution">) {
-  const gridStyle = contributionGridStyle(settings);
+export function ContributionBannerRenderer({
+  settings,
+  data,
+  uiTheme,
+}: RendererProps<"contribution">) {
+  const gridStyle = contributionGridStyle(settings, uiTheme);
   const gridText = { text: settings.gridText, textOverContributions: settings.showContributions };
   const { contentSize } = settings;
 

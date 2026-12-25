@@ -3,7 +3,7 @@
      The phone drawer and its backdrop start below it. */
   --topbar-height: 60px;
   --topbar-padding: 16px;
-  /* Keep in sync with SIDEBAR_WIDTH_PX (src/studio/studioLayout.ts). */
+  /* Keep in sync with PREVIEW_PHOTO_SIZES (src/studio/studioLayout.ts). */
   --sidebar-width: 300px;
   /* useStudioSidebar's SIDEBAR_ANIMATION_MS waits a bit longer than this. */
   --sidebar-transition: 0.2s;
@@ -60,18 +60,20 @@
 
 /* Phone breakpoint. Keep in sync with PHONE_QUERY (src/studio/studioLayout.ts). */
 @media (min-width: 768px) {
-  .content[data-sidebar-collapsed="true"] .sidebar {
-    width: 0;
-    border-right-width: 0;
-    visibility: hidden;
-    transition:
-      width var(--sidebar-transition) ease,
-      border-right-width 0s var(--sidebar-transition),
-      visibility 0s var(--sidebar-transition);
+  @media (min-height: 501px), (pointer: fine), (pointer: none) {
+    .content[data-sidebar-collapsed="true"] .sidebar {
+      width: 0;
+      border-right-width: 0;
+      visibility: hidden;
+      transition:
+        width var(--sidebar-transition) ease,
+        border-right-width 0s var(--sidebar-transition),
+        visibility 0s var(--sidebar-transition);
+    }
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
   .sidebar {
     position: fixed;
     top: var(--topbar-height);
@@ -198,13 +200,15 @@
 }
 
 /* Loading/empty/error copy needs more room than a scaled-down LinkedIn banner on phones. */
-:global(.omnivix-artboard:not([data-state="ready"])) {
+:global(.omnivix-artboard[data-state]:not([data-state="ready"])) {
   min-height: min(220px, 100%);
 }
 
 /* With the sidebar open on desktop, center toasts on the preview instead of the whole window. */
 @media (min-width: 768px) {
-  .shell:has(.content[data-sidebar-collapsed="false"]) .toast {
-    left: var(--sidebar-width);
+  @media (min-height: 501px), (pointer: fine), (pointer: none) {
+    .shell:has(.content[data-sidebar-collapsed="false"]) .toast {
+      left: var(--sidebar-width);
+    }
   }
 }

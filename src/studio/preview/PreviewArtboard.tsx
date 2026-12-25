@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   BANNER_FORMATS,
   bannerViews,
@@ -7,7 +7,6 @@ import {
   type BannerFormatId,
   type BannerView,
 } from "@/src/banner/formats";
-import { BannerRenderer } from "@/src/templates/BannerRenderer";
 import { templateRegistry } from "@/src/templates/registry";
 import type { BannerSettings, RenderData, TemplateId } from "@/src/templates/types";
 import type { PreviewContentState, PreviewProblem } from "@/src/studio/preview/types";
@@ -19,8 +18,11 @@ import { useElementSize } from "@/src/studio/preview/useElementSize";
 import { BackgroundDragSurface } from "@/src/studio/preview/drag/BackgroundDragSurface";
 import { PlacementDragSurface } from "@/src/studio/preview/drag/PlacementDragSurface";
 import type { Position } from "@/src/banner/layout/position";
-import { PreviewPhotosContext } from "@/src/banner/Frame";
-import { PREVIEW_PHOTO_SIZES } from "@/src/studio/studioLayout";
+import { FullScreenButton, FullScreenPreview } from "@/src/studio/preview/FullScreenPreview";
+import { ScaledBanner } from "@/src/studio/preview/ScaledBanner";
+import { useTap } from "@/src/studio/preview/drag/useTap";
+import { TOUCH_PHONE_QUERY } from "@/src/studio/studioLayout";
+import { useMediaQuery } from "@/src/ui/useMediaQuery";
 import { PreviewViewToggle } from "@/src/studio/preview/PreviewViewToggle";
 import { ExportProgress } from "@/src/studio/export/ExportProgress";
 
@@ -93,6 +95,9 @@ export function PreviewArtboard({
   const dims = BANNER_FORMATS[format];
   const { meta, initialSettings } = templateRegistry[templateId];
   const [stageRef, available] = useElementSize<HTMLDivElement>();
+  const [fullScreenOpen, setFullScreenOpen] = useState(false);
+  const openFullScreen = () => setFullScreenOpen(true);
+  const tap = useTap(openFullScreen);
   const views = bannerViews(dims);
   const activeView = shownView(dims, view);
   // The part of the banner the preview shows: all of it, unless devices crop the format.
@@ -109,6 +114,19 @@ export function PreviewArtboard({
       : { width: shown.width * scale, height: shown.height * scale };
   const bannerScale = scale === null ? `tan(atan2(${fitWidth}, ${shown.width}px))` : String(scale);
 
+  const banner = {
+    label: `${meta.title} preview, ${dims.label}${views.length ? `, ${VIEW_LABELS[activeView]}` : ""}`,
+    frame: dims,
+    shown,
+    templateId,
+    settings,
+    data,
+    transparent,
+  };
+  // Only phones need it. Other screens already show the banner large enough to read.
+  const isTouchPhone = useMediaQuery(TOUCH_PHONE_QUERY);
+  const canOpenFullScreen = isTouchPhone && previewState === "ready";
+
   return (
     <>
       <div ref={stageRef} className={previewStyles.stage}>
@@ -117,29 +135,11 @@ export function PreviewArtboard({
           className="omnivix-artboard"
           data-state={previewState}
           data-transparent={transparent || undefined}
+          {...(canOpenFullScreen && tap)}
         >
           {previewState === "ready" ? (
             <>
-              {/* One image to screen readers, like the exported file. */}
-              <div
-                className={previewStyles.scaled}
-                role="img"
-                aria-label={`${meta.title} preview, ${dims.label}${views.length ? `, ${VIEW_LABELS[activeView]}` : ""}`}
-                style={{
-                  width: dims.width,
-                  height: dims.height,
-                  transform: `scale(${bannerScale}) translate(${-shown.left}px, ${-shown.top}px)`,
-                }}
-              >
-                <PreviewPhotosContext value={PREVIEW_PHOTO_SIZES}>
-                  <BannerRenderer
-                    templateId={templateId}
-                    settings={settings}
-                    data={data}
-                    transparent={transparent}
-                  />
-                </PreviewPhotosContext>
-              </div>
+              <ScaledBanner {...banner} scale={bannerScale} />
               {/* No dragging during an export. The file uses the positions from the click. */}
               {scale !== null && !exporting && (
                 <>
@@ -171,7 +171,19 @@ export function PreviewArtboard({
             />
           )}
         </div>
+        {canOpenFullScreen && (
+          <FullScreenButton
+            stageHeight={available?.height}
+            bannerHeight={shown.height * (scale ?? 0)}
+            onClick={openFullScreen}
+          />
+        )}
       </div>
+      <FullScreenPreview
+        open={fullScreenOpen}
+        onClose={() => setFullScreenOpen(false)}
+        banner={banner}
+      />
       {views.length ? (
         <PreviewViewToggle views={views} view={activeView} onChange={onViewChange} />
       ) : null}

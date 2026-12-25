@@ -1,16 +1,11 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { setCookieClient } from "@/src/lib/cookies";
 import { SIDEBAR_COOKIE } from "@/src/settings/studioCookies";
 import { PHONE_QUERY } from "@/src/studio/studioLayout";
+import { useMediaQuery } from "@/src/ui/useMediaQuery";
 
 /** A bit longer than the sidebar's transition (`--sidebar-transition` in studio.module.css). */
 const SIDEBAR_ANIMATION_MS = 300;
-
-function subscribePhone(onChange: () => void) {
-  const mq = window.matchMedia(PHONE_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
 
 /**
  * The settings panel: a sidebar on desktop and a drawer on phones. The sidebar's collapsed state is
@@ -20,11 +15,7 @@ export function useStudioSidebar(initialCollapsed: boolean) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const isPhone = useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE_QUERY).matches,
-    () => false,
-  );
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   // Crossing the breakpoint keeps what the user sees. Widening turns a closed drawer into a
   // collapsed sidebar and an open one into an open sidebar. Narrowing always closes the drawer, so
