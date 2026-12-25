@@ -1,7 +1,7 @@
 import { AreaChart } from "@/src/admin/charts/AreaChart";
 import { BarList } from "@/src/admin/charts/BarList";
 import { Card, NotMeasured } from "@/src/admin/charts/Card";
-import { formatCount } from "@/src/admin/charts/format";
+import { formatCount, formatPercent } from "@/src/admin/charts/format";
 import { Ring } from "@/src/admin/charts/Ring";
 import { Trend } from "@/src/admin/charts/Trend";
 import { Section } from "@/src/admin/sections/Section";
@@ -16,8 +16,6 @@ import {
   STARS_FIELD,
 } from "@/src/analytics/quality";
 
-const percent = (value: number) => `${Math.round(value * 10) / 10}%`;
-
 export function ProjectSection({ days }: { days: DailyCounts[] }) {
   return (
     <Section title="Project" columns={2} startsClosed>
@@ -26,7 +24,7 @@ export function ProjectSection({ days }: { days: DailyCounts[] }) {
       <OverTime
         title="Test coverage"
         points={measurements(days, COVERAGE_FIELD)}
-        format={percent}
+        format={formatPercent}
         changeUnit="pts"
       />
       <Lighthouse days={days} />
@@ -35,9 +33,8 @@ export function ProjectSection({ days }: { days: DailyCounts[] }) {
         title="Test coverage by folder"
         rows={latestMeasurements(days, COVERAGE_FIELD)}
         max={100}
-        format={percent}
+        format={formatPercent}
         rowsShown={7}
-        empty={<NotMeasured />}
       />
     </Section>
   );
@@ -61,13 +58,10 @@ function OverTime({
     <Card
       title={title}
       aside={
-        changeUnit !== undefined &&
+        changeUnit &&
         latest !== undefined && (
           <Trend
-            change={{
-              difference: Math.round((latest - points[0].value) * 10) / 10,
-              percent: null,
-            }}
+            change={{ difference: Math.round((latest - points[0].value) * 10) / 10, percent: null }}
             unit={changeUnit}
           />
         )

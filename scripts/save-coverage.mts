@@ -5,9 +5,10 @@ import { readFile } from "node:fs/promises";
 import { folderCoverage } from "@/src/analytics/coverage";
 import { COVERAGE_FIELD, coverageField, saveQuality } from "@/src/analytics/quality";
 
-const summary = JSON.parse(await readFile("coverage/coverage-summary.json", "utf8")) as {
-  total: { lines: { pct: number } };
-} & Parameters<typeof folderCoverage>[0];
+const summary = JSON.parse(await readFile("coverage/coverage-summary.json", "utf8")) as Record<
+  string,
+  { lines: { pct: number; total: number; covered: number } }
+>;
 const percent = summary.total.lines.pct;
 const folders = Object.entries(folderCoverage(summary)).map(([folder, covered]) => [
   coverageField(folder),

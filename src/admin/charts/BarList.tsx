@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
 import { Card, Empty } from "@/src/admin/charts/Card";
 import { formatCount, formatShare } from "@/src/admin/charts/format";
-import type { Row } from "@/src/admin/summary";
-import { EXTRA_ROW } from "@/src/ui/extraRow";
+import type { LabeledCount } from "@/src/admin/summary";
+import { extraRow } from "@/src/ui/extraRow";
 import { ShowAllRows } from "@/src/ui/ShowAllRows";
+
+/** `color` replaces the bar's blue, and `icon` is an emoji before the label. */
+export type BarRow = LabeledCount & { icon?: string; color?: string };
 
 export function BarList({
   title,
@@ -11,11 +13,10 @@ export function BarList({
   max = Math.max(...rows.map(({ count }) => count)),
   format = formatCount,
   showShares = false,
-  rowsShown = 5,
-  empty = <Empty />,
+  rowsShown,
 }: {
   title: string;
-  rows: Row[];
+  rows: BarRow[];
   /** What a full bar stands for. Defaults to the largest row. */
   max?: number;
   format?: (count: number) => string;
@@ -23,19 +24,17 @@ export function BarList({
   showShares?: boolean;
   /** The rest wait behind "Show all". */
   rowsShown?: number;
-  /** Shown without rows. */
-  empty?: ReactNode;
 }) {
   const total = rows.reduce((sum, { count }) => sum + count, 0);
   return (
     <Card title={title}>
       {rows.length ? (
-        <ShowAllRows count={rows.length} hasExtra={rows.length > rowsShown}>
+        <ShowAllRows count={rows.length} shown={rowsShown}>
           <ul className="space-y-2">
             {rows.map(({ label, count, icon, color }, index) => (
               <li
                 key={label}
-                {...(index >= rowsShown && EXTRA_ROW)}
+                {...extraRow(index, rowsShown)}
                 className={`grid items-center gap-3 ${showShares ? "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_2.5rem_auto]" : "grid-cols-[minmax(0,1fr)_minmax(3rem,1fr)_auto]"}`}
               >
                 <span className="text-sm wrap-break-word">
@@ -63,7 +62,7 @@ export function BarList({
           </ul>
         </ShowAllRows>
       ) : (
-        empty
+        <Empty />
       )}
     </Card>
   );

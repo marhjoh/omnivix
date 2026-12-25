@@ -2,21 +2,22 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { ROWS_SHOWN } from "@/src/ui/extraRow";
 import styles from "@/src/ui/showAllRows.module.css";
 
-/** A list or table in `children`, with a button that shows the rows marked with EXTRA_ROW. */
+/** A list or table in `children`, with a button for the rows it marked with `extraRow`. */
 export function ShowAllRows({
   count,
-  hasExtra,
+  shown = ROWS_SHOWN,
   children,
 }: {
-  /** How many rows there are, for the button. */
+  /** How many rows `children` has. */
   count: number;
-  hasExtra: boolean;
+  shown?: number;
   children: ReactNode;
 }) {
   const [showsAll, setShowsAll] = useState(false);
-  if (!hasExtra) return children;
+  if (count <= shown) return children;
   return (
     <div className={styles.rows} data-all={showsAll}>
       {children}
