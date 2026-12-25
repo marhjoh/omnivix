@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.2.0](https://github.com/marhjoh/omnivix/compare/v2.1.0...v2.2.0) (2026-12-25)
+
+
+### Features
+
+* count opened templates, refused exports and AI agents that open a page ([87efc90](https://github.com/marhjoh/omnivix/commit/87efc901cac918c17cf1151772989e1b84db8754))
+* show the admin numbers in charts that fit them, in sections that open and close ([87efc90](https://github.com/marhjoh/omnivix/commit/87efc901cac918c17cf1151772989e1b84db8754))
+
+
+### Bug Fixes
+
+* count copies and API exports separately from downloads ([87efc90](https://github.com/marhjoh/omnivix/commit/87efc901cac918c17cf1151772989e1b84db8754))
+
 ## [2.1.0](https://github.com/marhjoh/omnivix/compare/v2.0.3...v2.1.0) (2026-12-25)
 
 
