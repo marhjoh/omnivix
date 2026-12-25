@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.1.0](https://github.com/marhjoh/omnivix/compare/v2.0.3...v2.1.0) (2026-12-25)
+
+
+### Features
+
+* add a tip about deleted logs to the AI usage dialog ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+* keep banner content clear of the logo and credit ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+* remove the intro banner's on/off switches ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+* reorder the studio settings into groups that open and close ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+* slide the studio's settings groups and export panel open and closed ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+
+
+### Bug Fixes
+
+* correct the numbers and lists on the admin dashboard ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+* line up the header, footer and hero title with the content ([b24ed48](https://github.com/marhjoh/omnivix/commit/b24ed4847c011a72a3a0e152683ebddc69848c04))
+
 ## [2.0.3](https://github.com/marhjoh/omnivix/compare/v2.0.2...v2.0.3) (2026-12-25)
 
 
