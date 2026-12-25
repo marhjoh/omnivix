@@ -286,9 +286,22 @@ test("the settings start closed on a phone held sideways", async ({ browser }) =
   const page = await context.newPage();
   await page.goto("/studio/quote");
   await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  // No room under the banner, so the button is only there for screen readers.
+  await expect(page.getByRole("button", { name: "Open full screen" })).not.toBeInViewport();
   await page.getByRole("button", { name: "Show settings" }).tap();
   await expect(page.getByRole("button", { name: "Hide settings" })).toBeVisible();
   await context.close();
+});
+
+test("a small window on a computer offers no full screen", async ({ page }) => {
+  // As short as a zoomed-in browser.
+  await page.setViewportSize({ width: 960, height: 450 });
+  await page.goto("/studio/quote");
+  await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  await expect(page.getByRole("button", { name: "Hide settings" })).toBeVisible();
+  await page.setViewportSize({ width: 700, height: 600 });
+  await expect(page.getByRole("button", { name: "Show settings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open full screen" })).toHaveCount(0);
 });
 
 test("picking Transparent shows the preview over a checkerboard", async ({ page }) => {

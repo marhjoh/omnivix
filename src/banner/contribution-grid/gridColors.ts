@@ -7,7 +7,7 @@ export type GridLevels = readonly [string, string, string, string, string];
 export interface GridColorPreset {
   id: string;
   label: string;
-  /** The light ones run from light to dark. Empty days are dark enough to show on a pale photo. */
+  /** Light empty days are dark enough to show on a pale photo. */
   gridLevels: Record<Theme, GridLevels>;
 }
 

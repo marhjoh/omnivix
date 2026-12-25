@@ -16,10 +16,7 @@ export const DARK_PALETTE = {
   accent: "#2f81f7",
 } as const;
 
-/**
- * Banner colors that follow the app's light or dark theme. Grid colors are a separate setting, with
- * a light and a dark version of each.
- */
+/** Banner colors that follow the app's light or dark theme. Grid colors are a separate setting. */
 export type BannerUiChrome = {
   baseBg: string;
   text: string;

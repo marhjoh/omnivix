@@ -316,7 +316,8 @@ export function StudioShell({
       {/* After the dialogs, so a toast shows above them. */}
       <Toast toast={toast} onDismiss={dismissToast} className={styles.toast} />
 
-      <header className={styles.topbar}>
+      {/* `inert` is for the server render, before `useDialog` can run. */}
+      <header className={styles.topbar} inert={openDialog !== null}>
         <TopBar
           templateId={templateId}
           sidebarExpanded={sidebar.sidebarExpanded}
@@ -342,6 +343,7 @@ export function StudioShell({
         data-sidebar-collapsed={sidebar.sidebarCollapsed}
         data-sidebar-open={sidebar.drawerOpen}
         data-sidebar-animating={sidebar.sidebarAnimating}
+        inert={openDialog !== null}
       >
         <aside id="studio-sidebar" className={styles.sidebar} aria-label="Banner settings">
           <div className={styles.sidebarInner}>
@@ -384,7 +386,6 @@ export function StudioShell({
             missingSetting={missingSetting}
             exporting={bannerExport.exporting !== null}
             transparent={shownFileType === "transparent"}
-            isPhone={sidebar.isPhone}
             onRetry={retry}
             onChangeUsername={openUsernameDialog}
             onEditSetting={(key) =>

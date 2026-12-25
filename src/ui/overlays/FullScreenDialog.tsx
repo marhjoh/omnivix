@@ -8,10 +8,7 @@ import { useDialog } from "@/src/ui/overlays/useDialog";
 /** The close button's size plus a gap. Content that reaches the top right corner should leave it. */
 export const CLOSE_BUTTON_ROOM = 52;
 
-/**
- * Covers the screen with `children` for a closer look. A tap anywhere or the close button closes
- * it, and so does what cancels any dialog (`useDialog`).
- */
+/** Covers the screen with `children`. A click anywhere closes it too (see `useDialog`). */
 export function FullScreenDialog({
   open,
   onClose,
@@ -34,7 +31,8 @@ export function FullScreenDialog({
             role="dialog"
             aria-modal="true"
             aria-label={label}
-            className="fixed inset-0 z-50 bg-bg p-4"
+            // Below the toasts (z-50), above the page.
+            className="fixed inset-0 z-40 bg-bg p-4"
             onClick={onClose}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -42,7 +40,7 @@ export function FullScreenDialog({
             transition={{ duration: 0.25 }}
           >
             {children}
-            {/* Needs no handler of its own: the dialog closes on every click. */}
+            {/* The click reaches the dialog, which closes. */}
             <button
               type="button"
               aria-label="Close"

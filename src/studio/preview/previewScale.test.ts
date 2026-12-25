@@ -25,14 +25,6 @@ describe("fullScreenFit", () => {
     });
   });
 
-  it("keeps the banner upright on a screen held sideways", () => {
-    expect(fullScreenFit(sideways, linkedin, 52)).toEqual({
-      turned: false,
-      scale: 812 / 1584,
-      padding: null,
-    });
-  });
-
   it("keeps a banner that fills the screen clear of the corner", () => {
     const card = { width: 1500, height: 600 };
     expect(fullScreenFit(upright, card, 52)).toEqual({

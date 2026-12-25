@@ -14,9 +14,8 @@ export function previewScale(
 }
 
 /**
- * How a banner fits the whole screen. A wide banner on an upright screen is turned on its side, to
- * use the long side. `padding` is set when the banner would reach the corner that holds the close
- * button, and keeps it clear on the side that costs the least size.
+ * Fits a banner to the whole screen, turned on its side if that makes it larger. `padding` keeps the
+ * close button's corner clear, on the side that costs the least size.
  */
 export function fullScreenFit(
   available: { width: number; height: number },

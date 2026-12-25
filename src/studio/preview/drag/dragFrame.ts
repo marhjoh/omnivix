@@ -15,7 +15,7 @@ export const SNAP_DISTANCE = 6;
 
 const TAP_DISTANCE = 4;
 
-/** Whether a press has moved far enough, in screen pixels, to be a drag and not a tap. */
+/** `x` and `y` are how far a press has moved, in screen pixels. A shorter move is a tap. */
 export function isDrag(x: number, y: number): boolean {
   return Math.hypot(x, y) >= TAP_DISTANCE;
 }

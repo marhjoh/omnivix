@@ -6,7 +6,6 @@ const FOCUSABLE =
 /** Put on an element that stays usable while a dialog is open, like the toasts. */
 export const ABOVE_DIALOGS = { "data-above-dialogs": "" };
 
-/** Makes everything outside the dialog inert, for the mouse, the keyboard and screen readers. */
 function makeOthersInert(dialog: HTMLElement): () => void {
   const madeInert: HTMLElement[] = [];
   for (let inside = dialog; inside.parentElement; inside = inside.parentElement) {

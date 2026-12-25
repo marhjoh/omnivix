@@ -21,6 +21,8 @@ import type { Position } from "@/src/banner/layout/position";
 import { FullScreenButton, FullScreenPreview } from "@/src/studio/preview/FullScreenPreview";
 import { ScaledBanner } from "@/src/studio/preview/ScaledBanner";
 import { useTap } from "@/src/studio/preview/drag/useTap";
+import { TOUCH_PHONE_QUERY } from "@/src/studio/studioLayout";
+import { useMediaQuery } from "@/src/ui/useMediaQuery";
 import { PreviewViewToggle } from "@/src/studio/preview/PreviewViewToggle";
 import { ExportProgress } from "@/src/studio/export/ExportProgress";
 
@@ -52,7 +54,6 @@ export function PreviewArtboard({
   missingSetting,
   exporting,
   transparent,
-  isPhone,
   onRetry,
   onChangeUsername,
   onEditSetting,
@@ -75,8 +76,6 @@ export function PreviewArtboard({
   exporting: boolean;
   /** Shows the banner without its background color, over a checkerboard. */
   transparent: boolean;
-  /** Offers the banner full screen, where a wide one is large enough to read. */
-  isPhone: boolean;
   onRetry: () => void;
   onChangeUsername: () => void;
   /** Opens the setting's dialog, or puts the cursor in its field in the sidebar. */
@@ -124,7 +123,9 @@ export function PreviewArtboard({
     data,
     transparent,
   };
-  const canOpenFullScreen = isPhone && previewState === "ready";
+  // Only phones need it. Other screens already show the banner large enough to read.
+  const isTouchPhone = useMediaQuery(TOUCH_PHONE_QUERY);
+  const canOpenFullScreen = isTouchPhone && previewState === "ready";
 
   return (
     <>

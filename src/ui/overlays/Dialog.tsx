@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { useDialog } from "@/src/ui/overlays/useDialog";
 
-/** A dialog in a card. Clicks outside it cancel, and so does what cancels any dialog (`useDialog`). */
+/** A dialog in a card. Clicks outside it cancel it too (see `useDialog`). */
 export function Dialog({
   open,
   onCancel,

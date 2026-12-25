@@ -22,10 +22,12 @@ export function ScaledBanner({
   frame,
   shown,
   scale,
+  photoSizes = PREVIEW_PHOTO_SIZES,
   ...banner
 }: PreviewedBanner & {
   /** A number, or a CSS expression for one. */
   scale: number | string;
+  photoSizes?: string;
 }) {
   return (
     <div
@@ -38,7 +40,7 @@ export function ScaledBanner({
         transform: `scale(${scale}) translate(${-shown.left}px, ${-shown.top}px)`,
       }}
     >
-      <PreviewPhotosContext value={PREVIEW_PHOTO_SIZES}>
+      <PreviewPhotosContext value={photoSizes}>
         <BannerRenderer {...banner} />
       </PreviewPhotosContext>
     </div>

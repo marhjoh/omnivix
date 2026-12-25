@@ -8,26 +8,24 @@ import { useElementSize } from "@/src/studio/preview/useElementSize";
 /** The button's height and the gap above it (`.fullScreenButton`). */
 const BUTTON_ROOM = 56;
 
-/** Sits just below the banner. A banner that fills the stage's height leaves no room for it. */
+/** Sits just below the banner. Without room there, only screen readers get it. */
 export function FullScreenButton({
   stageHeight,
   bannerHeight,
   onClick,
 }: {
-  /** Undefined until the stage is measured. */
   stageHeight: number | undefined;
   bannerHeight: number;
   onClick: () => void;
 }) {
-  if (stageHeight === undefined) return null;
-  const bannerBottom = (stageHeight + bannerHeight) / 2;
-  if (bannerBottom + BUTTON_ROOM > stageHeight) return null;
+  const bannerBottom = ((stageHeight ?? 0) + bannerHeight) / 2;
+  const hasRoom = stageHeight !== undefined && bannerBottom + BUTTON_ROOM <= stageHeight;
   return (
     <button
       type="button"
       aria-label="Open full screen"
-      className={`btn-secondary ${previewStyles.fullScreenButton}`}
-      style={{ top: bannerBottom }}
+      className={hasRoom ? `btn-secondary ${previewStyles.fullScreenButton}` : "sr-only"}
+      style={hasRoom ? { top: bannerBottom } : undefined}
       onClick={onClick}
     >
       <Maximize2 size={16} aria-hidden />
@@ -35,7 +33,9 @@ export function FullScreenButton({
   );
 }
 
-/** The banner as large as the screen allows. */
+// An upright screen turns a wide banner on its side, so its photo is as long as the screen is tall.
+const PHOTO_SIZES = "(orientation: portrait) 100vh, 100vw";
+
 export function FullScreenPreview({
   open,
   onClose,
@@ -77,7 +77,7 @@ function LargeBanner({ banner }: { banner: PreviewedBanner }) {
                 fit.turned ? { transform: `translateX(${height}px) rotate(90deg)` } : undefined
               }
             >
-              <ScaledBanner {...banner} scale={fit.scale} />
+              <ScaledBanner {...banner} scale={fit.scale} photoSizes={PHOTO_SIZES} />
             </div>
           </div>
         </div>
