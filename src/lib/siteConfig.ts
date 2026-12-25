@@ -7,7 +7,7 @@ export function pageTitle(title: string): string {
 export const ERROR_PAGE_TITLE = pageTitle("Something broke");
 
 /** The wordmark's size. Keep it in sync with the viewBox of public/brand/logo*.svg. */
-export const BRAND_LOGO_SIZE = { width: 968, height: 274 } as const;
+export const BRAND_LOGO_SIZE = { width: 865, height: 171 } as const;
 
 /** The brand file to show on a `background` of this theme. The "light" artwork is for dark ones. */
 export function brandSrc(name: "logo" | "icon", background: "light" | "dark"): string {

@@ -6,10 +6,6 @@ import { brandSrc, BRAND_LOGO_SIZE } from "@/src/lib/siteConfig";
  * switches in the same frame as the colors and is right before React hydrates.
  */
 
-/** The width and height props must match the wordmark's ratio at the h-9 height. */
-const LOGO_HEIGHT = 36;
-const LOGO_WIDTH = Math.round((LOGO_HEIGHT * BRAND_LOGO_SIZE.width) / BRAND_LOGO_SIZE.height);
-
 function ThemedImage({
   name,
   className,
@@ -32,14 +28,13 @@ function ThemedImage({
   );
 }
 
-export function ThemedLogo({ className }: { className: string }) {
+export function ThemedLogo() {
   return (
     <ThemedImage
       name="logo"
       alt="Omnivix"
-      width={LOGO_WIDTH}
-      height={LOGO_HEIGHT}
-      className={className}
+      {...BRAND_LOGO_SIZE}
+      className="h-5 sm:h-[22.5px]"
       style={{ width: "auto" }}
       loading="eager"
     />

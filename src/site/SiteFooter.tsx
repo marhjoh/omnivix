@@ -19,15 +19,15 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 sm:flex-row sm:items-start sm:justify-between">
         <Link
           href="/"
-          className="shrink-0 transition-opacity duration-(--hover-fade) hover:opacity-85"
+          className="flex h-8 shrink-0 items-center transition-opacity duration-(--hover-fade) hover:opacity-85 sm:h-9"
         >
-          <ThemedLogo className="h-8 w-auto sm:h-9" />
+          <ThemedLogo />
         </Link>
         {/* Same rounded links and sliding hover/focus highlight as the site header. */}
         <HoverHighlightGroup
           as="nav"
           layoutId="footer-highlight"
-          className="flex max-w-2xl flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-sm text-muted sm:justify-end"
+          className="flex max-w-2xl flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-sm text-muted sm:-mr-[9px] sm:justify-end"
           aria-label="Footer"
         >
           <span className="flex items-center">

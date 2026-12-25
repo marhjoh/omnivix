@@ -47,12 +47,12 @@ export function SiteHeader() {
           <motion.div layout className="relative shrink-0">
             <Link
               href="/"
-              className="shrink-0 transition-opacity duration-(--hover-fade) hover:opacity-85"
+              className="flex h-8 shrink-0 items-center transition-opacity duration-(--hover-fade) hover:opacity-85 sm:h-9"
               aria-label="Omnivix home"
             >
               {/* Below 300px the wordmark would push the nav off screen, so show the app icon. */}
               <span className="hidden min-[300px]:contents">
-                <ThemedLogo className="h-8 w-auto sm:h-9" />
+                <ThemedLogo />
               </span>
               <span className="contents min-[300px]:hidden">
                 <ThemedIcon className="h-8 w-8" size={32} />

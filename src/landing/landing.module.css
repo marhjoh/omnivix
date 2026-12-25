@@ -189,6 +189,8 @@ details[open] .faqToggle {
    off at the page edge. */
 .heroName {
   display: block;
+  /* The O's own side space, so its edge lines up with the logo and the text. */
+  margin-left: -0.045em;
   font-size: clamp(4.5rem, 1.75rem + 11vw, 10rem);
   line-height: 0.9;
   font-weight: 800;

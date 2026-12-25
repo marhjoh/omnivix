@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="public/brand/logo-dark.svg#gh-light-mode-only" alt="Omnivix" width="200" />
-  <img src="public/brand/logo-light.svg#gh-dark-mode-only" alt="Omnivix" width="200" />
+  <img src="public/brand/logo-dark.svg#gh-light-mode-only" alt="Omnivix" width="179" />
+  <img src="public/brand/logo-light.svg#gh-dark-mode-only" alt="Omnivix" width="179" />
 </p>
 
 <p align="center">
