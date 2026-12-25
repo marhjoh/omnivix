@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/marhjoh/omnivix/compare/v2.0.1...v2.0.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* use clearer names on the admin dashboard ([#335](https://github.com/marhjoh/omnivix/issues/335)) ([2134342](https://github.com/marhjoh/omnivix/commit/2134342a2d8ddaca5a06c1d5b7ce723ed1a153a1))
+* use one wording for what a banner needs ([#337](https://github.com/marhjoh/omnivix/issues/337)) ([261860b](https://github.com/marhjoh/omnivix/commit/261860b9987d1c32b072061fe534e5e30b0bf825))
+
 ## [2.0.1](https://github.com/marhjoh/omnivix/compare/v2.0.0...v2.0.1) (2026-12-23)
 
 
