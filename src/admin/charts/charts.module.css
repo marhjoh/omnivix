@@ -1,0 +1,165 @@
+/* Chart lines keep their width when the SVG stretches. */
+.line,
+.previousLine,
+.gridline,
+.baseline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.previousLine {
+  stroke: var(--muted);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.gridline {
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: var(--divider-strong);
+  stroke-width: 1;
+}
+
+.dashedSwatch {
+  width: 1rem;
+  border-top: 1.5px dashed color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+.hoverColumn {
+  outline: none;
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--divider-strong);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.tooltip {
+  position: absolute;
+  top: 4px;
+  z-index: 10;
+  min-width: 7rem;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hoverColumn:hover .guide,
+.hoverColumn:hover .tooltip,
+.hoverColumn:focus-visible .guide,
+.hoverColumn:focus-visible .tooltip {
+  opacity: 1;
+}
+
+.timeColumn:hover,
+.timeColumn:focus-visible {
+  background: color-mix(in oklab, var(--muted) 12%, transparent);
+}
+
+.funnelArea,
+.funnelBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.funnelArea {
+  top: 0;
+  right: 0;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+.funnelBar {
+  width: 6px;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+
+/* This order is checked for color blindness, on both themes' cards. */
+.color1 {
+  color: var(--accent);
+}
+
+.color2 {
+  color: light-dark(#f47230, #e76624);
+}
+
+.color3 {
+  color: light-dark(#00b894, #00a888);
+}
+
+.color4 {
+  color: light-dark(#f2a600, #d28e05);
+}
+
+.good {
+  color: light-dark(#1a7f37, #3fb950);
+}
+
+.warning {
+  color: light-dark(#bf8700, #d29922);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.ringTrack,
+.ringPart {
+  fill: none;
+  stroke-width: 5;
+}
+
+.ringTrack {
+  stroke: var(--surface-2);
+}
+
+.ringPart {
+  stroke: currentColor;
+}
+
+.area {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+}

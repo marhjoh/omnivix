@@ -1,5 +1,6 @@
 import { BACKGROUND_PRESETS } from "@/src/banner/backgroundPresets";
 import { GRID_COLOR_PRESETS } from "@/src/banner/contribution-grid/gridColors";
+import type { RefusalReason } from "@/src/analytics/series";
 import type { TimedLimit } from "@/src/api/apiError";
 import { BANNER_FORMAT_IDS, BANNER_FORMATS, platformNames } from "@/src/banner/formats";
 import { isOneOf } from "@/src/lib/isOneOf";
@@ -13,8 +14,18 @@ const LIMIT_LABELS: Record<string, string> = {
   github: "GitHub's own limit",
 } satisfies Record<TimedLimit, string>;
 
+const REFUSAL_LABELS: Record<string, string> = {
+  invalid: "Invalid settings",
+  image: "Image link can't be used",
+  "github-user": "Unknown GitHub user",
+  feed: "Feed can't be read",
+  "too-long": "Settings too long",
+} satisfies Record<RefusalReason, string>;
+
 const SOURCE_LABELS: Record<string, string> = {
-  download: "Download or copy",
+  download: "Download",
+  copy: "Copy",
+  api: "API",
   "image-url": "Image URL",
 };
 
@@ -25,11 +36,6 @@ function capitalized(value: string): string {
 }
 
 const LABELS: Record<string, (value: string) => string> = {
-  [SERIES.page]: (value) => {
-    const templateId = value.replace("/studio/", "");
-    if (value === "/") return "Landing page";
-    return isTemplateId(templateId) ? `${templateRegistry[templateId].meta.title} studio` : value;
-  },
   [SERIES.referrer]: (value) => (value === "direct" ? "Direct or unknown" : value),
   [SERIES.country]: (value) => COUNTRY_NAMES.of(value) ?? value,
   [SERIES.device]: capitalized,
@@ -49,6 +55,7 @@ const LABELS: Record<string, (value: string) => string> = {
     ({ none: "None", upload: "Upload", link: "Link", other: "Other" })[value] ??
     BACKGROUND_PRESETS.find((preset) => preset.id === value)?.label ??
     value,
+  [SERIES.refused]: (value) => REFUSAL_LABELS[value] ?? value,
   [SERIES.limits]: (value) => LIMIT_LABELS[value] ?? value,
 };
 

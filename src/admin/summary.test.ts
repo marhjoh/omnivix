@@ -4,7 +4,9 @@ import {
   changeOf,
   chartPoints,
   durationPercentile,
-  measurementRange,
+  measurements,
+  metricById,
+  templateUse,
   withNewStars,
 } from "./summary";
 
@@ -13,6 +15,38 @@ const days = (counts: number[]) =>
     day: `2026-01-${String(index + 1).padStart(2, "0")}`,
     counts: { exports },
   }));
+
+describe("metrics", () => {
+  const totals = {
+    exports: 20,
+    "exports:source:download": 8,
+    "exports:source:copy": 4,
+    "exports:source:api": 3,
+    "exports:source:image-url": 5,
+    "llms:reader:GPTBot": 2,
+    "llms:reader:curl": 1,
+  };
+
+  it("counts only downloads and copies as exports", () => {
+    expect(metricById("exports").count(totals)).toBe(12);
+    expect(metricById("image-urls").count(totals)).toBe(5);
+  });
+
+  it("adds up every reader of llms.txt", () => {
+    expect(metricById("llms").count(totals)).toBe(3);
+  });
+});
+
+describe("templateUse", () => {
+  it("pairs opened and exported, with the most opened first", () => {
+    const totals = { "opened:quote": 2, "opened:github": 5, "exports:template:stats": 9 };
+    expect(templateUse(totals)).toEqual([
+      { id: "github", opened: 5, exported: 0 },
+      { id: "quote", opened: 2, exported: 0 },
+      { id: "stats", opened: 0, exported: 9 },
+    ]);
+  });
+});
 
 describe("changeOf", () => {
   it("gives a percentage only when the earlier count is big enough", () => {
@@ -28,7 +62,7 @@ describe("chartPoints", () => {
     const { points, daysPerPoint } = chartPoints(
       dailyCounts.slice(3),
       dailyCounts.slice(0, 3),
-      "exports",
+      ({ exports }) => exports,
     );
     expect(daysPerPoint).toBe(1);
     expect(points).toEqual([
@@ -46,7 +80,7 @@ describe("chartPoints", () => {
     const { points, daysPerPoint } = chartPoints(
       dailyCounts.slice(100),
       dailyCounts.slice(0, 100),
-      "exports",
+      ({ exports }) => exports,
     );
     expect(daysPerPoint).toBe(7);
     expect(points).toHaveLength(14);
@@ -82,18 +116,18 @@ describe("withNewStars", () => {
   });
 });
 
-describe("measurementRange", () => {
-  it("finds the first and last day a measurement was taken", () => {
+describe("measurements", () => {
+  it("leaves out the days a measurement wasn't taken", () => {
     const dailyCounts: DailyCounts[] = [
       { day: "2026-01-01", counts: {} },
       { day: "2026-01-02", counts: { "quality:coverage": 40.5 } },
       { day: "2026-01-03", counts: {} },
       { day: "2026-01-04", counts: { "quality:coverage": 41 } },
     ];
-    expect(measurementRange(dailyCounts, "quality:coverage")).toEqual({
-      first: { day: "2026-01-02", value: 40.5 },
-      last: { day: "2026-01-04", value: 41 },
-    });
-    expect(measurementRange(dailyCounts, "quality:lighthouse:landing:seo")).toBeNull();
+    expect(measurements(dailyCounts, "quality:coverage")).toEqual([
+      { day: "2026-01-02", value: 40.5 },
+      { day: "2026-01-04", value: 41 },
+    ]);
+    expect(measurements(dailyCounts, "quality:lighthouse:landing:seo")).toEqual([]);
   });
 });

@@ -1,18 +1,44 @@
 import { STARS_FIELD } from "@/src/analytics/quality";
-import { DURATION_BUCKETS, SERIES } from "@/src/analytics/series";
+import { breakdown, DURATION_BUCKETS, SERIES } from "@/src/analytics/series";
+import { valueLabel } from "@/src/admin/labels";
 import { visitorsField, type DailyCounts } from "@/src/analytics/counters";
 
 /** Stars gained per day, worked out from the daily totals (see `withNewStars`). */
-export const NEW_STARS_FIELD = "stars:new";
+const NEW_STARS_FIELD = "stars:new";
+
+export type Totals = Record<string, number>;
+
+export type LabeledCount = { label: string; count: number };
+
+const countOf =
+  (...fields: string[]) =>
+  (counts: Totals) =>
+    fields.reduce((sum, field) => sum + (counts[field] ?? 0), 0);
 
 /** The tiles above the chart. Clicking one shows it in the chart. */
 export const METRICS = [
-  { id: "visitors", label: "Visitors", field: visitorsField("site") },
-  { id: "views", label: "Page views", field: SERIES.views },
-  { id: "exports", label: "Exports", field: SERIES.exports },
-  { id: "failures", label: "Export failures", field: SERIES.failures },
-  { id: "limits", label: "Limit hits", field: SERIES.limits },
-  { id: "stars", label: "New stars", field: NEW_STARS_FIELD },
+  { id: "visitors", label: "Visitors", count: countOf(visitorsField("site")) },
+  { id: "views", label: "Page views", count: countOf(SERIES.views) },
+  {
+    id: "exports",
+    label: "Exports",
+    count: countOf(`${SERIES.source}:download`, `${SERIES.source}:copy`),
+  },
+  { id: "image-urls", label: "Image URLs", count: countOf(`${SERIES.source}:image-url`) },
+  {
+    id: "failures",
+    label: "Export failures",
+    count: countOf(SERIES.failures),
+    lowerIsBetter: true,
+  },
+  { id: "limits", label: "Limit hits", count: countOf(SERIES.limits), lowerIsBetter: true },
+  {
+    id: "llms",
+    label: "llms.txt reads",
+    count: (counts: Totals) =>
+      breakdown(counts, SERIES.llmsReader).reduce((sum, [, count]) => sum + count, 0),
+  },
+  { id: "stars", label: "New stars", count: countOf(NEW_STARS_FIELD) },
 ] as const;
 
 export type Metric = (typeof METRICS)[number];
@@ -53,11 +79,10 @@ export type ChartPoint = {
 export function chartPoints(
   current: DailyCounts[],
   previous: DailyCounts[],
-  field: string,
+  count: (counts: Totals) => number,
 ): { points: ChartPoint[]; daysPerPoint: number } {
   const daysPerPoint = current.length > 90 ? DAYS_PER_POINT_ABOVE_90 : 1;
-  const sum = (days: DailyCounts[]) =>
-    days.reduce((total, { counts }) => total + (counts[field] ?? 0), 0);
+  const sum = (days: DailyCounts[]) => days.reduce((total, { counts }) => total + count(counts), 0);
   const points: ChartPoint[] = [];
   for (let end = current.length; end >= daysPerPoint; end -= daysPerPoint) {
     const start = end - daysPerPoint;
@@ -74,12 +99,34 @@ export function chartPoints(
  * The export time that `share` of exports finished within, from the time buckets. It's an upper
  * bound: the bucket's end.
  */
-export function durationPercentile(totals: Record<string, number>, share: number): number | null {
+export function durationPercentile(totals: Totals, share: number): number | null {
   const counts = DURATION_BUCKETS.map((bound) => totals[`${SERIES.duration}:${bound}`] ?? 0);
   const total = counts.reduce((sum, count) => sum + count, 0);
   if (!total) return null;
   let seen = 0;
   return DURATION_BUCKETS.find((_, index) => (seen += counts[index]) >= share * total)!;
+}
+
+export function rowsOf(totals: Totals, series: string): LabeledCount[] {
+  return breakdown(totals, series).map(([value, count]) => ({
+    label: valueLabel(series, value),
+    count,
+  }));
+}
+
+export function partsOf(totals: Totals, series: string, values: readonly string[]): LabeledCount[] {
+  return values.map((value) => ({
+    label: valueLabel(series, value),
+    count: totals[`${series}:${value}`] ?? 0,
+  }));
+}
+
+export function templateUse(totals: Totals): { id: string; opened: number; exported: number }[] {
+  const opened = new Map(breakdown(totals, SERIES.opened));
+  const exported = new Map(breakdown(totals, SERIES.template));
+  return [...new Set([...opened.keys(), ...exported.keys()])]
+    .map((id) => ({ id, opened: opened.get(id) ?? 0, exported: exported.get(id) ?? 0 }))
+    .sort((a, b) => b.opened - a.opened || b.exported - a.exported);
 }
 
 /**
@@ -99,13 +146,8 @@ export function withNewStars(days: DailyCounts[]): DailyCounts[] {
 
 export type Measurement = { day: string; value: number };
 
-/** The first and last value of a measurement in the period, or null when it wasn't measured. */
-export function measurementRange(
-  days: DailyCounts[],
-  field: string,
-): { first: Measurement; last: Measurement } | null {
-  const measured = days
+export function measurements(days: DailyCounts[], field: string): Measurement[] {
+  return days
     .filter(({ counts }) => field in counts)
     .map(({ day, counts }) => ({ day, value: counts[field] }));
-  return measured.length ? { first: measured[0], last: measured.at(-1)! } : null;
 }

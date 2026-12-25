@@ -1,5 +1,6 @@
 import type { ChartPoint } from "@/src/admin/summary";
-import styles from "@/src/admin/admin.module.css";
+import { dayLabel } from "@/src/admin/charts/format";
+import styles from "@/src/admin/charts/charts.module.css";
 
 const WIDTH = 1000;
 const HEIGHT = 200;
@@ -110,13 +111,4 @@ export function MetricChart({
       </div>
     </figure>
   );
-}
-
-function dayLabel(day: string, unit: string): string {
-  const date = new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-  return unit === "day" ? date : `Week of ${date}`;
 }
