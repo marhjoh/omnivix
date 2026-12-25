@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.4.0](https://github.com/marhjoh/omnivix/compare/v2.3.0...v2.4.0) (2026-12-25)
+
+
+### Features
+
+* show test coverage for each folder on the admin dashboard ([494de99](https://github.com/marhjoh/omnivix/commit/494de99f8dd62ee1a4016372850307d543ac84ca))
+* tidy the admin dashboard with a top row that follows the scroll and boxes in even rows ([494de99](https://github.com/marhjoh/omnivix/commit/494de99f8dd62ee1a4016372850307d543ac84ca))
+
 ## [2.3.0](https://github.com/marhjoh/omnivix/compare/v2.2.0...v2.3.0) (2026-12-25)
 
 
