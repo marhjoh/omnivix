@@ -113,14 +113,13 @@ export function useBannerExport({
     });
   }
 
-  /** Copies an embed snippet. `name` goes in the confirmation, e.g. "Markdown copied." */
   async function copyEmbed(text: string, name: string) {
     dismissToast();
     try {
       await navigator.clipboard.writeText(text);
       showSuccess(`${name} copied.`);
     } catch {
-      showError("Couldn't copy. Select the text and copy it instead.");
+      showError("Couldn't copy. Allow clipboard access and try again.");
     }
   }
 

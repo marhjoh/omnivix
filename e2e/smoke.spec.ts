@@ -149,7 +149,8 @@ test("the latest posts banner explains a feed it can't read", async ({ page }) =
 test("the intro banner shows a typed name and link without GitHub data", async ({ page }) => {
   const errors = pageErrors(page);
   await page.goto("/studio/intro");
-  await expect(preview(page)).toHaveAttribute("data-state", "ready");
+  await expect(preview(page)).toContainText("Set your name");
+  await expect(download(page)).toBeDisabled();
 
   await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
   await page.getByLabel("Website", { exact: true }).fill("https://ada.dev/");
@@ -172,6 +173,7 @@ test("the AI usage banner reads ccusage output pasted in its dialog", async ({ p
   await expect(page.getByText("This isn't JSON.")).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(preview(page)).toContainText("Set your AI usage");
+  await expect(preview(page).getByRole("button", { name: "Set usage" })).toBeFocused();
   await expect(download(page)).toBeDisabled();
 
   await expect(dialog).toBeHidden();

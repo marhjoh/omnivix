@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ThemedIcon } from "@/src/theme/ThemedBrand";
 import { Dialog } from "@/src/ui/overlays/Dialog";
+import { PREVIEW_ACTION_ID } from "@/src/studio/preview/PreviewMessage";
 
 export function SourceDialog({
   open,
@@ -21,7 +22,12 @@ export function SourceDialog({
   children: ReactNode;
 }) {
   return (
-    <Dialog open={open} onCancel={onCancel} labelledBy={titleId}>
+    <Dialog
+      open={open}
+      onCancel={onCancel}
+      labelledBy={titleId}
+      fallbackFocusId={PREVIEW_ACTION_ID}
+    >
       <div className="mb-6 text-center">
         <ThemedIcon className="mx-auto mb-4 h-10 w-10" size={40} />
         <h2 id={titleId} className="mb-1 text-lg font-bold">

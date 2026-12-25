@@ -69,11 +69,8 @@ export function StudioShell({
 }: {
   templateId: TemplateId;
   initialSidebarCollapsed: boolean;
-  /** Download resolution from its cookie (3× when none is saved). */
   initialPixelRatio: PixelRatio;
-  /** Download file type from its cookie (PNG when none is saved). */
   initialFileType: DownloadFileType;
-  /** Which device crop the preview shows, from its cookie (phone when none is saved). */
   initialPreviewView: BannerView;
   /** The settings and username from their cookies, with the studio link applied. */
   start: StartingSettings;
@@ -299,6 +296,7 @@ export function StudioShell({
       <UsernameDialog
         open={openDialog === "username"}
         currentUsername={username}
+        showContributionsTip={definition.meta.githubData.includes("contributions")}
         onSubmit={handleUsernameSubmit}
         onCancel={closeDialog}
       />

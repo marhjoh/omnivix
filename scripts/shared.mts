@@ -1,4 +1,5 @@
 import { SITE_LINKS } from "@/src/lib/siteConfig";
+import type { TemplateId } from "@/src/templates/types";
 import { encodeAiUsage, USAGE_DAYS, usageStart } from "@/src/templates/ai-usage/aiUsage";
 
 /** The running app. Defaults to `pnpm dev` unless BASE_URL is set. */
@@ -14,18 +15,11 @@ export function kb(bytes: number): string {
   return `${Math.round(bytes / 1024)} KB`;
 }
 
-/**
- * Made-up posts for the latest posts banner's screenshots (docs/demo-feed.xml). The export only
- * reads public https:// feeds, so it's read from GitHub.
- */
-export const DEMO_FEED =
-  "https://raw.githubusercontent.com/marhjoh/omnivix/main/docs/demo-feed.xml";
+/** docs/demo-feed.xml, read from GitHub because the export only reads public https:// feeds. */
+const DEMO_FEED = "https://raw.githubusercontent.com/marhjoh/omnivix/main/docs/demo-feed.xml";
 
-/**
- * Made-up usage for the AI usage banner's screenshots, because ccusage only reads the logs on the
- * machine it runs on. It's busier toward the end and quieter on weekends.
- */
-export function demoAiUsage(): string {
+/** Made-up usage, busier toward the end and quieter on weekends. */
+function demoAiUsage(): string {
   const end = "2026-11-07";
   let seed = 42;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -53,3 +47,16 @@ export function demoAiUsage(): string {
     ],
   });
 }
+
+/** For the banners that have nothing to draw with their default settings. */
+export const DEMO_SETTINGS: Partial<Record<TemplateId, Record<string, string>>> = {
+  intro: {
+    name: "Martin Johannessen",
+    headline: "Developer",
+    tagline: "Turning messy real-world problems into products.",
+    github: USERNAME,
+    linkedin: "martinhejo",
+  },
+  "ai-usage": { usage: demoAiUsage() },
+  "latest-posts": { feed: DEMO_FEED },
+};

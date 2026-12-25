@@ -11,11 +11,13 @@ export function Dialog({
   open,
   onCancel,
   labelledBy,
+  fallbackFocusId,
   children,
 }: {
   open: boolean;
   onCancel: () => void;
   labelledBy: string;
+  fallbackFocusId: string;
   children: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -53,9 +55,11 @@ export function Dialog({
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      returnFocusTo?.focus();
+      const target =
+        returnFocusTo === document.body ? document.getElementById(fallbackFocusId) : returnFocusTo;
+      target?.focus();
     };
-  }, [open]);
+  }, [open, fallbackFocusId]);
 
   return (
     // Skip the fade when the dialog is open on load (a first visit). It then shows with the first

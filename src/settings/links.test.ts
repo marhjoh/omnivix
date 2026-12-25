@@ -99,10 +99,10 @@ describe("linkQuery", () => {
 
   it("keeps a cleared setting whose default isn't empty", () => {
     const { initialSettings } = getTemplates().find(({ meta }) => meta.id === "intro")!;
-    const query = linkQuery("intro", { ...initialSettings, github: "" })!;
-    expect(String(query)).toBe("github=");
+    const query = linkQuery("intro", { ...initialSettings, icons: "" })!;
+    expect(String(query)).toBe("icons=");
     expect(parseLinkSettings("intro", Object.fromEntries(query))?.settings).toEqual({
-      github: "",
+      icons: "",
     });
   });
 

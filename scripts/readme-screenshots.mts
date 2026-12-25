@@ -10,7 +10,7 @@ import { THEME_COOKIE_NAME, type Theme } from "@/src/theme/theme";
 import { settingsCookie, USERNAME_COOKIE } from "@/src/settings/studioCookies";
 import type { TemplateId } from "@/src/templates/types";
 import { studioPath } from "@/src/settings/links";
-import { BASE_URL, DEMO_FEED, DESKTOP_VIEWPORT, demoAiUsage, kb, USERNAME } from "./shared.mjs";
+import { BASE_URL, DEMO_SETTINGS, DESKTOP_VIEWPORT, kb, USERNAME } from "./shared.mjs";
 
 const OUT_DIR = join(process.cwd(), "docs/images");
 const WEBP = { quality: 90, smartSubsample: true } as const;
@@ -27,18 +27,16 @@ async function newPage(viewport: { width: number; height: number }, theme: Theme
   return context.newPage();
 }
 
-/** Opens a template in the studio with a background and settings, and waits until it can be exported. */
-async function studio(
-  page: Page,
-  templateId: TemplateId,
-  background: string,
-  settings: Record<string, unknown> = {},
-): Promise<Buffer> {
+/** Opens a template in the studio with a background, and waits until it can be exported. */
+async function studio(page: Page, templateId: TemplateId, background: string): Promise<Buffer> {
   await page.context().addCookies([
     {
       name: settingsCookie(templateId).name,
       value: encodeURIComponent(
-        JSON.stringify({ backgroundImage: presetSrcById(background), ...settings }),
+        JSON.stringify({
+          backgroundImage: presetSrcById(background),
+          ...DEMO_SETTINGS[templateId],
+        }),
       ),
       url: BASE_URL,
     },
@@ -83,9 +81,9 @@ try {
     await studio(demo, "tech-stack", "lisbon"),
     await studio(demo, "intro", "sydney"),
     await studio(demo, "terminal", "swiss-alps"),
-    await studio(demo, "ai-usage", "sahara", { usage: demoAiUsage() }),
+    await studio(demo, "ai-usage", "sahara"),
     await studio(demo, "certifications", "norwegian-fjord"),
-    await studio(demo, "latest-posts", "lisbon", { feed: DEMO_FEED }),
+    await studio(demo, "latest-posts", "lisbon"),
     await studio(demo, "contribution", "toronto"),
     await studio(demo, "quote", "new-york"),
   ];

@@ -52,7 +52,7 @@ In the studio, the export panel's Embed group copies it as is, or as Markdown or
 Responses are like the export API's:
 
 - `200`: the image, `image/png` or `image/jpeg`
-- `400`: settings it can't render, with `issues`: a GitHub banner without a valid `username`, or a file type the format doesn't take (`.png` for `reddit`); or an image link that can't be used
+- `400`: settings it can't render, with `issues`: a missing required setting (such as a GitHub banner's `username` or the intro banner's `name`), or a file type the format doesn't take (`.png` for `reddit`); or an image link that can't be used
 - `404`: an unknown template or extension, or a GitHub user that doesn't exist
 - `413`: settings too long to render
 - `422`: a feed that can't be read
