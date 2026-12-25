@@ -3,13 +3,15 @@
 import { PropsWithChildren, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { CONTENT_SIZE_FACTOR, type ContentSize } from "@/src/banner/layout/contentSize";
 import type { Position } from "@/src/banner/layout/position";
-import { FIT_STATUS_ATTRIBUTE, fitScale } from "@/src/banner/layout/fit";
-import { BANNER_CONTENT_ATTRIBUTE } from "@/src/banner/layout/placement";
+import { drawnParts, rectWithin } from "@/src/banner/layout/drawnParts";
+import { FIT_STATUS_ATTRIBUTE, fitScale, placeContent } from "@/src/banner/layout/fit";
+import { BANNER_CONTENT_ATTRIBUTE, BANNER_ROOT_CLASS } from "@/src/banner/layout/placement";
 import type { Rect } from "@/src/banner/formats";
 
 /**
  * Scales its content to fit the padded box (`contentBox`) and places it at `position`. `xl` is the
- * largest scale that fits, and smaller sizes are fractions of it (see contentSize.ts).
+ * largest scale that fits, and smaller sizes are fractions of it (see contentSize.ts). It keeps clear
+ * of the overlays marked with an attribute in `avoid`.
  *
  * The scale is a CSS transform so text and SVG stay sharp. It's set on the DOM after layout instead
  * of in state, because it only depends on measured sizes.
@@ -19,7 +21,14 @@ export function FitContent({
   box,
   size,
   position,
-}: PropsWithChildren<{ box: Rect; size: ContentSize; position: Position }>) {
+  avoid,
+}: PropsWithChildren<{
+  box: Rect;
+  size: ContentSize;
+  position: Position;
+  avoid: readonly string[];
+}>) {
+  const overlaySelector = avoid.map((attribute) => `[${attribute}]`).join();
   const containerRef = useRef<HTMLDivElement>(null);
   const scalerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -33,13 +42,21 @@ export function FitContent({
     if (box.width <= 0 || box.height <= 0) return;
 
     const natural = { width: content.offsetWidth, height: content.offsetHeight };
-    const scale = fitScale(box, natural) * CONTENT_SIZE_FACTOR[size];
-    const room = {
-      width: box.width - natural.width * scale,
-      height: box.height - natural.height * scale,
-    };
-    scaler.style.left = `${box.left + (room.width * position.x) / 100}px`;
-    scaler.style.top = `${box.top + (room.height * position.y) / 100}px`;
+    const root = container.closest<HTMLElement>(`.${BANNER_ROOT_CLASS}`);
+    const overlays =
+      root && overlaySelector
+        ? [...root.querySelectorAll(overlaySelector)].map((overlay) => rectWithin(root, overlay))
+        : [];
+    const { scale, left, top } = placeContent({
+      box,
+      natural,
+      scale: fitScale(box, natural) * CONTENT_SIZE_FACTOR[size],
+      position,
+      parts: overlays.length > 0 ? drawnParts(content) : [],
+      overlays,
+    });
+    scaler.style.left = `${left}px`;
+    scaler.style.top = `${top}px`;
     scaler.style.transform = `scale(${scale})`;
     scaler.style.visibility = "visible";
     scaler.style.opacity = "1";
@@ -51,7 +68,16 @@ export function FitContent({
   // Content size changes are caught by the ResizeObserver below.
   useLayoutEffect(() => {
     fit();
-  }, [box.left, box.top, box.width, box.height, size, position.x, position.y]);
+  }, [box.left, box.top, box.width, box.height, size, position.x, position.y, overlaySelector]);
+
+  // The logo gets its size when it loads, and the credit's depends on its style.
+  useLayoutEffect(() => {
+    const root = containerRef.current?.closest(`.${BANNER_ROOT_CLASS}`);
+    if (!root || !overlaySelector) return;
+    const observer = new ResizeObserver(() => fit());
+    for (const overlay of root.querySelectorAll(overlaySelector)) observer.observe(overlay);
+    return () => observer.disconnect();
+  }, [overlaySelector]);
 
   useLayoutEffect(() => {
     // Re-fit when the content's own size changes, e.g. when a web font loads.

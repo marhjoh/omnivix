@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   alignmentAt,
   alignmentShown,
+  contentFit,
   contentPositionFromSettings,
   isDefaultContentPosition,
 } from "./contentPosition";
+import { BANNER_CREDIT_ATTRIBUTE, BANNER_LOGO_ATTRIBUTE } from "./placement";
 import { templateRegistry } from "@/src/templates/registry";
 
 const base = templateRegistry["quote"].initialSettings;
@@ -24,6 +26,26 @@ describe("contentPositionFromSettings", () => {
         contentPosition: { x: 30, y: 10 },
       }),
     ).toEqual({ x: 30, y: 10 });
+  });
+});
+
+describe("contentFit", () => {
+  const shown = {
+    ...base,
+    logoImage: "https://example.com/logo.svg",
+    creditStyle: "chip",
+  } as const;
+
+  it("avoids the logo and the credit when they're shown", () => {
+    expect(contentFit(shown).avoid).toEqual([BANNER_LOGO_ATTRIBUTE, BANNER_CREDIT_ATTRIBUTE]);
+    expect(contentFit({ ...base, logoImage: "", creditStyle: "none" }).avoid).toEqual([]);
+  });
+
+  it("leaves what someone dragged where they put it", () => {
+    const moved = { x: 30, y: 10 };
+    expect(contentFit({ ...shown, contentPosition: moved }).avoid).toEqual([]);
+    expect(contentFit({ ...shown, logoPosition: moved }).avoid).toEqual([BANNER_CREDIT_ATTRIBUTE]);
+    expect(contentFit({ ...shown, creditPosition: moved }).avoid).toEqual([BANNER_LOGO_ATTRIBUTE]);
   });
 });
 
