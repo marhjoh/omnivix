@@ -1,6 +1,6 @@
 {
   "name": "omnivix",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@10.18.0",
