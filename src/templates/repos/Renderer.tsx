@@ -27,7 +27,6 @@ export function ReposBannerRenderer({ settings, data, uiTheme }: RendererProps<"
           display: "grid",
           gridTemplateColumns: `repeat(${cols}, ${REPO_CARD_COLUMN_PX}px)`,
           gap: REPO_GRID_GAP_PX,
-          alignItems: "start",
         }}
       >
         {repos.map((repo) => (
@@ -39,6 +38,8 @@ export function ReposBannerRenderer({ settings, data, uiTheme }: RendererProps<"
             showLanguage={settings.showLanguage}
             showStars={settings.showStars}
             showForks={settings.showForks}
+            showRelease={settings.showRelease}
+            showUpdated={settings.showUpdated}
           />
         ))}
       </div>

@@ -25,6 +25,8 @@ export interface Repo {
   languageColor: string | null;
   stargazers: number;
   forks: number;
+  release: string | null;
+  updatedAt: string | null;
 }
 
 /** A user's pinned repositories and all their public ones (newest first). */

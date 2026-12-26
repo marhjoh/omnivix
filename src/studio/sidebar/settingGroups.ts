@@ -38,6 +38,8 @@ const GROUPS: Array<{ title: string; keys: string[]; startsClosed?: boolean }> =
       "showLanguage",
       "showStars",
       "showForks",
+      "showRelease",
+      "showUpdated",
     ],
   },
   {

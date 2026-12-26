@@ -5,6 +5,16 @@ const DATE = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   timeZone: "UTC",
 });
+const MONTH = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** A day or an ISO time as "Nov 2026", in UTC. */
+export function formatMonth(time: string): string {
+  return MONTH.format(new Date(time));
+}
 
 /** A day (YYYY-MM-DD) as "Nov 8, 2026", the same on the server and in the browser. */
 export function formatDay(day: string): string {

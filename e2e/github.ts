@@ -49,6 +49,8 @@ const repo = (name: string, stargazers: number) => ({
   languageColor: "#3178c6",
   stargazers,
   forks: 3,
+  release: "v1.0.0",
+  updatedAt: "2026-11-07T12:00:00Z",
 });
 
 const repos: RepoLists = {

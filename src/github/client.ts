@@ -218,6 +218,8 @@ const RepoFields = Schema.Struct({
   primaryLanguage: Schema.NullOr(
     Schema.Struct({ name: Schema.String, color: Schema.NullOr(Schema.String) }),
   ),
+  latestRelease: Schema.NullOr(Schema.Struct({ tagName: Schema.String })),
+  pushedAt: Schema.NullOr(Schema.String),
 });
 
 const REPO_FIELDS = `
@@ -230,6 +232,10 @@ const REPO_FIELDS = `
     name
     color
   }
+  latestRelease {
+    tagName
+  }
+  pushedAt
 `;
 
 function normalizeRepo(repo: typeof RepoFields.Type): Repo {
@@ -241,6 +247,8 @@ function normalizeRepo(repo: typeof RepoFields.Type): Repo {
     languageColor: repo.primaryLanguage?.color ?? null,
     stargazers: repo.stargazerCount,
     forks: repo.forkCount,
+    release: repo.latestRelease?.tagName ?? null,
+    updatedAt: repo.pushedAt,
   };
 }
 

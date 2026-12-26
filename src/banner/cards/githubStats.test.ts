@@ -44,6 +44,8 @@ const repo = (language: string | null): Repo => ({
   languageColor: language ? "#000000" : null,
   stargazers: 0,
   forks: 0,
+  release: null,
+  updatedAt: null,
 });
 
 describe("topLanguages", () => {
