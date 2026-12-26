@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.1](https://github.com/marhjoh/omnivix/compare/v2.5.0...v2.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* make the FAQ easier to read and correct outdated answers ([#353](https://github.com/marhjoh/omnivix/issues/353)) ([ba7b639](https://github.com/marhjoh/omnivix/commit/ba7b63979242f0c3a11f481da36fb92eb117bba4))
+
 ## [2.5.0](https://github.com/marhjoh/omnivix/compare/v2.4.1...v2.5.0) (2026-12-26)
 
 
