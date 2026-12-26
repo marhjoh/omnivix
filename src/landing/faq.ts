@@ -100,8 +100,8 @@ export const FAQ_TOPICS: readonly FaqTopic[] = [
       {
         question: "Can I use my own background image?",
         answer: [
-          `Yes. Link to an https image, or upload a ${imageTypeNames(uploadImageTypes(BACKGROUND_UPLOAD))} file of up to ${megabytes(MAX_IMAGE_FILE_BYTES)}. An uploaded image stays in your browser, and is only sent to the server to make the banner you download.`,
-          `You can also pick one of the ${BACKGROUND_PRESETS.length} built-in backgrounds.`,
+          `Yes. Link to an https image, or upload a ${imageTypeNames(uploadImageTypes(BACKGROUND_UPLOAD))} file of up to ${megabytes(MAX_IMAGE_FILE_BYTES)}. You can also pick one of the ${BACKGROUND_PRESETS.length} built-in backgrounds.`,
+          "An uploaded image stays in your browser, and is only sent to the server to make the banner you download.",
         ],
       },
       {
