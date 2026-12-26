@@ -1,4 +1,4 @@
-import { HOW_IT_WORKS } from "@/src/landing/landingContent";
+import { HOW_IT_WORKS } from "@/src/landing/howItWorks";
 import { SectionHeading } from "@/src/landing/SectionHeading";
 import landingStyles from "@/src/landing/landing.module.css";
 
