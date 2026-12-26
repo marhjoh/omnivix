@@ -136,7 +136,8 @@ export const FAQ_TOPICS: readonly FaqTopic[] = [
       {
         question: "What does Omnivix store about me?",
         answer: [
-          "Very little, as Omnivix has no accounts. To prevent abuse, it counts requests per IP address for a limited time, and stores only a hash of the address, not the address itself. It also counts visits and downloads per day, without storing who you are.",
+          "Very little, as Omnivix has no accounts.",
+          "To prevent abuse, Omnivix counts requests per IP address for a limited time, and stores only a hash of the address, not the address itself. It also counts visits and downloads per day, without storing who you are.",
           "Your banner settings are saved in cookies in your browser, not on the server.",
         ],
       },
