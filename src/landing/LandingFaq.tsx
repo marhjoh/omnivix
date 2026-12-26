@@ -1,15 +1,15 @@
-import { FAQ, FAQ_TOPICS } from "@/src/landing/landingContent";
+import { FAQ_TOPICS, type AnswerBlock } from "@/src/landing/faq";
 import { SectionHeading } from "@/src/landing/SectionHeading";
 import { linkText } from "@/src/lib/text";
 import { SITE_LINKS } from "@/src/lib/siteConfig";
 import { textLinkClass } from "@/src/ui/classNames";
 import landingStyles from "@/src/landing/landing.module.css";
 
-// Answers are plain strings because the JSON-LD and /llms.txt use them too. URLs in them become
+// Answers are plain text because the JSON-LD and /llms.txt use them too. URLs in them become
 // links here. The lookahead keeps a period or comma after a URL out of the link.
 const URL_PATTERN = /(https:\/\/\S+?)(?=[.,;:]?(?:\s|$))/;
 
-function AnswerText({ text }: { text: string }) {
+function LinkedText({ text }: { text: string }) {
   return text.split(URL_PATTERN).map((part, i) =>
     i % 2 === 1 ? (
       <a key={part} href={part} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
@@ -18,6 +18,28 @@ function AnswerText({ text }: { text: string }) {
     ) : (
       part
     ),
+  );
+}
+
+function Answer({ blocks }: { blocks: readonly AnswerBlock[] }) {
+  return (
+    <div className="max-w-2xl space-y-3 pb-5 text-sm leading-relaxed text-muted">
+      {blocks.map((block) =>
+        typeof block === "string" ? (
+          <p key={block}>
+            <LinkedText text={block} />
+          </p>
+        ) : (
+          <ul key={block[0]} className="list-disc space-y-1 pl-5">
+            {block.map((item) => (
+              <li key={item}>
+                <LinkedText text={item} />
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
   );
 }
 
@@ -45,31 +67,33 @@ export function LandingFaq() {
           </a>
           .
         </p>
-        {/* Topic headings are smaller than the step words and bigger than the questions. The
-            line under each one marks where its group starts. */}
-        <div className="space-y-8 md:space-y-10">
-          {FAQ_TOPICS.map((topic) => (
-            <div key={topic}>
-              <h3 className="border-b border-divider-strong pb-3 text-xl font-bold tracking-tight text-text sm:text-2xl">
-                {topic}
+        {/* Topics sit beside their questions on wide screens, to keep the lines short. */}
+        <div className="space-y-8 md:space-y-10 lg:space-y-0 lg:border-b lg:border-divider-strong">
+          {FAQ_TOPICS.map(({ title, questions }) => (
+            <div
+              key={title}
+              className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8 lg:border-t lg:border-divider-strong"
+            >
+              <h3 className="border-b border-divider-strong pb-3 text-xl font-bold tracking-tight text-text sm:text-2xl lg:border-b-0 lg:py-3">
+                {title}
               </h3>
-              {FAQ.filter((item) => item.topic === topic).map(({ question, answer }) => (
-                <details
-                  key={question}
-                  className="sliding-details group border-b border-divider-strong"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 font-medium text-text focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <span
-                      className={`${landingStyles.faqToggle} text-muted group-open:text-accent-hover group-hover:text-accent-hover`}
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="pb-4 text-sm leading-relaxed text-muted">
-                    <AnswerText text={answer} />
-                  </p>
-                </details>
-              ))}
+              <div className="lg:[&>details:last-child]:border-b-0">
+                {questions.map(({ question, answer }) => (
+                  <details
+                    key={question}
+                    className="sliding-details group border-b border-divider-strong"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 font-medium text-text focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-hidden [&::-webkit-details-marker]:hidden">
+                      {question}
+                      <span
+                        className={`${landingStyles.faqToggle} text-muted group-open:text-accent-hover group-hover:text-accent-hover`}
+                        aria-hidden
+                      />
+                    </summary>
+                    <Answer blocks={answer} />
+                  </details>
+                ))}
+              </div>
             </div>
           ))}
         </div>

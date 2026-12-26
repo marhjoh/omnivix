@@ -132,7 +132,7 @@ Omnivix's own counters, one set per day in Upstash Redis (`counters.ts`), kept f
 
 ### `src/landing/`, `src/site/`
 
-The landing page in `src/landing/`. The site's header and footer (`SiteShell.tsx`) and the link-preview images (`og/`) in `src/site/`. The site's name and links are in `src/lib/siteConfig.ts`, since nearly every part of the app reads them. The "How it works" and FAQ copy in `landingContent.ts` is the single source for the visible FAQ, the JSON-LD and `/llms.txt`.
+The landing page in `src/landing/`. The site's header and footer (`SiteShell.tsx`) and the link-preview images (`og/`) in `src/site/`. The site's name and links are in `src/lib/siteConfig.ts`, since nearly every part of the app reads them. The FAQ in `faq.ts` is the single source for the visible FAQ, the JSON-LD and `/llms.txt`, and the steps in `howItWorks.ts` for "How it works" and `/llms.txt`.
 
 ### `src/error-pages/`
 

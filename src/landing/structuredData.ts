@@ -7,9 +7,8 @@ import {
 } from "@/src/lib/siteConfig";
 import { BANNER_FORMATS, platformNames } from "@/src/banner/formats";
 import { getTemplates, templateSummary } from "@/src/templates/registry";
-import { FAQ } from "@/src/landing/landingContent";
+import { answerMarkdown, FAQ } from "@/src/landing/faq";
 
-/** schema.org JSON-LD for the landing page: the site, the app, its source code and its FAQ. */
 export function landingJsonLd() {
   const siteUrl = getSiteUrl();
   const url = siteUrl.toString();
@@ -63,7 +62,7 @@ export function landingJsonLd() {
         mainEntity: FAQ.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
-          acceptedAnswer: { "@type": "Answer", text: answer },
+          acceptedAnswer: { "@type": "Answer", text: answerMarkdown(answer) },
         })),
       },
     ],
