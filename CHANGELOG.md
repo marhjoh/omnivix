@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/marhjoh/omnivix/compare/v2.4.1...v2.5.0) (2026-12-26)
+
+
+### Features
+
+* show the latest release and last update on the repos banner ([#351](https://github.com/marhjoh/omnivix/issues/351)) ([16d8fd3](https://github.com/marhjoh/omnivix/commit/16d8fd3f1e35b1a7c6f8cb6a8584e9a8a21e2245))
+
 ## [2.4.1](https://github.com/marhjoh/omnivix/compare/v2.4.0...v2.4.1) (2026-12-25)
 
 
