@@ -107,7 +107,8 @@ export const FAQ_TOPICS: readonly FaqTopic[] = [
       {
         question: "Can I add my company's logo?",
         answer: [
-          "Yes, on every banner. Link to an https image or upload one (SVG works too), then drag it into place and pick its size. An uploaded logo stays in your browser, and is only sent to the server to make the banner you download.",
+          "Yes, on every banner. Link to an https image or upload one (SVG works too), then drag it into place and pick its size.",
+          "An uploaded logo stays in your browser, and is only sent to the server to make the banner you download.",
         ],
       },
       {
