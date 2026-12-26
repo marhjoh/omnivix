@@ -57,7 +57,7 @@ export const FAQ_TOPICS: readonly FaqTopic[] = [
       {
         question: "What is Omnivix?",
         answer: [
-          "A web app that makes banners for your profile on LinkedIn, X (Twitter), Bluesky, Twitch and other platforms. A banner can show your GitHub activity, your blog posts, your tech stack or your own words.",
+          "A web app that makes banners for your profile on LinkedIn, X (Twitter), Bluesky, Twitch and other platforms, from your GitHub activity, blog posts, tech stack or your own words.",
         ],
       },
       {
