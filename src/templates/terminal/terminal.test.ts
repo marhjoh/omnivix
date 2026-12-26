@@ -22,6 +22,8 @@ function repo(language: string | null, stargazers = 0): Repo {
     languageColor: null,
     stargazers,
     forks: 0,
+    release: null,
+    updatedAt: null,
   };
 }
 

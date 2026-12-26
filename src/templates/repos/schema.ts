@@ -17,5 +17,7 @@ export const reposSchema = Schema.Struct({
   showLanguage: flag,
   showStars: flag,
   showForks: flag,
+  showRelease: flag,
+  showUpdated: flag,
   contentSize,
 });

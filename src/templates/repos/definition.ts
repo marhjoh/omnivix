@@ -45,6 +45,8 @@ export const reposDefinition: TemplateDefinition<TemplateSettings["repos"]> = {
     { key: "showLanguage", label: "Language", type: "toggle" },
     { key: "showStars", label: "Stars", type: "toggle" },
     { key: "showForks", label: "Forks", type: "toggle" },
+    { key: "showRelease", label: "Release", type: "toggle" },
+    { key: "showUpdated", label: "Updated", type: "toggle" },
     ...overlayFields,
   ],
   initialSettings: {
@@ -57,6 +59,8 @@ export const reposDefinition: TemplateDefinition<TemplateSettings["repos"]> = {
     showLanguage: true,
     showStars: true,
     showForks: true,
+    showRelease: false,
+    showUpdated: false,
     contentSize: DEFAULT_CONTENT_SIZE,
   },
 };

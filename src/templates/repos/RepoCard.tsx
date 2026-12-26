@@ -1,8 +1,10 @@
+import { Clock, Tag } from "lucide-react";
 import type { Repo } from "@/src/github/types";
 import { cardStyle } from "@/src/banner/cards/cardStyle";
-import { FORK_COLOR, STAR_COLOR } from "@/src/banner/cards/iconColor";
+import { FORK_COLOR, ICON_COLORS, STAR_COLOR } from "@/src/banner/cards/iconColor";
 import { LanguageDot } from "@/src/banner/cards/LanguageDot";
 import { ELLIPSIS, lineClamp } from "@/src/banner/lineClamp";
+import { formatMonth } from "@/src/lib/dates";
 import type { BannerUiChrome } from "@/src/theme/theme";
 
 interface RepoCardProps {
@@ -11,6 +13,8 @@ interface RepoCardProps {
   showLanguage: boolean;
   showStars: boolean;
   showForks: boolean;
+  showRelease: boolean;
+  showUpdated: boolean;
   chrome: BannerUiChrome;
 }
 
@@ -20,10 +24,23 @@ export function RepoCard({
   showLanguage,
   showStars,
   showForks,
+  showRelease,
+  showUpdated,
   chrome,
 }: RepoCardProps) {
-  const hasFooter = showLanguage || showStars || showForks;
+  const language = showLanguage && repo.language;
+  const release = showRelease && repo.release;
+  const updated = showUpdated && repo.updatedAt;
+  const hasFooter = Boolean(language || showStars || showForks || release || updated);
   const pill = { padding: "2px 7px", borderRadius: 999, background: chrome.pillBg };
+  const iconPill = {
+    ...pill,
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 4,
+    minWidth: 0,
+    whiteSpace: "nowrap",
+  };
 
   return (
     <article
@@ -78,7 +95,7 @@ export function RepoCard({
             lineHeight: 1.35,
           }}
         >
-          {showLanguage && repo.language && (
+          {language && (
             <span
               style={{
                 ...pill,
@@ -88,7 +105,7 @@ export function RepoCard({
               }}
             >
               {repo.languageColor && <LanguageDot color={repo.languageColor} />}
-              {repo.language}
+              {language}
             </span>
           )}
           {showStars && (
@@ -99,6 +116,18 @@ export function RepoCard({
           {showForks && (
             <span style={{ ...pill, whiteSpace: "nowrap" }}>
               <span style={{ color: FORK_COLOR }}>⑂</span> {repo.forks}
+            </span>
+          )}
+          {release && (
+            <span style={iconPill}>
+              <Tag size={10} strokeWidth={2.25} aria-hidden color={ICON_COLORS.green} />
+              <span style={ELLIPSIS}>{release}</span>
+            </span>
+          )}
+          {updated && (
+            <span style={iconPill}>
+              <Clock size={10} strokeWidth={2.25} aria-hidden color={ICON_COLORS.blue} />
+              {formatMonth(updated)}
             </span>
           )}
         </div>
